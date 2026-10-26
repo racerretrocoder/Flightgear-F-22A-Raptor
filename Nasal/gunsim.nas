@@ -3,7 +3,7 @@ print("REAL GUNS LETS GOOOOOOOOOO");
 
 # Get aircraft position/orentation
 var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
-var planeOrentation = [getprop("/orentation/heading-deg"), getprop("/orentation/pitch-deg")] # Heading deg, Pitch deg
+var planeOrentation = [getprop("/orentation/heading-deg"), getprop("/orentation/pitch-deg")]; # Heading deg, Pitch deg
 
 # Gravity stuf
 var timeStep = 0.1;
@@ -27,7 +27,7 @@ var findHeadingPitch = func (vx, vy, vz){
     var heading = math.atan2(vy, vx);
     
     var v = math.sqrt(math.pow(vx, 2) + math.pow(vy, 2) + math.pow(vz, 2)); # Total velocity
-    var pitch = math.asin(vz / v)
+    var pitch = math.asin(vz / v);
 
     # Convert rad to deg
     heading = heading * R2D;
@@ -36,49 +36,57 @@ var findHeadingPitch = func (vx, vy, vz){
     return [heading, pitch];
 };
 
-# Bullets start at the plane
-var bulletPos = planePos[:];
-var bulletOrentation = planeOrentation;
 var bulletSpeed = 1050; # Initial speed in m/s
 
-var bulletSimulation = maketimer(timeStep, bulletSim);
-bulletSimulation.simulatedTime = 1;
-
 # This function will be called every time a bullet is fired, and calculate the position of them over time
-var bulletSim = func (bulletNum){
-    var components = findVelComponents(bulletOrentation[1], bulletOrentation[0], bulletSpeed);
+var bullet = {
+    new: func (num){
+        var bullet = { parents: [bullet] };
 
-    # Calculating vertical component to apply gravity
-    components[2] = components[2] - (gravity * timeStep);
+        bullet.bulletNum = num;
+        bullet.bulletSpeed = bulletSpeed;
+        bullet.bulletOrentation = planeOrentation;
+        bullet.bulletPos = planePos[:];
 
-    # Recalculate bullet orentation after adjusting due to gravity
-    bulletOrentation = findHeadingPitch(components[0], components[1], components[2]);
+        bullet.bulletSimulation = maketimer(timeStep, bullet.bulletSim);
+        bullet.bulletSimulation.simulatedTime = 1;
 
-    # Calculate lat/lon displacement due to speed (no air resistance yet)
-    var dist = bulletSpeed * timeStep;
+        bullet.bulletSimulation.start();
+    },
 
-    dist = (dist / (111320 * math.cos(bulletPos[0]*D2R)));
+    bulletSim: func {
+        var components = findVelComponents(me.bulletOrentation[1], me.bulletOrentation[0], me.bulletSpeed);
 
-    var newLat = math.asin(math.sin(bulletPos[0]) * math.cos(dist) + math.cos(bulletPos[0]) * math.sin(dist) * math.cos(bulletOrentation[0]));
-    var dlon = math.atan2(math.sin(bulletOrentation[0]) * math.sin(dist) * math.cos(bulletPos[0]), math.cos(dist) - math.sin(bulletPos[0]) * math.sin(newLat));
-    var newLon = math.mod(bulletPos[1] + dlon + math.pi, 2 * math.pi);
+        # Calculating vertical component to apply gravity
+        components[2] = components[2] - (gravity * timeStep);
 
-    # Calculate altitude displacement due to gravity
-    var newAlt = bulletPos[2] + components[2] * timeStep - (1/2) * gravity * math.pow(timeStep, 2);
+        # Recalculate bullet orentation after adjusting due to gravity
+        me.bulletOrentation = findHeadingPitch(components[0], components[1], components[2]);
 
-    bulletPos = [newLat, newLon, newAlt];
+        # Calculate lat/lon displacement due to speed (no air resistance yet)
+        var dist = me.bulletSpeed * timeStep;
 
-    print(bulletNum);
-    print(bulletPos);
-    print(bulletOrentation);
+        # Dist in degrees
+        dist = (dist / (111320 * math.cos(me.bulletPos[0] * D2R)));
 
-    # Do the simulation
-    bulletSimulation.start();
-    if (bulletPos[2] <= 0){
-        bulletSimulation.stop{};
+        var newLat = math.asin(math.sin(me.bulletPos[0]) * math.cos(dist) + math.cos(me.bulletPos[0]) * math.sin(dist) * math.cos(me.bulletOrentation[0]));
+        var dlon = math.atan2(math.sin(me.bulletOrentation[0]) * math.sin(dist) * math.cos(me.bulletPos[0]), math.cos(dist) - math.sin(me.bulletPos[0]) * math.sin(newLat));
+        var newLon = math.mod(me.bulletPos[1] + dlon + math.pi, 2 * math.pi);
+
+        # Calculate altitude displacement due to gravity
+        var newAlt = me.bulletPos[2] + components[2] * timeStep - (1/2) * gravity * math.pow(timeStep, 2);
+
+        me.bulletPos = [newLat, newLon, newAlt];
+
+        print("Bullet number ", me.bulletNum);
+        print("Bullet position ", me.bulletPos);
+        print("Bullet orentation ", me.bulletOrentation);
+
+        # Do the simulation
+        if (me.bulletPos[2] <= 0){
+            me.bulletSimulation.stop();
+        }
     }
-
-    return bulletPos[2];
 };
 
 # The delay between firing each bullet
@@ -87,15 +95,13 @@ var bulletDelay = 0.1;
 # Init the first bullet to be the 0th bullet xd
 var bulletNum = 0;
 
-var createBullet = func (ae) {
-    bulletSim(bulletNum);
+var createBullet = func {
     bulletNum += 1;
+    bullet.new(bulletNum);
 };
 
 var firing = maketimer(bulletDelay, createBullet);
 firing.simulatedTime = 1;
-
-var getTriggerae = maketimer(0.0, getTrigger)
 
 var getTrigger = func {
     if (getprop("controls/armament/gun-trigger") == 1){
@@ -106,3 +112,6 @@ var getTrigger = func {
         firing.stop();
     }
 };
+
+var getTriggerae = maketimer(0.0, getTrigger);
+getTriggerae.start();
