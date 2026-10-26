@@ -48,7 +48,7 @@ var bullet = {
         bullet.bulletOrentation = planeOrentation;
         bullet.bulletPos = planePos[:];
 
-        bullet.bulletSimulation = maketimer(timeStep, bullet.bulletSim);
+        bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim; });
         bullet.bulletSimulation.simulatedTime = 1;
 
         bullet.bulletSimulation.start();
