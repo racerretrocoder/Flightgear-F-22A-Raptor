@@ -41,6 +41,9 @@ var bulletPos = planePos[:];
 var bulletOrentation = planeOrentation;
 var bulletSpeed = 1050; # Initial speed in m/s
 
+var bulletSimulation = maketimer(timeStep, bulletSim);
+bulletSimulation.simulatedTime = 1;
+
 # This function will be called every time a bullet is fired, and calculate the position of them over time
 var bulletSim = func (bulletNum){
     var components = findVelComponents(bulletOrentation[1], bulletOrentation[0], bulletSpeed);
@@ -65,8 +68,15 @@ var bulletSim = func (bulletNum){
 
     bulletPos = [newLat, newLon, newAlt];
 
+    print(bulletNum);
     print(bulletPos);
     print(bulletOrentation);
+
+    # Do the simulation
+    bulletSimulation.start();
+    if (bulletPos[2] <= 0){
+        bulletSimulation.stop{};
+    }
 
     return bulletPos[2];
 };
@@ -77,22 +87,17 @@ var bulletDelay = 0.1;
 # Init the first bullet to be the 0th bullet xd
 var bulletNum = 0;
 
-var simulateBullet = maketimer(timeStep, func {
-    bulletNum += 1;
-    createBullet(bulletNum);
-}
-);
-simulateBullet.simulatedTime = 1;
-
 var createBullet = func (ae) {
-    simulateBullet.start();
-    bulletSim(ae);
+    bulletSim(bulletNum);
+    bulletNum += 1;
 };
 
-var firing = maketimer(bulletDelay, makaeBullets);
+var firing = maketimer(bulletDelay, createBullet);
 firing.simulatedTime = 1;
 
-var makaeBullets = func {
+var getTriggerae = maketimer(0.0, getTrigger)
+
+var getTrigger = func {
     if (getprop("controls/armament/gun-trigger") == 1){
         firing.start();
     }
@@ -100,4 +105,4 @@ var makaeBullets = func {
     if (getprop("controls/armament/gun-trigger") == 0){
         firing.stop();
     }
-}
+};
