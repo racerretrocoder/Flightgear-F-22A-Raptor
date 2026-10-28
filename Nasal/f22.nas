@@ -2552,23 +2552,28 @@ var sightradarupdate = func {
       if (radar.tgts_list == nil) {
         return;
       }
-      var rdrcs = radar.tgts_list[radar.Target_Index].Callsign.getValue();
+      if (radar.Target_Index != 0) {
+        var rdrcs = radar.tgts_list[radar.Target_Index].Callsign.getValue();
+      }
+      else {
+        var rdrcs = nil;
+      }
       if (rdrcs != nil) {
-#print(rdrcs);
-  var mpid = misc.smallsearch(rdrcs);
-  var distance = getprop("ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
-  var distanceft = distance * NM2FT;
-  #print(distance);
-  #print(distanceft);
-  if (distanceft > 2400) {
-    var test = 0;
-  } else {
-    var test = 1;
-    if (distanceft > 700) {
-      setprop("controls/armament/gunsight/range", distanceft);
-    }
-  }
-}
+      #print(rdrcs);
+        var mpid = misc.smallsearch(rdrcs);
+        var distance = getprop("ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
+        var distanceft = distance * NM2FT;
+        #print(distance);
+        #print(distanceft);
+        if (distanceft > 2400) {
+          var test = 0;
+        } else {
+          var test = 1;
+          if (distanceft > 700) {
+            setprop("controls/armament/gunsight/range", distanceft);
+          }
+        }
+      }
 }
 
 setprop("f22/throttle",-0.1);
