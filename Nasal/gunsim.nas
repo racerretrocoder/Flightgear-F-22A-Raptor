@@ -3,20 +3,21 @@ print("REAL GUNS LETS GOOOOOOOOOO");
 
 # Gravity stuf
 var timeStep = 0.05;
-#var time = 0;
-var gravity = 9.8;
+
+var gravity = 398601000000000;
+var earthRadius = 6371000; # In m
 
 var findVelComponents = func (pitch, heading, speed){
     # Convert deg to rad
-    pitch = pitch * D2R;
-    heading = heading * D2R;
+    pitch = pitch;
+    heading = heading;
 
     # Calculate components
-    var vx = speed * math.cos(pitch) * math.cos(heading);
-    var vy = speed * math.cos(pitch) * math.sin(heading);
-    var vz = speed * math.sin(pitch);
+    var v1 = speed * math.cos(pitch) * math.cos(heading);
+    var v2 = speed * math.cos(pitch) * math.sin(heading);
+    var v3 = speed * math.sin(pitch);
 
-    return [vx, vy, vz];
+    return [v1, v2, v3];
 };
 
 var findHeadingPitch = func (vx, vy, vz){
@@ -32,8 +33,16 @@ var findHeadingPitch = func (vx, vy, vz){
     return [heading, pitch];
 };
 
+var findCartesianCoords = func (latRad, lonRad, alt){
+    var x1 = (earthRadius + alt) * math.cos(latRad) * math.cos(lonRad);
+    var x2 = (earthRadius + alt) * math.sin(latRad);
+    var x3 = (earthRadius + alt) * math.cos(latRad) * math.sin(lonRad);
+
+    return [x1, x2, x3];
+};
+
 var ftToM = func (ft) {
-    return ft * 0.03048;
+    return ft * 0.3048;
 };
 
 var mToFt = func (m) {
@@ -56,6 +65,10 @@ var bullet = {
         bullet.bulletOrentation = planeOrentation;
         bullet.bulletPos = planePos;
 
+        bullet.v1 = findVelComponents(planeOrentation[1] * D2R, planeOrentation[0] * D2R, bulletSpeed)[0];
+        bullet.v2 = findVelComponents(planeOrentation[1] * D2R, planeOrentation[0] * D2R, bulletSpeed)[1];
+        bullet.v3 = findVelComponents(planeOrentation[1] * D2R, planeOrentation[0] * D2R, bulletSpeed)[2];
+
         bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim(); });
         bullet.bulletSimulation.simulatedTime = 1;
 
@@ -63,33 +76,53 @@ var bullet = {
     },
 
     bulletSim: func {
-        var components = findVelComponents(me.bulletOrentation[1], me.bulletOrentation[0], me.bulletSpeed);
-
-        # Calculating vertical component to apply gravity
-        components[2] = components[2] - (gravity * timeStep);
-
-        # Recalculate bullet orentation after adjusting due to gravity
-        me.bulletOrentation = findHeadingPitch(components[0], components[1], components[2]);
-
-        # Calculate lat/lon displacement due to speed (no air resistance yet)
-        var dist = me.bulletSpeed * timeStep;
-
-        # Everything in radians xd
+        # Init
         var latRad = me.bulletPos[0] * D2R;
         var lonRad = me.bulletPos[1] * D2R;
+        var alt = ftToM(me.bulletPos[2]); # Altitude in meters
         var pitchRad = me.bulletOrentation[1] * D2R;
         var headingRad = me.bulletOrentation[0] * D2R;
+        var speed = me.bulletSpeed;
 
-        dist = (dist / (111320 * math.cos(latRad))) * D2R;
+        var x1 = findCartesianCoords(latRad, lonRad, alt)[0];
+        var x2 = findCartesianCoords(latRad, lonRad, alt)[1];
+        var x3 = findCartesianCoords(latRad, lonRad, alt)[2];
 
-        var newLat = math.asin(math.sin(latRad) * math.cos(dist) + math.cos(latRad) * math.sin(dist) * math.cos(headingRad));
-        var dlon = math.atan2(math.sin(headingRad) * math.sin(dist) * math.cos(latRad), math.cos(dist) - math.sin(latRad) * math.sin(newLat));
-        var newLon = math.mod(lonRad + dlon + math.pi, 2 * math.pi);
+        # Acceleration vectors
+        var a1 = -1 * gravity * x1 / (math.pow(math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2)), 3));
+        var a2 = -1 * gravity * x2 / (math.pow(math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2)), 3));
+        var a3 = -1 * gravity * x3 / (math.pow(math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2)), 3));
 
-        # Calculate altitude displacement due to gravity
-        var newAlt = mToFt(ftToM(me.bulletPos[2]) + components[2] * timeStep);
+        # Apply accelerations to velocity and position
+        me.v1 += a1 * timeStep;
+        me.v2 += a2 * timeStep;
+        me.v3 += a3 * timeStep;
 
-        me.bulletPos = [newLat * R2D, newLon * R2D, newAlt];
+        x1 += me.v1 * timeStep;
+        x2 += me.v2 * timeStep;
+        x3 += me.v3 * timeStep;
+
+        # Normalize x
+        var normx1 = x1 / math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
+        var normx2 = x2 / math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
+        var normx3 = x3 / math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
+
+        # Clamp floating point error
+        if (normx1 > 1.0) { normx1 = 1.0; }
+        else if (normx1 < -1.0) { normx1 = -1.0; }
+        if (normx2 > 1.0) { normx2 = 1.0; }
+        else if (normx2 < -1.0) { normx2 = -1.0; }
+        if (normx3 > 1.0) { normx3 = 1.0; }
+        else if (normx3 < -1.0) { normx3 = -1.0; }
+
+        # Convert back into lat lon alt
+        newLat = math.asin(normx2);
+        newLon = math.atan2(normx3 / math.cos(newLat), normx1 / math.cos(newLat));
+
+        newAlt = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2)) - earthRadius;
+
+        me.bulletPos = [newLat * R2D, newLon * R2D, mToFt(newAlt)];
+        me.bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3);
 
         # Property stuffs
         var latprop = sprintf("/payload/armament/guns/bullet[%i]/lat", me.bulletNum);
