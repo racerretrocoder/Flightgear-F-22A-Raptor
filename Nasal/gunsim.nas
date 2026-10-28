@@ -1,12 +1,8 @@
 # By Clash, KJ7NLL
 print("REAL GUNS LETS GOOOOOOOOOO");
 
-# Get aircraft position/orentation
-var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
-var planeOrentation = [getprop("/orentation/heading-deg"), getprop("/orentation/pitch-deg")]; # Heading deg, Pitch deg
-
 # Gravity stuf
-var timeStep = 0.1;
+var timeStep = 0.05;
 #var time = 0;
 var gravity = 9.8;
 
@@ -36,6 +32,14 @@ var findHeadingPitch = func (vx, vy, vz){
     return [heading, pitch];
 };
 
+var ftToM = func (ft) {
+    return ft * 0.03048;
+};
+
+var mToFt = func (m) {
+    return m * 3.28084;
+}
+
 var bulletSpeed = 1050; # Initial speed in m/s
 
 # This function will be called every time a bullet is fired, and calculate the position of them over time
@@ -43,12 +47,16 @@ var bullet = {
     new: func (num){
         var bullet = { parents: [bullet] };
 
+        # Get aircraft position/orentation
+        var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
+        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg")]; # Heading deg, Pitch deg
+
         bullet.bulletNum = num;
         bullet.bulletSpeed = bulletSpeed;
         bullet.bulletOrentation = planeOrentation;
-        bullet.bulletPos = planePos[:];
+        bullet.bulletPos = planePos;
 
-        bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim; });
+        bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim(); });
         bullet.bulletSimulation.simulatedTime = 1;
 
         bullet.bulletSimulation.start();
@@ -66,21 +74,35 @@ var bullet = {
         # Calculate lat/lon displacement due to speed (no air resistance yet)
         var dist = me.bulletSpeed * timeStep;
 
-        # Dist in degrees
-        dist = (dist / (111320 * math.cos(me.bulletPos[0] * D2R)));
+        # Everything in radians xd
+        var latRad = me.bulletPos[0] * D2R;
+        var lonRad = me.bulletPos[1] * D2R;
+        var pitchRad = me.bulletOrentation[1] * D2R;
+        var headingRad = me.bulletOrentation[0] * D2R;
 
-        var newLat = math.asin(math.sin(me.bulletPos[0]) * math.cos(dist) + math.cos(me.bulletPos[0]) * math.sin(dist) * math.cos(me.bulletOrentation[0]));
-        var dlon = math.atan2(math.sin(me.bulletOrentation[0]) * math.sin(dist) * math.cos(me.bulletPos[0]), math.cos(dist) - math.sin(me.bulletPos[0]) * math.sin(newLat));
-        var newLon = math.mod(me.bulletPos[1] + dlon + math.pi, 2 * math.pi);
+        dist = (dist / (111320 * math.cos(latRad))) * D2R;
+
+        var newLat = math.asin(math.sin(latRad) * math.cos(dist) + math.cos(latRad) * math.sin(dist) * math.cos(headingRad));
+        var dlon = math.atan2(math.sin(headingRad) * math.sin(dist) * math.cos(latRad), math.cos(dist) - math.sin(latRad) * math.sin(newLat));
+        var newLon = math.mod(lonRad + dlon + math.pi, 2 * math.pi);
 
         # Calculate altitude displacement due to gravity
-        var newAlt = me.bulletPos[2] + components[2] * timeStep - (1/2) * gravity * math.pow(timeStep, 2);
+        var newAlt = mToFt(ftToM(me.bulletPos[2]) + components[2] * timeStep);
 
-        me.bulletPos = [newLat, newLon, newAlt];
+        me.bulletPos = [newLat * R2D, newLon * R2D, newAlt];
 
-        print("Bullet number ", me.bulletNum);
-        print("Bullet position ", me.bulletPos);
-        print("Bullet orentation ", me.bulletOrentation);
+        # Property stuffs
+        var latprop = sprintf("/payload/armament/guns/bullet[%i]/lat", me.bulletNum);
+        var lonprop = sprintf("/payload/armament/guns/bullet[%i]/lon", me.bulletNum);
+        var altprop = sprintf("/payload/armament/guns/bullet[%i]/alt", me.bulletNum);
+        var headingprop = sprintf("/payload/armament/guns/bullet[%i]/heading", me.bulletNum);
+        var pitchprop = sprintf("/payload/armament/guns/bullet[%i]/pitch", me.bulletNum);
+
+        setprop(latprop, me.bulletPos[0]);
+        setprop(lonprop, me.bulletPos[1]);
+        setprop(altprop, me.bulletPos[2]);
+        setprop(headingprop, me.bulletOrentation[0]);
+        setprop(pitchprop, me.bulletOrentation[1]);
 
         # Do the simulation
         if (me.bulletPos[2] <= 0){
@@ -90,7 +112,7 @@ var bullet = {
 };
 
 # The delay between firing each bullet
-var bulletDelay = 0.1;
+var bulletDelay = 0.01;
 
 # Init the first bullet to be the 0th bullet xd
 var bulletNum = 0;
@@ -105,6 +127,7 @@ firing.simulatedTime = 1;
 
 var getTrigger = func {
     if (getprop("controls/armament/gun-trigger") == 1){
+        print("FIRING FIRING FIRING!!!!!");
         firing.start();
     }
 
