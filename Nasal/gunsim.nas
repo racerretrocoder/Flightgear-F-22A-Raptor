@@ -2,25 +2,32 @@
 print("REAL GUNS LETS GOOOOOOOOOO");
 
 # Gravity stuf
-var timeStep = 0.05;
+var timeStep = 0.03;
 
 var gravity = 398601000000000;
 var earthRadius = 6371000; # In m
 
+var bulletSpeed = 1050; # Bullet muzzle speed in m/s
 
-var ftToM = func (ft) {
+
+var ftToM = func (ft){
     return ft * FT2M;
 };
 
-var mToFt = func (m) {
+var mToFt = func (m){
     return m * M2FT;
 };
 
-var findVelComponents = func (pitch, heading, speed, latRad, lonRad){
+var findVelComponents = func (pitch, heading, roll, speed, latRad, lonRad, planevn, planeve, planevu){
     # Calculate components
     var vn = speed * math.cos(pitch) * math.cos(heading);
     var ve = speed * math.cos(pitch) * math.sin(heading);
     var vu = speed * math.sin(pitch);
+
+    # Account for plane velocity
+    vn += planevn;
+    ve += planeve;
+    vu += planevu;
 
     var v1 = vu * math.cos(latRad) * math.cos(lonRad) - vn * math.sin(latRad) * math.cos(lonRad) - ve * math.sin(lonRad);
     var v2 = vu * math.sin(latRad) + vn * math.cos(latRad);
@@ -106,6 +113,18 @@ var stdAtmo = func (alt){
     return [Tb, L, Pb, base];
 };
 
+var machDrag = func (mach){
+    if (mach < 0.7) {
+        return 0.0125 * mach;
+    }
+    else if (mach >= 0.7 && mach < 1.2) {
+        return 0.3742 * math.pow(mach, 2) - 0.252 * mach + 0.0021;
+    }
+    else if (mach >= 1.2) {
+        return 0.2965 * math.pow(mach, -1.1506);
+    }
+};
+
 var dynamicPress = func (alt, v1, v2, v3){
     var ae = stdAtmo(alt);
 
@@ -115,14 +134,20 @@ var dynamicPress = func (alt, v1, v2, v3){
     else {
         var pressure = ae[2] * math.exp(-0.0341632 * (ftToM(alt) - ae[3]) / ae[0]);
     }
-    var density = pressure / (287.05 * (getprop("/environment/temperature-degc") + 273.15));
+
+    var density = pressure / (287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
     var q = (1/2) * density * math.pow(math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2)), 2);
 
     return q;
 };
 
 var drag = func (alt, v1, v2, v3) {
-    var drag_coef = 0.42;
+    var vmag = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2));
+
+    var ae = stdAtmo(alt);
+    var mach = vmag / math.sqrt(1.4 * 287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
+
+    var drag_coef = 0.42 + machDrag(mach);
     var area = 0.000314159265359;
     var q = dynamicPress(alt, v1, v2, v3);
 
@@ -130,7 +155,6 @@ var drag = func (alt, v1, v2, v3) {
     var negV2 = -1 * v2;
     var negV3 = -1 * v3;
 
-    var vmag = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2));
     var drag_mag = drag_coef * q * area;
 
     var vec_Direc1 = negV1 / vmag;
@@ -144,27 +168,38 @@ var drag = func (alt, v1, v2, v3) {
     return [drag_vec1, drag_vec2, drag_vec3];
 };
 
-var bulletSpeed = 1050; # Initial speed in m/s
-
 # This function will be called every time a bullet is fired, and simulates them over time
 var bullet = {
     new: func (num){
         var bullet = { parents: [bullet] };
 
         # Get aircraft position/orentation, and calculate v components
+        var gunPitch = 2;
         var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
-        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg")]; # Heading deg, Pitch deg
-        var components = findVelComponents(planeOrentation[1] * D2R, planeOrentation[0] * D2R, bulletSpeed, planePos[0] * D2R, planePos[1] * D2R);
+        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg"), getprop("/orentation/roll-deg")]; # Heading deg, Pitch deg
+        var planeComponents = [getprop("/velocities/speed-north-fps"), getprop("/velocities/speed-east-fps"), -getprop("/velocities/speed-down-fps")];
+        var components = findVelComponents((planeOrentation[1] + gunPitch) * D2R,   # Gun pitch in radians
+                                            planeOrentation[0] * D2R,               # Plane heading in radians
+                                            planeOrentation[2] * D2R,               # Plane roll in radians
+                                            bulletSpeed,                            # Muzzle velocity
+                                            planePos[0] * D2R,                      # Latitude in radians
+                                            planePos[1] * D2R,                      # Longitude in radians
+                                            ftToM(planeComponents[0]),              # Plane velocity north component
+                                            ftToM(planeComponents[1]),              # Plane velocity east component
+                                            ftToM(planeComponents[2]));             # Plane velocity up component
 
-        # Init bullet stuff
+        # Init bullet stuf
         bullet.bulletNum = num;
-        bullet.bulletSpeed = bulletSpeed;
-        bullet.bulletOrentation = planeOrentation;
+        bullet.bulletOrentation = [planeOrentation[0], planeOrentation[1] + gunPitch];
         bullet.bulletPos = planePos;
 
         bullet.v1 = components[0];
         bullet.v2 = components[1];
         bullet.v3 = components[2];
+
+        # Time handling to make sure bullets are simulated in actual time, not maketimer time, in case error is accumulated between frames.
+        bullet.bulletPastTime = getprop("/sim/time/elapsed-sec");
+        bullet.bulletTimeDiff = 0;
 
         bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim(); });
         bullet.bulletSimulation.simulatedTime = 1;
@@ -179,8 +214,10 @@ var bullet = {
         var alt = me.bulletPos[2]; # Altitude in feet
         var pitchRad = me.bulletOrentation[1] * D2R;
         var headingRad = me.bulletOrentation[0] * D2R;
-        var speed = me.bulletSpeed;
         var mass = 0.1; # 0.1kg
+        var currentTime = getprop("/sim/time/elapsed-sec");
+
+        me.bulletTimeDiff = currentTime - me.bulletPastTime;
 
         var x = findCartesianCoords(latRad, lonRad, alt);
         var x1 = x[0];
@@ -197,13 +234,13 @@ var bullet = {
         var a3 = -1 * gravity * x3 / (math.pow(magx, 3)) + (drag[2] / mass);
 
         # Apply accelerations to velocity and position
-        me.v1 += a1 * timeStep;
-        me.v2 += a2 * timeStep;
-        me.v3 += a3 * timeStep;
+        me.v1 += a1 * me.bulletTimeDiff;
+        me.v2 += a2 * me.bulletTimeDiff;
+        me.v3 += a3 * me.bulletTimeDiff;
 
-        x1 += me.v1 * timeStep;
-        x2 += me.v2 * timeStep;
-        x3 += me.v3 * timeStep;
+        x1 += me.v1 * me.bulletTimeDiff;
+        x2 += me.v2 * me.bulletTimeDiff;
+        x3 += me.v3 * me.bulletTimeDiff;
 
         magx = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
 
@@ -225,8 +262,8 @@ var bullet = {
         var newLon = math.atan2(normx3 / math.cos(newLat), normx1 / math.cos(newLat));
         var newAlt = magx - earthRadius;
 
-        me.bulletPos = [newLat * R2D, newLon * R2D, newAlt];
-        me.bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat, mToFt(newLon));
+        me.bulletPos = [newLat * R2D, newLon * R2D, mToFt(newAlt)];
+        me.bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat, newLon);
 
         # Property stuffs
         var latprop = sprintf("/payload/armament/guns/bullet[%i]/lat", me.bulletNum);
@@ -241,10 +278,12 @@ var bullet = {
         setprop(headingprop, me.bulletOrentation[0]);
         setprop(pitchprop, me.bulletOrentation[1]);
 
-        # var path = 'Models/Geometry/glider.ac';
-        # geo.put_model(path, me.bulletPos[0], me.bulletPos[1], ftToM(me.bulletPos[2]), me.bulletOrentation[0], me.bulletOrentation[1]);
+        var path = 'Models/Geometry/glider.ac';
+        geo.put_model(path, me.bulletPos[0], me.bulletPos[1], ftToM(me.bulletPos[2]), me.bulletOrentation[0], me.bulletOrentation[1]);
 
-        # Do the simulation
+        me.bulletPastTime = currentTime;
+
+        # Stop the simulation if needed
         if (me.bulletPos[2] <= 0){
             me.bulletSimulation.stop();
         }
