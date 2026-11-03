@@ -7,8 +7,9 @@ var timeStep = 0.03;
 var gravity = 398601000000000;
 var earthRadius = 6371000; # In m
 
+# Bullet setup
 var bulletSpeed = 1050; # Bullet muzzle speed in m/s
-
+var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
 
 var ftToM = func (ft){
     return ft * FT2M;
@@ -18,17 +19,25 @@ var mToFt = func (m){
     return m * M2FT;
 };
 
-var findVelComponents = func (pitch, heading, roll, speed, latRad, lonRad, planevn, planeve, planevu){
-    # Calculate components
-    var vn = speed * math.cos(pitch) * math.cos(heading);
-    var ve = speed * math.cos(pitch) * math.sin(heading);
-    var vu = speed * math.sin(pitch);
+var findVelComponents = func (pitch, heading, roll, gunPitch, speed, latRad, lonRad, planevn, planeve, planevu){
+    # Calculate components for up, north, and east. It is simpler if gunpitch is 0, because then we don't have to deal with roll
+    if (gunPitch == 0){
+        var vn = speed * math.cos(pitch) * math.cos(heading);
+        var ve = speed * math.cos(pitch) * math.sin(heading);
+        var vu = speed * math.sin(pitch);
+    }
+    else {
+        var vn = speed * (math.cos(pitch) * math.cos(gunPitch) * math.cos(heading) - math.sin(gunPitch) * (math.cos(roll) * math.sin(pitch) * math.cos(heading) + math.sin(roll) * math.sin(heading)));
+        var ve = speed * (math.cos(pitch) * math.cos(gunPitch) * math.sin(heading) - math.sin(gunPitch) * (math.cos(roll) * math.sin(pitch) * math.sin(heading) - math.sin(roll) * math.cos(heading)));
+        var vu = speed * (math.sin(pitch) * math.cos(gunPitch) + math.cos(roll) * math.cos(pitch) * math.sin(gunPitch));
+    }
 
     # Account for plane velocity
     vn += planevn;
     ve += planeve;
     vu += planevu;
 
+    # Calculate earth-centered velocity components
     var v1 = vu * math.cos(latRad) * math.cos(lonRad) - vn * math.sin(latRad) * math.cos(lonRad) - ve * math.sin(lonRad);
     var v2 = vu * math.sin(latRad) + vn * math.cos(latRad);
     var v3 = vu * math.cos(latRad) * math.sin(lonRad) - vn * math.sin(latRad) * math.sin(lonRad) + ve * math.cos(lonRad);
@@ -174,13 +183,13 @@ var bullet = {
         var bullet = { parents: [bullet] };
 
         # Get aircraft position/orentation, and calculate v components
-        var gunPitch = 2;
         var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
-        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg"), getprop("/orentation/roll-deg")]; # Heading deg, Pitch deg
+        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg"), getprop("/orientation/roll-deg")]; # Heading deg, Pitch deg
         var planeComponents = [getprop("/velocities/speed-north-fps"), getprop("/velocities/speed-east-fps"), -getprop("/velocities/speed-down-fps")];
-        var components = findVelComponents((planeOrentation[1] + gunPitch) * D2R,   # Gun pitch in radians
+        var components = findVelComponents((planeOrentation[1]) * D2R,              # Plane pitch in radians
                                             planeOrentation[0] * D2R,               # Plane heading in radians
                                             planeOrentation[2] * D2R,               # Plane roll in radians
+                                            gunPitch * D2R,                         # Gun pitch in radians
                                             bulletSpeed,                            # Muzzle velocity
                                             planePos[0] * D2R,                      # Latitude in radians
                                             planePos[1] * D2R,                      # Longitude in radians
@@ -190,7 +199,6 @@ var bullet = {
 
         # Init bullet stuf
         bullet.bulletNum = num;
-        bullet.bulletOrentation = [planeOrentation[0], planeOrentation[1] + gunPitch];
         bullet.bulletPos = planePos;
 
         bullet.v1 = components[0];
@@ -212,8 +220,6 @@ var bullet = {
         var latRad = me.bulletPos[0] * D2R;
         var lonRad = me.bulletPos[1] * D2R;
         var alt = me.bulletPos[2]; # Altitude in feet
-        var pitchRad = me.bulletOrentation[1] * D2R;
-        var headingRad = me.bulletOrentation[0] * D2R;
         var mass = 0.1; # 0.1kg
         var currentTime = getprop("/sim/time/elapsed-sec");
 
@@ -263,7 +269,7 @@ var bullet = {
         var newAlt = magx - earthRadius;
 
         me.bulletPos = [newLat * R2D, newLon * R2D, mToFt(newAlt)];
-        me.bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat, newLon);
+        var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat, newLon);
 
         # Property stuffs
         var latprop = sprintf("/payload/armament/guns/bullet[%i]/lat", me.bulletNum);
@@ -275,11 +281,8 @@ var bullet = {
         setprop(latprop, me.bulletPos[0]);
         setprop(lonprop, me.bulletPos[1]);
         setprop(altprop, me.bulletPos[2]);
-        setprop(headingprop, me.bulletOrentation[0]);
-        setprop(pitchprop, me.bulletOrentation[1]);
-
-        var path = 'Models/Geometry/glider.ac';
-        geo.put_model(path, me.bulletPos[0], me.bulletPos[1], ftToM(me.bulletPos[2]), me.bulletOrentation[0], me.bulletOrentation[1]);
+        setprop(headingprop, bulletOrentation[0]);
+        setprop(pitchprop, bulletOrentation[1]);
 
         me.bulletPastTime = currentTime;
 
