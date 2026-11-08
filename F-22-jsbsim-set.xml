@@ -3784,6 +3784,9 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 		<gunsim>
 			<file>Aircraft/F-22/Nasal/gunsim.nas</file>
 		</gunsim>
+		<hitbox>
+			<file>Aircraft/F-22/Nasal/hitboxCalc.nas</file>
+		</hitbox>
 		<K14>
 			<file>Aircraft/F-22/Nasal/lead-computer.nas</file>
 			<file>Aircraft/Instruments-3d/computing-gun-sights/K14/Nasal/K14-reticle.nas</file>
