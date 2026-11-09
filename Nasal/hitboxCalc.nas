@@ -1,19 +1,17 @@
 # By Clash, KJ7NLL
 
-# Get the hitbox path for the specific aircraft being checked
-var hitboxPath = getprop("/payload/armament/hitboxPath");
-
-# Modified for Phoenix's DTC loading code
+# Modified from Phoenix's DTC loading code from the F-22
 var loadHitbox = func(hitboxPath) {
-    print("loading hitbox for %s", hitboxPath.getValue());
-
     var data = nil;
 
+    print(hitboxPath);
+
     # Error and read file
-    call(func{data=io.readfile(hitboxPath.getValue());},nil,var erroronload = []);
+    call(func{data=io.readfile(hitboxPath);},nil,var erroronload = []);
     if (size(erroronload)) {
-        screen.log.write("Error loading hitbox file");
-        screen.log.write(erroronload[0]);
+        print("Error loading hitbox file");
+        print(erroronload[0]);
+        print("ae");
     }
     # Do the parsing
     elsif (data != nil) {
@@ -28,7 +26,6 @@ var loadHitbox = func(hitboxPath) {
         var currentHitboxFace = 0;
 
         var hitbox = {};
-
         for(var i = 0; i < entries; i += 1) {
             var newVector = split(":", datasplit[i]); 
             
@@ -57,6 +54,8 @@ var loadHitbox = func(hitboxPath) {
 
                 hitbox[currentHitboxNum][currentHitboxFace] = [faceNormal, faceOffset, currentHitboxName];
 
+                print(currentHitboxName);
+
                 # Increment i since we are moving 4 lines down
                 i += 4;
             }
@@ -68,15 +67,13 @@ var loadHitbox = func(hitboxPath) {
 
 # Note that the point positions are based on distances from aircraft origin in
 # the ac file, not earth centered
-var checkHit = func(pointx, pointy, pointz){
-    var everythingHitbox = loadHitbox(hitboxPath);
-
+var checkHit = func(pointx, pointy, pointz, everythingHitbox){
     var hitboxes = everythingHitbox[0];
     var totalHitboxes = everythingHitbox[1];
 
     var currentCheck = [0, "", nil];
 
-    for (var i = 0; i <= totalHitboxes; i++) {
+    for (var i = 0; i <= totalHitboxes; i += 1) {
         foreach(var face; keys(hitboxes[i])) {
             var normal = hitboxes[i][face][0];
 
@@ -103,7 +100,7 @@ var checkHit = func(pointx, pointy, pointz){
 
     if (currentCheck[0] == 1) {
         print("HIT!");
-        print("Hit was on %s at position %f, %f, %f", );
+        print("HIT on %s", currentCheck[1]);
 
         return currentCheck;
     }
