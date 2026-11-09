@@ -438,7 +438,7 @@ var bullet = {
             # Check for hits!
 
             # NOTE TO SELF! NEEDHITBOX MUST BE FILLED OUT!
-            me.hit = hitbox.checkHit(vecx, vecy, vecz, pointx1prev, pointx2prev, pointx3prev, everythingHitbox[0]);
+            me.hit = hitbox.checkHit(vecx, vecy, vecz, pointsLocalPrev[0], pointsLocalPrev[1], pointsLocalPrev[2], everythingHitbox[0]);
         }
 
         ###################### SETUP FOR NEXT ITERATION ######################
