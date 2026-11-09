@@ -63,18 +63,30 @@ var loadHitbox = func(hitboxPath) {
     }
 
     return [hitbox, currentHitboxNum];
-}
+};
+
+var dotProduct = func(a1, a2, a3, b1, b2, b3){
+    return a1 * b1 + a2 * b2 + a3 * b3;
+};
 
 # Note that the point positions are based on distances from aircraft origin in
 # the ac file, not earth centered
-var checkHit = func(pointx, pointy, pointz, everythingHitbox){
+var checkHit = func(vecx, vecy, vecz, pointx1, pointx2, pointx3, everythingHitbox){
     var hitboxes = everythingHitbox[0];
     var totalHitboxes = everythingHitbox[1];
 
     var currentCheck = [0, "", nil];
 
     for (var i = 0; i <= totalHitboxes; i += 1) {
+        # Line setup
+        var tEnter = 0;
+        var tExit = 1;
+
+        var hit = true;
+
+        # Cyrus-Beck Algorithm
         foreach(var face; keys(hitboxes[i])) {
+            # Face setup
             var normal = hitboxes[i][face][0];
 
             var normalx = normal[0];
@@ -83,18 +95,36 @@ var checkHit = func(pointx, pointy, pointz, everythingHitbox){
 
             var offset = hitboxes[i][face][1];
 
-            # If it fails on even one face, stop and go to the next hitbox
-            if (normalx * pointx + normaly * pointy + normalz * pointz + offset >= 0) {
-                currentCheck = [0, "", nil]; # The hit must have missed this face, so it must have missed this whole hitbox!
-                break;
+            # More line setup
+            var normalDotLine = dotProduct(normalx, normaly, normalz, vecx, vecy, vecz);
+            var normalDotPos = dotProduct(normalx, normaly, normalz, pointx1, pointx2, pointx3);
+            var t = (offset - normalDotPos) / normalDotLine;
+
+            # Line intercept calculation
+            if (normalDotLine < 0) {
+                tEnter = math.max(tEnter, t);
             }
-            else {
-                currentCheck = [1, hitboxes[i][face][2], i]; # We're good on this face!
+            elsif (normalDotLine > 0) {
+                tExit = math.min(tExit, t);
+            }
+            elsif (normalDotLine == 0 and normalDotPos >= offset) {
+                hit = false;
+                break; # This happened outside the face, so not hit for this hitbox
+            }
+            elsif (normalDotLine == 0 and normalDotPos < offset) {
+                hit = false;
+                break; # No hit was found for this hitbox
             }
         }
 
-        if (currentCheck[0] == 1) {
-            break; # WE FOUND A HIT !!!!1
+        if (hit == false or tEnter > tExit) {
+            currentCheck = [0, "", nil]; 
+            continue; # There is not hit for this hitbox
+        }
+        else {
+            print("HIT FOUND!!!");
+            currentCheck = [1, hitboxes[i][0][2], i]; # There is a HIT on this HITBOX!!!
+            break;
         }
     }
 

@@ -381,13 +381,13 @@ var bullet = {
         x3 += me.v3 * me.bulletTimeDiff;
 
         ###################### HIT CALCULATION ######################
-        # print("checking for hits0");
+
         var mpCheck = props.globals.getNode("/ai/models/multiplayer");
         if (mpCheck != nil) {
-            # Find multiplayers online
+            # Find multiplayer pilots online
             var posList = getMpPos();
 
-            # Do interpolation setup
+            # Line setup
             var pointx1new = x1;
             var pointx2new = x2;
             var pointx3new = x3;
@@ -397,44 +397,48 @@ var bullet = {
             var pointx2prev = me.bulletPos.y();
             var pointx3prev = me.bulletPos.z();
 
-            # Do interpolation
-            var numPoints = 100;    # Number of points to interpolate
-            for (var i = 0; i < numPoints; i += 1) {
-                # print("checking player");
-                var pos = (i+1) / numPoints;
-                var pointx1 = (1 - pos) * pointx1prev + pos * pointx1new;
-                var pointx2 = (1 - pos) * pointx2prev + pos * pointx2new;
-                var pointx3 = (1 - pos) * pointx3prev + pos * pointx3new;
+            var closestMP = findClosestMp(posList, pointx1prev, pointx2prev, pointx3prev);
 
-                var closestMP = findClosestMp(posList, pointx1, pointx2, pointx3);
+            var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
+            var targetHeading = posList[closestMP[1]][4];       # The pitch of the plane closest to the bullet
+            var targetRoll = posList[closestMP[1]][5];          # The pitch of the plane closest to the bullet
 
-                var targetPitch = posList[closestMP[1]][3]; # The pitch of the plane closest to the bullet
-                var targetHeading = posList[closestMP[1]][4]; # The pitch of the plane closest to the bullet
-                var targetRoll = posList[closestMP[1]][5]; # The pitch of the plane closest to the bullet
+            var targetLat = posList[closestMP[1]][6];           # The lat of the plane closest to the bullet
+            var targetLon = posList[closestMP[1]][7];           # The lon of the plane closest to the bullet
+            var targetAlt = ftToM(posList[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
 
-                var targetLat = posList[closestMP[1]][6]; # The lat of the plane closest to the bullet
-                var targetLon = posList[closestMP[1]][7]; # The lon of the plane closest to the bullet
-                var targetAlt = ftToM(posList[closestMP[1]][8]); # The alt in meters of the plane closest to the bullet
+            # Move to target coords
+            var pointsLocalPrev = findTargetLocal(targetPitch,
+                                                    targetHeading,
+                                                    targetRoll,
+                                                    targetLat,
+                                                    targetLon,
+                                                    targetAlt,
+                                                    pointx1prev,
+                                                    pointx2prev,
+                                                    pointx3prev);
 
-                # Find the position to test with the hitbox with respect to the target plane
-                var pointsLocal = findTargetLocal(targetPitch,
-                                                targetHeading,
-                                                targetRoll,
-                                                targetLat,
-                                                targetLon,
-                                                targetAlt,    # Altitude in meters
-                                                pointx1,
-                                                pointx2,
-                                                pointx3);
+            var pointsLocalNew = findTargetLocal(targetPitch,
+                                                    targetHeading,
+                                                    targetRoll,
+                                                    targetLat,
+                                                    targetLon,
+                                                    targetAlt,          # Altitude in meters
+                                                    pointx1new,
+                                                    pointx2new,
+                                                    pointx3new);
 
-                # Check for hits!
+            # Find line
 
-                # NOTE TO SELF! NEEDHITBOX MUST BE FILLED OUT!
-                me.hit = hitbox.checkHit(pointsLocal[0], pointsLocal[1], pointsLocal[2], everythingHitbox[0]);
-                if (me.hit[0] == 1){
-                    break;
-                }
-            }
+            var vecx = pointsLocalNew[0] - pointsLocalPrev[0];
+            var vecy = pointsLocalNew[1] - pointsLocalPrev[1];
+            var vecz = pointsLocalNew[2] - pointsLocalPrev[2];
+
+
+            # Check for hits!
+
+            # NOTE TO SELF! NEEDHITBOX MUST BE FILLED OUT!
+            me.hit = hitbox.checkHit(vecx, vecy, vecz, pointx1prev, pointx2prev, pointx3prev, everythingHitbox[0]);
         }
 
         ###################### SETUP FOR NEXT ITERATION ######################
@@ -462,7 +466,8 @@ var bullet = {
         me.bulletPastTime = currentTime;
 
         # Stop the simulation if needed
-        if (geo.elevation(me.bulletPos.lat(), me.bulletPos.lon()) == nil or geo.elevation(me.bulletPos.lat(), me.bulletPos.lon()) <= 0){
+        var currentGndElev = geo.elevation(me.bulletPos.lat(), me.bulletPos.lon());
+        if (currentGndElev == nil or me.bulletPos.alt() < currentGndElev){
             me.bulletSimulation.stop();
         }
         elsif (me.hit[0] == 1){
