@@ -271,7 +271,7 @@ var getMpPos = func() {
                       getprop("ai/models/multiplayer[" ~ i ~ "]/orientation/roll-deg"),
                       getprop("ai/models/multiplayer[" ~ i ~ "]/position/latitude-deg"),
                       getprop("ai/models/multiplayer[" ~ i ~ "]/position/longitude-deg"),
-                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/altitude-m"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/altitude-ft"),
                       getprop("ai/models/multiplayer[" ~ i ~ "]/sim/model/path")];
     }
 
@@ -381,7 +381,7 @@ var bullet = {
         x3 += me.v3 * me.bulletTimeDiff;
 
         ###################### HIT CALCULATION ######################
-        print("checking for hits0");
+        # print("checking for hits0");
         var mpCheck = props.globals.getNode("/ai/models/multiplayer");
         if (mpCheck != nil) {
             # Find multiplayers online
@@ -400,7 +400,7 @@ var bullet = {
             # Do interpolation
             var numPoints = 100;    # Number of points to interpolate
             for (var i = 0; i < numPoints; i += 1) {
-                print("checking player");
+                # print("checking player");
                 var pos = (i+1) / numPoints;
                 var pointx1 = (1 - pos) * pointx1prev + pos * pointx1new;
                 var pointx2 = (1 - pos) * pointx2prev + pos * pointx2new;
@@ -414,11 +414,7 @@ var bullet = {
 
                 var targetLat = posList[closestMP[1]][6]; # The lat of the plane closest to the bullet
                 var targetLon = posList[closestMP[1]][7]; # The lon of the plane closest to the bullet
-                var targetAlt = posList[closestMP[1]][8]; # The alt in meters of the plane closest to the bullet
-
-                if (targetAlt == nil) {
-                    targetAlt = 0;
-                }
+                var targetAlt = ftToM(posList[closestMP[1]][8]); # The alt in meters of the plane closest to the bullet
 
                 # Find the position to test with the hitbox with respect to the target plane
                 var pointsLocal = findTargetLocal(targetPitch,
@@ -460,6 +456,8 @@ var bullet = {
         setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x3", x3);
         setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrentation[0]);
         setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrentation[1]);
+
+        # geo.put_model('Models/Geometry/glider.ac', newLat, newLon, ftToM(newAlt), bulletOrentation[0], bulletOrentation[1]); # For debug, tanks FPS
 
         me.bulletPastTime = currentTime;
 

@@ -100,7 +100,7 @@ var checkHit = func(pointx, pointy, pointz, everythingHitbox){
 
     if (currentCheck[0] == 1) {
         print("HIT!");
-        print("HIT on %s", currentCheck[1]);
+        print("HIT on ", currentCheck[1]);
 
         return currentCheck;
     }
