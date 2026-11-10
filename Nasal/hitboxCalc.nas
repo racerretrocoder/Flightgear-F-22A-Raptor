@@ -98,22 +98,25 @@ var checkHit = func(vecx, vecy, vecz, pointx1, pointx2, pointx3, everythingHitbo
             # More line setup
             var normalDotLine = dotProduct(normalx, normaly, normalz, vecx, vecy, vecz);
             var normalDotPos = dotProduct(normalx, normaly, normalz, pointx1, pointx2, pointx3);
+
+            # Handle div/0 errors in t
+            if (normalDotLine == 0) {
+                if (normalDotPos > offset) {
+                    hit = false;
+                    break; # This happened outside the face, so not hit for this hitbox
+                }
+
+                continue;
+            }
+
             var t = (offset - normalDotPos) / normalDotLine;
 
             # Line intercept calculation
             if (normalDotLine < 0) {
                 tEnter = math.max(tEnter, t);
             }
-            elsif (normalDotLine > 0) {
+            else {
                 tExit = math.min(tExit, t);
-            }
-            elsif (normalDotLine == 0 and normalDotPos >= offset) {
-                hit = false;
-                break; # This happened outside the face, so not hit for this hitbox
-            }
-            elsif (normalDotLine == 0 and normalDotPos < offset) {
-                hit = false;
-                break; # No hit was found for this hitbox
             }
         }
 
