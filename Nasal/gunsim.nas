@@ -145,7 +145,7 @@ var findTargetLocal = func (targetPitch, targetHeading, targetRoll, targetLat, t
     var yTarget = x2hp * crol + x3hp * srol;
     var zTarget = -x2hp * srol + x3hp * crol;
 
-    return [xTarget, yTarget, -zTarget]; # zTarget should point up, not down
+    return [-xTarget, yTarget, -zTarget]; # zTarget should point up, not down. Oh, and x should point aft too, not forward
 };
 
 var stdAtmo = func (alt){
@@ -305,6 +305,17 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
 };
 
 ###################### SIMULATE BULLETS ######################
+# Misc computation for all bullets, once per frame
+var posList = {};
+
+var bulletMiscCompute = func {
+    # Find multiplayer pilots online
+    posList = getMpPos();
+};
+
+var miscCompute = maketimer(0, bulletMiscCompute);
+miscCompute.simulatedTime = 1;
+miscCompute.start();
 
 # This function will be called every time a bullet is fired, and simulates them over time
 var bullet = {
@@ -384,9 +395,6 @@ var bullet = {
 
         var mpCheck = props.globals.getNode("/ai/models/multiplayer");
         if (mpCheck != nil) {
-            # Find multiplayer pilots online
-            var posList = getMpPos();
-
             # Line setup
             var pointx1new = x1;
             var pointx2new = x2;
