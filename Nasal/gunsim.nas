@@ -85,9 +85,9 @@ var findHeadingPitch = func (v1, v2, v3, latRad, lonRad){
     var clat = math.cos(latRad);
     var clon = math.cos(lonRad);
 
-    var vn = -v1 * slat * clon - v2 * clat + v3 * slat * slon;
+    var vn = -v1 * slat * clon - v2 * slat * slon + v3 * clat;
     var ve = -v1 * slon + v2 * clon;
-    var vu = v1 * clat * clon + v2 * slat + v3 * clat * slon;
+    var vu = v1 * clat * clon + v2 * clat * slon + v3 * slat;
 
     var heading = math.atan2(ve, vn);
     
@@ -127,9 +127,9 @@ var findTargetLocal = func (targetPitch, targetHeading, targetRoll, targetLat, t
     var diffx3 = pointx3 - targetx3;
 
     # Rotate into local coords
-    var localxn = -diffx1 * slat * clon + diffx2 * clat + diffx3 * slat * slon;
+    var localxn = -diffx1 * slat * clon - diffx2 * slat * slon + diffx3 * clat;
     var localxe = -diffx1 * slon + diffx2 * clon;
-    var localxu = diffx1 * clat * clon + diffx2 * slat + diffx3 * clat * slon;
+    var localxu = diffx1 * clat * clon + diffx2 * clat * slon + diffx3 * slat;
 
     # Heading and pitch rotations for plane
     var x1h = localxn * ched + localxe * shed;
@@ -145,7 +145,7 @@ var findTargetLocal = func (targetPitch, targetHeading, targetRoll, targetLat, t
     var yTarget = x2hp * crol + x3hp * srol;
     var zTarget = -x2hp * srol + x3hp * crol;
 
-    return [xTarget, yTarget, zTarget];
+    return [xTarget, yTarget, -zTarget]; # zTarget should point up, not down
 };
 
 var stdAtmo = func (alt){
