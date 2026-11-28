@@ -347,6 +347,8 @@ var bullet = {
         bullet.v2 = components[1];
         bullet.v3 = components[2];
 
+        bullet.gndElev = getprop("/position/ground-elev-m");
+
         bullet.hit = [0, "", nil];
 
         # Time handling to make sure bullets are simulated in actual time, not maketimer time, in case error is accumulated between frames.
@@ -474,8 +476,7 @@ var bullet = {
         me.bulletPastTime = currentTime;
 
         # Stop the simulation if needed
-        var currentGndElev = geo.elevation(me.bulletPos.lat(), me.bulletPos.lon());
-        if (currentGndElev == nil or me.bulletPos.alt() < currentGndElev){
+        if (me.gndElev == nil or me.bulletPos.alt() < me.gndElev){
             me.bulletSimulation.stop();
         }
         elsif (me.hit[0] == 1){
