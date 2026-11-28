@@ -2279,7 +2279,7 @@ The Force that pushes the aircraft for increased manuverability should be lowere
           <property>metrics/Sw-sqft</property>
           <property>metrics/bw-ft</property>
           <property>fcs/rudder-pos-rad</property>
-          <value>0.0001</value>
+          <value>0.0</value> <!--prevents a spike with roll rate, requires flt data reavl tho, but what evs-->
         </product>
       </function>
 
