@@ -2485,7 +2485,7 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 </messages>
 
 <f22>
-<canvasmfds type="int">0</canvasmfds>
+<canvasmfds type="int">1</canvasmfds>
             <brightness type="double">0</brightness>
 <ready type="bool">false</ready> <!--For the MFD's-->
         <party type="bool">false</party>

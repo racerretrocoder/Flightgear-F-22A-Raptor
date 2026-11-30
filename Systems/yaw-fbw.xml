@@ -161,8 +161,8 @@
       <ki>fcs/yawflight-beta-ki</ki>
       <kd>fcs/yawflight-beta-kd</kd>
       <clipto>
-        <min>-1</min>
-        <max>1</max>
+        <min>-0.3</min>
+        <max>0.3</max>
       </clipto>
       <output>fcs/fcs-rudder-yawflight-beta</output>
     </pid>

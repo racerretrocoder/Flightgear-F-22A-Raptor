@@ -46,9 +46,27 @@
 
   <channel name="Aileron">
     <!--note: we cant use regular functions in channels, they have to be fcs_functions-->
+      <kinematic name="elev-delay">
+        <input>fcs/aileron-cmd-norm</input>
+        <traverse>
+          <setting>
+            <position>-1</position>
+            <time>0.4</time>
+          </setting>
+          <setting>
+            <position>0</position>
+            <time>0.4</time>
+          </setting>
+          <setting>
+            <position>1</position>
+            <time>0.4</time>
+          </setting>
+        </traverse>
+        <output>fcs/aileron-cmd-norm-delay</output>
+      </kinematic>
     <summer name="Roll command inputs">
         <!--this little summer combines all the raw aileron commands from the joystick, pitch trim, and fcs (not implemented yet)-->
-        <input>fcs/aileron-cmd-norm</input> <!-- Raw inputs -->
+        <input>fcs/aileron-cmd-norm-delay</input> <!-- Raw inputs -->
         <!--<input>fcs/aileron-trim-cmd-norm</input> whats the trim prop -->
         <clipto>
           <min> -1 </min>

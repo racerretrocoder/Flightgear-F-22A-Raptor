@@ -120,7 +120,7 @@ var MISSILE = {
         m.missile_Explosion = getprop("controls/armament/missile/addressExplosion");
         m.missile_fov_diam  = getprop("controls/armament/missile/detection-fov-deg");
         m.missile_fov       = m.missile_fov_diam / 2;
-        m.max_detect_rng    = getprop("controls/armament/missile/max-detection-rng-nm");
+        m.max_detect_rng    = getprop("controls/armament/missile/max-detectionrngnm");
         m.max_seeker_dev    = getprop("controls/armament/missile/track-max-deg") / 2;
         m.force_lbs         = getprop("controls/armament/missile/thrust-lbs");
         m.pitbullrngm         = getprop("controls/armament/missile/pbrange");
@@ -139,6 +139,7 @@ var MISSILE = {
         m.SDspeed           = getprop("controls/armament/missile/sdspeed");        
         # for messaging but also for the missile's detection capability (not implemented Yet)
         m.fox               = getprop("controls/armament/missile/fox");
+        m.reacquire         = getprop("controls/armament/missile/reacquire");
         m.rail              = getprop("controls/armament/missile/rail");
         m.cruisealt         = getprop("controls/armament/missile/cruise_alt");
         m.flareres          = getprop("controls/armament/missile/flareres");
@@ -990,7 +991,7 @@ broddamage: func (cs,dist,msl) {
             }
         }
         # Rocket stage 2
-        if (me.life_time > me.thrust_duration_stage2)
+        if (me.life_time > me.thrust_duration + me.thrust_duration_stage2) # Adding them fixes the stage 2 bug
         {
             #var Dapath = me.missile_NoSmoke;
             #if(me.model.getNode("path", 1).getValue() != Dapath)
@@ -1386,15 +1387,18 @@ broddamage: func (cs,dist,msl) {
         var targetheading = getprop("ai/models/multiplayer[" ~ targetmpid ~ "]/orientation/true-heading-deg");
         var notched = math.abs(radar.filtercheck(me.hdg, targetheading));
         me.notched = notched;
+        print("======NOTCH VAR:======");
+        print(notched);
     }
 
         # Notching
-        if (me.notched < 0.2 and me.gpstarget == 0 and me.fox == "Fox 3" and me.losttrack == 0) {
+        if (me.notched < 0.35 and me.gpstarget == 0 and me.fox == "Fox 3" and me.losttrack == 0) {
             # bandit trying to notch us
             #screen.log.write("The missile was delocked with a notch");
             me.losttrack = 1;
         }
-        if (me.losttrack == 1 and me.notched > 0.2) {
+        if (me.losttrack == 1 and me.notched > 0.5 and me.reacquire == 1) {
+            # Re-acquire
             #screen.log.write("searching to relock on the target");
             var enemy = geo.Coord.new();
             enemy.set_latlon(me.Tgt.get_Latitude(),me.Tgt.get_Longitude(),me.Tgt.get_altitude());
@@ -1402,18 +1406,15 @@ broddamage: func (cs,dist,msl) {
             var thebearing = me.coord.course_to(enemy);
             # FOV Check!
             print("");
-            print("Searching...");
+            print("==================Searching... to reqac!===================");
             print("me.hdg");
             print(me.hdg);
             print("thebearing");
             print(thebearing);
             print("");
             if (me.hdg + mslfov > thebearing and me.hdg - mslfov < thebearing) {
-                # Opps! looks like this buddy made a silly mistake xd
+                # Missile re-locked
                 me.losttrack = 0;
-               #screen.log.write("Missile locked back on!");
-               #screen.log.write("Missile locked back on!");
-               #screen.log.write("Missile locked back on!");
             }
         }
         if(me.Tgt == nil) {

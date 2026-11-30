@@ -31,32 +31,56 @@ var showmfd = func(screen='mfd') {
     }
 }
 mfd.setColorBackground(0.00784, 0.00784, 0.0823);
+
+# Images
+
 var MAIN = mfd.createGroup();
 MAIN.setScale(0.9,(math.pi -2) / 0.9);
 MAIN.setTranslation(0,260);
+
 var WEAPONS = mfd.createGroup();
 WEAPONS.setScale(0.9,(math.pi -2) / 0.9);
 WEAPONS.setTranslation(0,260);
 WEAPONS.setVisible(0);
 
-var pathae = "Aircraft/F-22/Models/Interior/Instruments/MFD/enav/system.png";
-var logo = MAIN.createChild("image")
-       .setFile(pathae)
+var raptorlogopath = "Aircraft/F-22/Models/Interior/Instruments/MFD/enav/system.png";
+var raptorlogo = MAIN.createChild("image")
+       .setFile(raptorlogopath)
        .setTranslation(0,0)
        .setSize(900,450);
 
+var path9x = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/aim-9x_outline.png";
+var sidewinder = WEAPONS.createChild("image")
+       .setFile(path9x)
+       .setTranslation(460,-25)
+       .setSize(300,225); # 450, 225
+var path120 = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/aim-120_outline.png";
+var amraam = WEAPONS.createChild("image")
+       .setFile(path120)
+       .setTranslation(400,-25)
+       .setSize(400,225);
 
-var path = "Aircraft/F-22/Models/Interior/Instruments/MFD/enav/wepoutlines/aim-9x_outline.png";
-var aim9x = WEAPONS.createChild("image")
-       .setFile(path)
-       .setTranslation(0,0)
-       .setSize(900,450);
-var path = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/aim-120_outline.png";
-var aim120 = WEAPONS.createChild("image")
-       .setFile(path)
-       .setTranslation(0,0)
-       .setSize(900,450);
+var path260 = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/aim-260_outline.png";
+var jatm = WEAPONS.createChild("image")
+       .setFile(path260)
+       .setTranslation(400,-25)
+       .setSize(400,225);
 
+var pathgbu = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/gbu-39-wings-extended_outline.png";
+var sdb = WEAPONS.createChild("image")
+       .setFile(pathgbu)
+       .setTranslation(460,-25)
+       .setSize(300,225); # 450, 225
+var pathjdam = "Aircraft/F-22/Models/Interior/Instruments/MFD/wepoutlines/JDAM_outline.png";
+var jdam = WEAPONS.createChild("image")
+       .setFile(pathjdam)
+       .setTranslation(420,-25)
+       .setSize(325,225); # 450, 225
+jatm.setVisible(0);
+sidewinder.setVisible(0);
+amraam.setVisible(0);
+sdb.setVisible(0);
+jdam.setVisible(0);
 var lables = mfd.createGroup();
   # FCR
 var FCR = mfd.createGroup();
@@ -70,9 +94,9 @@ var FLT = mfd.createGroup();
 var FUEL = mfd.createGroup();
 FUEL.setScale(1,(math.pi -2.0) / 0.6);
 FUEL.setTranslation(-75,120);
-var path = "Aircraft/F-22/Models/Interior/Instruments/MFD/Fuel_page.png";
-var logo = FUEL.createChild("image")
-       .setFile(path)
+var fuelpath = "Aircraft/F-22/Models/Interior/Instruments/MFD/Fuel_page.png";
+var fuellogo = FUEL.createChild("image")
+       .setFile(fuelpath)
        .setTranslation(0,0)
        .setSize(900,450);
 var flp = FLT.createChild("text", "flp")
@@ -203,12 +227,33 @@ var egt2 = ENG.createChild("text", "engine")
        .setText("9999");
 # SMS stuff
 var wepname = SMS.createChild("text", "wepname")
-       .setTranslation(375, 675)    
+       .setTranslation(375, 600)    
        .setAlignment("left-center") 
        .setFont("B612/B612-Bold.ttf") 
        .setFontSize(36, 1.2)        
        .setColor(0,1,1)             
        .setText("Select a weapon");
+var wepnameinfoa = SMS.createChild("text", "wepname")
+       .setTranslation(275, 700)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(36, 1.2)        
+       .setColor(0,1,1)             
+       .setText("Maximum Range: 48 NM");
+var wepnameinfob = SMS.createChild("text", "wepname")
+       .setTranslation(275, 800)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(36, 1.2)        
+       .setColor(0,1,1)             
+       .setText("Status: Searching...");
+var wepnameinfoc = SMS.createChild("text", "wepname")
+       .setTranslation(275, 900)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(36, 1.2)        
+       .setColor(0,1,1)             
+       .setText("Munitions Remaining: 6");
 
 var chaff = SMS.createChild("text", "chaff")
        .setTranslation(160, 275)    
@@ -662,6 +707,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
        ENG.setVisible(0);
        RWR.setVisible(0);
        SMS.setVisible(0);
+WEAPONS.setVisible(0);
        FUEL.setVisible(1);
        FLT.setVisible(0);
        flare.setText("");
@@ -677,6 +723,9 @@ if ((getprop(mfdval)) == 6) { # FUEL
        cs7.setText("");
        cs8.setText("");
        wepname.setText("");
+wepnameinfoa.setText("");
+wepnameinfob.setText("");
+wepnameinfoc.setText("");
        r1.setText("");
        r2.setText("");
        r3.setText("");
@@ -693,6 +742,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
   }
   if (getprop(mfdval) == 2) { # FCR Scripting
     SMS.setVisible(0);
+WEAPONS.setVisible(0);
     RWR.setVisible(0);
     ENG.setVisible(0);
     FCR.setVisible(1); # engage the fcr 
@@ -823,6 +873,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
        RWR.setVisible(0);
        FCR.setVisible(0);
        SMS.setVisible(0);
+WEAPONS.setVisible(0);
        FLT.setVisible(0);
        r1.setText("DTC");
        r2.setText("FLT");
@@ -842,6 +893,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
        RWR.setVisible(0);
        SMS.setVisible(1);
        FLT.setVisible(0);
+       WEAPONS.setVisible(1);
        flare.setText("");
        chaff.setText("");
        prgm.setText("");
@@ -854,7 +906,45 @@ if ((getprop(mfdval)) == 6) { # FUEL
        cs6.setText("");
        cs7.setText("");
        cs8.setText("");
+       if (getprop("controls/armament/selected-weapon") == "Aim-9x") {
+              jatm.setVisible(0);
+              sidewinder.setVisible(1);
+              amraam.setVisible(0);
+              sdb.setVisible(0);
+              jdam.setVisible(0);
+       }
+       if (getprop("controls/armament/selected-weapon") == "Aim-120") {
+              jatm.setVisible(0);
+              sidewinder.setVisible(0);
+              amraam.setVisible(1);
+              sdb.setVisible(0);
+              jdam.setVisible(0);
+       }
+       if (getprop("controls/armament/selected-weapon") == "Aim-260") {
+              jatm.setVisible(1);
+              sidewinder.setVisible(0);
+              amraam.setVisible(0);
+              sdb.setVisible(0);
+              jdam.setVisible(0);
+       }
+       if (getprop("controls/armament/selected-weapon") == "GBU-39") {
+              jatm.setVisible(0);
+              sidewinder.setVisible(0);
+              amraam.setVisible(0);
+              sdb.setVisible(1);
+              jdam.setVisible(0);
+       }
+       if (getprop("controls/armament/selected-weapon") == "JDAM") {
+              jatm.setVisible(0);
+              sidewinder.setVisible(0);
+              amraam.setVisible(0);
+              sdb.setVisible(0);
+              jdam.setVisible(1);
+       }
        wepname.setText(getprop("controls/armament/selected-weapon"));
+       wepnameinfoa.setText("Maximum Range: " ~ sprintf("%d", getprop("controls/armament/missile/max-detectionrngnm")) ~ " NM");
+       wepnameinfob.setText("Status: Ready");
+       wepnameinfoc.setText("FCS Version 2308.38.8B");
        r1.setText("");
        r2.setText("");
        r3.setText("");
@@ -871,6 +961,9 @@ if ((getprop(mfdval)) == 6) { # FUEL
        FCR.setVisible(0);
        SMS.setVisible(1);
        wepname.setText("");
+wepnameinfoa.setText("");
+wepnameinfob.setText("");
+wepnameinfoc.setText("");
        flare.setText("Flare: " ~ sprintf("%d", getprop("f22/flare")) ~ "");
        chaff.setText("Chaff: " ~ sprintf("%d", getprop("f22/chaff")) ~ "");
        prgm.setText("Program: " ~ sprintf("%d", getprop("controls/CMS/prgmselected")) ~ "");
@@ -914,12 +1007,16 @@ if ((getprop(mfdval)) == 6) { # FUEL
        cs7.setText(getprop("controls/armament/multishot/callsign6"));
        cs8.setText(getprop("controls/armament/multishot/callsign8"));
        wepname.setText("");
+wepnameinfoa.setText("");
+wepnameinfob.setText("");
+wepnameinfoc.setText("");
        
 
 
   } elsif (getprop(mfdval) == 5) { 
     FCR.setVisible(0);
     SMS.setVisible(0);
+WEAPONS.setVisible(0);
     ENG.setVisible(0);
     FLT.setVisible(0);
     RWR.setVisible(1);
@@ -936,6 +1033,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
   } elsif (getprop(mfdval) == 4) { 
     FCR.setVisible(0);
     SMS.setVisible(0);
+WEAPONS.setVisible(0);
     ENG.setVisible(0);
     FLT.setVisible(1);
     RWR.setVisible(0);
@@ -956,6 +1054,7 @@ if ((getprop(mfdval)) == 6) { # FUEL
   } elsif (getprop(mfdval) == 7) { # ENG 
     FCR.setVisible(0);
     SMS.setVisible(0);
+WEAPONS.setVisible(0);
     RWR.setVisible(0);
     FLT.setVisible(0);
     ENG.setVisible(1);

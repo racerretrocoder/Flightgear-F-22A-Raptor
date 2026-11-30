@@ -8,15 +8,17 @@
       <function>
         <table>
           <independentVar lookup="row">/velocities/airspeed-kt</independentVar>
+          <independentVar lookup="column">gear/gear-cmd-norm</independentVar> <!-- 0  is up 1 is down-->
           <tableData>
-              0      0.7
-              100    0.7
-              200    0.7
-              300    0 
-              400    0 
-              500    0 
-              600    0 
-              700    0 
+                     0     1
+              0      0     0.7
+              100    0     0.7
+              200    0     0.7
+              300    0     0 
+              400    0     0 
+              500    0     0 
+              600    0     0 
+              700    0     0 
           </tableData>
         </table>
       </function>

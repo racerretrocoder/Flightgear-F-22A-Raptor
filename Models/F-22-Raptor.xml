@@ -191,7 +191,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 <condition>
 <equals>
 <property>/f22/phat</property>
-<value>1</value>
+<value>0</value>
 </equals>
 </condition>
 </animation>

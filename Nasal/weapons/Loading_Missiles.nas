@@ -22,7 +22,7 @@ var Loading_missile = func(name)
     var NoSmoke           = "test2";
     var Explosion         = "Aircraft/F-22/Models/Effects/MissileExplosion/explosion.xml";
     var maxdetectionrngnm = 0;      #
-    var fovdeg            = 0;      #
+    var fovdeg            = 270;      #
     var detectionfovdeg   = 0;      #
     var trackmaxdeg       = 0;      #
     var maxg              = 0;      #
@@ -48,6 +48,7 @@ var Loading_missile = func(name)
     var multishot = 0;
     var ignitedelay = 0; # If the weapon is NOT dropped from a rail, Delay starting the engine by however many seconds (Default 0.5)
     var thrustvectoring = 0;
+    var reacquire = 0;
 
 
 
@@ -59,20 +60,19 @@ var Loading_missile = func(name)
         address = "Aircraft/F-22/Models/Stores/Missiles/AIM-120/AIM120-smoke.xml";
         NoSmoke = "Aircraft/F-22/Models/Stores/Missiles/AIM-120/AIM120.xml";
         Explosion = "Aircraft/F-22/Models/Effects/MissileExplosion/explosion.xml";
-        flareres = 0.998; # Flare and chaff resistance. from 0 to 1 (decimals included) The closer to 1. the harder it is for the missile to fall for enemy chaff and flares. Because flares are checked every 0.1 seconds a high number is needed because this variable is sensitve
-        maxdetectionrngnm = 86;                    #  
-        fovdeg = 270;                                #
-        detectionfovdeg = 270;                       # TODO implent data link system so we can control these variables while missile is in flight
-        trackmaxdeg = 360;                           # 
+        flareres = 0.98; # Flare and chaff resistance. from 0 to 1 (decimals included) The closer to 1. the harder it is for the missile to fall for enemy chaff and flares. Because flares are checked every 0.1 seconds a high number is needed because this variable is sensitve
+        maxdetectionrngnm = 86.8;                    #                        
+        detectionfovdeg = 140; # 77            
+        trackmaxdeg = 360;    # Only used when launching!                       
         maxg = 30;                                   # wikipedia
         thrustlbs = 2700;                             # 1,500 to 2,500 pounds of thrust maybe
-        thrustlbsstage2 = 400;
-        thrustdurationsec = 10;
-        thrustdurationsecstage2 = 18;                      # 
+        thrustlbsstage2 = 280;
+        thrustdurationsec = 20;
+        thrustdurationsecstage2 = 58;  # Aim-120D Simulation
         weightlaunchlbs = 421; # weightlaunch + fuel
         weightwarheadlbs = 44;
-        dragcoeff = 0.015;                              # Trying to get 80 miles off a shot
-        dragarea = 0.0036;                            # sq ft
+        dragcoeff = 0.001;                              # guess; original 0.05
+        dragarea = 0.01;                             # sq ft                          # sq ft
         maxExplosionRange = 35;                      # in meter ! Due to the code, more the speed is important, more we need to have this figure high
         maxspeed = 4;                              # In mach ( source is a guess )
         life = 160; # 
@@ -84,8 +84,9 @@ var Loading_missile = func(name)
         isbomb = 0;
         pbrange = 20000; # added on 
         multishot = 6; # Up to 6 Aim-120s can be shot at once
-        ignitedelay = 1;
+        ignitedelay = 0.5;
         thrustvectoring = 0;
+        reacquire = 1;
     }
 
     elsif(name == "Aim-260")
@@ -351,7 +352,7 @@ var Loading_missile = func(name)
     setprop("controls/armament/missile/addressNoSmoke", NoSmoke);
     setprop("controls/armament/missile/addressExplosion", Explosion);
     setprop("controls/armament/missile/max-detectionrngnm", maxdetectionrngnm);
-    setprop("controls/armament/missile/fov-deg", fovdeg);
+    setprop("controls/armament/missile/fov-deg", fovdeg); # Not used
     setprop("controls/armament/missile/detection-fov-deg", detectionfovdeg);
     setprop("controls/armament/missile/track-max-deg", trackmaxdeg);
     setprop("controls/armament/missile/thrust-lbs", thrustlbs);
@@ -376,14 +377,11 @@ var Loading_missile = func(name)
     setprop("controls/armament/missile/pbrange", pbrange);
     setprop("controls/armament/missile/multishot", multishot);
     setprop("controls/armament/missile/ignitedelay", ignitedelay);
+    setprop("controls/armament/missile/reacquire", reacquire);
     return 1;
 }
-
-
-    setprop("controls/armament/missile/pbrange", 0);
-
-
-
-
+setprop("controls/armament/missile/max-detectionrngnm", 0);
+setprop("controls/armament/missile/reacquire", 0);
+setprop("controls/armament/missile/pbrange", 0);
 
 print("Loading_Missiles.nas Ready!");

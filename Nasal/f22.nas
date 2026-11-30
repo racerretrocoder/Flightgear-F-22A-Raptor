@@ -25,9 +25,6 @@
 #                                                                 \|_________|                                                                             \|_________|                                                                   
 #       - uapilot, Thank you for this
 #
-setprop("f22/phat",1);
-screen.log.write("Celebrating 3 years of FlightGears F-22A Raptor. heres a party hat for your plane :D",0,1,0);
-screen.log.write("To hide it: click it");
 # Some terminology
 # "thingy" refers to an object that sticks out from the reset in a unique way.
 # Thought you guys might want to know... like cmon, its used in FG wiki too...
@@ -827,7 +824,7 @@ var fcsloop = func() {
   if (fcsmode == 0) { # Navigation
     setprop("f22/fcs/mode","NAV"); # the text
     setprop("f22/fcs/glimit",9.0);
-    setprop("f22/fcs/aoalimit",70);
+    setprop("f22/fcs/aoalimit",40);
   }
   if (fcsmode == 1) { # disab
     setprop("f22/fcs/mode","OFF"); # the text
@@ -923,7 +920,7 @@ var fcsloop = func() {
     if (getprop("f22/dogfightmode") == 1) {
     setprop("f22/fcs/mode","DFM"); # the text
     setprop("f22/fcs/glimit",9.0);
-    setprop("f22/fcs/aoalimit",170);
+    setprop("f22/fcs/aoalimit",75);
     } else {
       setprop("f22/fcsmode",0); # set back to nav
     }
@@ -2408,9 +2405,9 @@ var timer_loop = func{
 setprop("controls/cursorscreen",0);
 # Radar Cursor
 setprop("controls/radar/cursorx",0);
-setprop("controls/radar/cursorz",0);
+setprop("controls/radar/cursorz",0.0072); # Move cursor slightly up for canvas mfd
 setprop("controls/PRF/cursorx",0);
-setprop("controls/PRF/cursorz",0);
+setprop("controls/radar/cursorz",0.0072); # Move cursor slightly up for canvas mfd
 var cursor = func {
   # Check status of x and z (x and y)
   if (getprop("controls/cursorscreen") == 0) {
