@@ -725,24 +725,24 @@ sendinflight: func(call,lat,lon,alt,hdg,ptch,speed,unique,deleted,tid){
         #    }
         #}
         if (me.isradarmissile != 0 and getprop("controls/jammer/status") == 0){
-        if (me.pitbullrngm != 0) {
-        if (me.pitbull == 1){
-            if (me.messagesent == 0){
-                screen.log.write("" ~ me.NameOfMissile ~ ": Pitbull");
-                me.messagesent = 1;
+            if (me.pitbullrngm != 0) {
+                if (me.pitbull == 1){
+                    if (me.messagesent == 0){
+                        screen.log.write("" ~ me.NameOfMissile ~ ": Pitbull");
+                        me.messagesent = 1;
+                    }
+                    if (me.losttrack == 0) {
+                        msg.Flags = 1;#ready
+                    } else {
+                        msg.Flags = 0; # notched, missile lost track, dont send a pitbull
+                    }
+
+                } else {
+                msg.Flags = 0;#not ready         
             }
-            if (me.losttrack == 0) {
-                msg.Flags = 1;#ready
             } else {
-                msg.Flags = 0; # notched, missile lost track, dont send a pitbull
+                msg.Flags = 1;#bit # Radar is there
             }
-            
-        } else {
-            msg.Flags = 0;#not ready         
-        }
-        } else {
-            msg.Flags = 1;#bit # Radar is there
-        }
 
         } else {
             msg.Flags = 0;#bit # Radar isnt' there
@@ -1392,7 +1392,7 @@ broddamage: func (cs,dist,msl) {
     }
 
         # Notching
-        if (me.notched < 0.35 and me.gpstarget == 0 and me.fox == "Fox 3" and me.losttrack == 0) {
+        if (me.notched < 0.35 and me.gpstarget == 0 and me.fox == "Fox 3" and me.losttrack == 0 and me.old_chaff != 0) {
             # bandit trying to notch us
             #screen.log.write("The missile was delocked with a notch");
             me.losttrack = 1;
