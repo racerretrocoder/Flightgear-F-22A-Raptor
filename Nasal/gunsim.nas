@@ -5,15 +5,13 @@ print("REAL GUNS LETS GOOOOOOOOOO");
 var totalHitboxes = 1;
 
 # Define all valid hitbox paths - this will allow the program to select a valid hitbox for each aircraft, if one exists
-var hitboxPaths = [
-    "Nasal/hitboxes/f22.hitbox"
-];
+
 
 # Load all hitboxes on startup
 var everythingHitbox = {};
 
-for (var i = 0; i < totalHitboxes; i += 1) {
-    everythingHitbox[i] = hitbox.loadHitbox(resolvepath(hitboxPaths[i]));
+foreach (var aircraft; keys(gundb.gunsimDatabase)) {
+    everythingHitbox[aircraft] = hitbox.loadHitbox(resolvepath(gundb.gunsimDatabase[aircraft].hitboxFile));
 }
 
 ###################### INITALIZE SIMULATION ######################
@@ -301,7 +299,7 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
         }
     }
 
-    return [closestMP, mpid];
+    return [closestMP, mpid, currClosest];
 };
 
 ###################### SIMULATE BULLETS ######################
@@ -409,46 +407,64 @@ var bullet = {
 
             var closestMP = findClosestMp(posList, pointx1prev, pointx2prev, pointx3prev);
 
-            var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
-            var targetHeading = posList[closestMP[1]][4];       # The pitch of the plane closest to the bullet
-            var targetRoll = posList[closestMP[1]][5];          # The pitch of the plane closest to the bullet
+            var mpNode = props.globals.getNode("ai/models/multiplayer[" ~ closestMP[1] ~ "]/sim/model/path");
+            var modelName = damage.getModel(mpNode);
 
-            var targetLat = posList[closestMP[1]][6];           # The lat of the plane closest to the bullet
-            var targetLon = posList[closestMP[1]][7];           # The lon of the plane closest to the bullet
-            var targetAlt = ftToM(posList[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
+            # Check if the model name exists in the gunsim database for the
+            # closest multiplayer pilot, and check if the bullet is within the
+            # bubble defined in the database before doing precise hit calculation
+            var gunsimCompatible = 0;
 
-            # Move to target coords
-            var pointsLocalPrev = findTargetLocal(targetPitch,
-                                                    targetHeading,
-                                                    targetRoll,
-                                                    targetLat,
-                                                    targetLon,
-                                                    targetAlt,
-                                                    pointx1prev,
-                                                    pointx2prev,
-                                                    pointx3prev);
+            if (contains(everythingHitbox, modelName)) {
+                gunsimCompatible = 1;
+            }
 
-            var pointsLocalNew = findTargetLocal(targetPitch,
-                                                    targetHeading,
-                                                    targetRoll,
-                                                    targetLat,
-                                                    targetLon,
-                                                    targetAlt,          # Altitude in meters
-                                                    pointx1new,
-                                                    pointx2new,
-                                                    pointx3new);
+            if (gunsimCompatible == 1 and closestMP[2] <= gundb.gunsimDatabase[modelName].hitBubbleSize) {
+                var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
+                var targetHeading = posList[closestMP[1]][4];       # The pitch of the plane closest to the bullet
+                var targetRoll = posList[closestMP[1]][5];          # The pitch of the plane closest to the bullet
 
-            # Find line
+                var targetLat = posList[closestMP[1]][6];           # The lat of the plane closest to the bullet
+                var targetLon = posList[closestMP[1]][7];           # The lon of the plane closest to the bullet
+                var targetAlt = ftToM(posList[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
 
-            var vecx = pointsLocalNew[0] - pointsLocalPrev[0];
-            var vecy = pointsLocalNew[1] - pointsLocalPrev[1];
-            var vecz = pointsLocalNew[2] - pointsLocalPrev[2];
+                # Move to target coords
+                var pointsLocalPrev = findTargetLocal(targetPitch,
+                                                        targetHeading,
+                                                        targetRoll,
+                                                        targetLat,
+                                                        targetLon,
+                                                        targetAlt,
+                                                        pointx1prev,
+                                                        pointx2prev,
+                                                        pointx3prev);
 
+                var pointsLocalNew = findTargetLocal(targetPitch,
+                                                        targetHeading,
+                                                        targetRoll,
+                                                        targetLat,
+                                                        targetLon,
+                                                        targetAlt,          # Altitude in meters
+                                                        pointx1new,
+                                                        pointx2new,
+                                                        pointx3new);
 
-            # Check for hits!
+                # Find line
 
-            # NOTE TO SELF! NEEDHITBOX MUST BE FILLED OUT!
-            me.hit = hitbox.checkHit(vecx, vecy, vecz, pointsLocalPrev[0], pointsLocalPrev[1], pointsLocalPrev[2], everythingHitbox[0]);
+                var vecx = pointsLocalNew[0] - pointsLocalPrev[0];
+                var vecy = pointsLocalNew[1] - pointsLocalPrev[1];
+                var vecz = pointsLocalNew[2] - pointsLocalPrev[2];
+
+                # Check for hits!
+                me.hit = hitbox.checkHit(vecx,
+                                        vecy,
+                                        vecz,
+                                        pointsLocalPrev[0],
+                                        pointsLocalPrev[1],
+                                        pointsLocalPrev[2],
+                                        everythingHitbox[modelName]
+                                        );
+            }
         }
 
         ###################### SETUP FOR NEXT ITERATION ######################

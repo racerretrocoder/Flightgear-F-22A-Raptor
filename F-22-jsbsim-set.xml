@@ -3594,43 +3594,46 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 
 
 		<baydoors>
-			<file>Aircraft/F-22/Nasal/baydoors.nas</file>
+      <file>Aircraft/F-22/Nasal/baydoors.nas</file>
 		</baydoors>
 		<low>
-			<file>Aircraft/F-22/Nasal/low.nas</file>
+      <file>Aircraft/F-22/Nasal/low.nas</file>
 		</low>
 		<hudmath>
-			<file>Aircraft/F-22/Nasal/hud_math.nas</file>
+      <file>Aircraft/F-22/Nasal/hud_math.nas</file>
 		</hudmath>
 		<canvas_HUD>
-			<file>Aircraft/F-22/Nasal/hud.nas</file>
+      <file>Aircraft/F-22/Nasal/hud.nas</file>
 		</canvas_HUD>
 		<terrain-map>
-
-			<file>Aircraft/F-22/Nasal/terrain-map.nas</file>
-
+      
+      <file>Aircraft/F-22/Nasal/terrain-map.nas</file>
+      
 		</terrain-map>
-
+    
 		<aar>
-			<file>Aircraft/F-22/Nasal/aar.nas</file>
+      <file>Aircraft/F-22/Nasal/aar.nas</file>
 		</aar>
 		<rwrs>
-			<file>Aircraft/F-22/Nasal/rwr.nas</file>
+      <file>Aircraft/F-22/Nasal/rwr.nas</file>
 		</rwrs>
-
-
+    
+    
+    <gundb>
+      <file>Aircraft/F-22/Nasal/gunsimDatabase.nas</file>
+    </gundb>
 		<radar_system>
-			<file>Aircraft/F-22/Nasal/radar-system-database.nas</file>
+      <file>Aircraft/F-22/Nasal/radar-system-database.nas</file>
 			<file>Aircraft/F-22/Nasal/radar-system.nas</file>
 			<file>Aircraft/F-22/Nasal/rwr-only.nas</file>
 		</radar_system>
 
 		<rwrs>
-			<file>Aircraft/F-22/Nasal/rwr.nas</file>
+      <file>Aircraft/F-22/Nasal/rwr.nas</file>
 		</rwrs>
-
+    
 		<radardist>
-			<file>Aircraft/Instruments-3d/radardist/radardist.nas</file>
+      <file>Aircraft/Instruments-3d/radardist/radardist.nas</file>
 		</radardist>
 
 		<customrcs>
