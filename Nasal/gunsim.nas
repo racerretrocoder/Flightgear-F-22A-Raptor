@@ -477,17 +477,25 @@ var bullet = {
 
         var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat * D2R, newLon * D2R);
 
-        # MP props for debuging
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x1", x1);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x2", x2);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x3", x3);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrentation[0]);
-        setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrentation[1]);
+        var debugging = 1;
 
-        # geo.put_model('Models/Geometry/glider.ac', newLat, newLon, ftToM(newAlt), bulletOrentation[0], bulletOrentation[1]); # For debug, tanks FPS
+        # MP props for debuging
+        if (debugging == 1) {
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x1", x1);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x2", x2);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x3", x3);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrentation[0]);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrentation[1]);
+        }
+
+        if (hit[0] != 0) {
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit_hitboxnum", me.hit[2]);
+        }
 
         me.bulletPastTime = currentTime;
 
@@ -497,6 +505,9 @@ var bullet = {
         }
         elsif (me.hit[0] == 1){
             me.bulletSimulation.stop();
+
+            # Put the bullets that hit things into properties
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]", me.hit[2]);
             return me.hit;
         }
     }

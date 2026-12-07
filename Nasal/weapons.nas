@@ -365,6 +365,30 @@ var findmultiplayer = func(targetCoord, dist) {
     return SelectedMP;
 }
 
+var gunsim_impact_listener = func {
+    
+}
+
+var gunsim_hitmessage = func(typeOrd, hit_callsign, hitposnum, hit_count) {
+    #print("inside hitmessage");
+    var phrase = typeOrd ~ " hit: " ~ hit_callsign ~ " on the " ~ hitpos ~ " hitbox " ~ hit_count ~ " times";
+    if (getprop("payload/armament/msg") == 1) {
+        #armament.defeatSpamFilter(phrase);
+        var msg = notifications.ArmamentNotification.new("mhit", 4, -1*(damage.shells[typeOrd][0]+1));
+        msg.RelativeAltitude = hitposnum;
+        msg.Bearing = 1;
+        msg.Distance = hit_count;
+        msg.RemoteCallsign = hit_callsign;
+        notifications.hitBridgedTransmitter.NotifyAll(msg);
+        damage.damageLog.push("You hit "~hit_callsign~" on the "~hitpos~" hitbox "~hit_count~" times");
+    } else {
+        setprop("/sim/messages/atc", phrase);
+    }
+    hit_callsign = "";
+    hit_timer = nil;
+    hit_count = 0;
+}
+
 var impact_listener = func {
     var ballistic_name = props.globals.getNode("/ai/models/model-impact").getValue();
     var ballistic = props.globals.getNode(ballistic_name, 0);

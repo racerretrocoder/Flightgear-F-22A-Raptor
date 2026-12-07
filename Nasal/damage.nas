@@ -467,7 +467,8 @@ var DamageRecipient =
                     if (notification.RemoteCallsign == callsign and getprop("payload/armament/msg") == 1) {
                         #damage enabled and were getting hit
                         
-                        if (notification.SecondaryKind < 0 and hitable_by_cannon) {
+                        # notification.bearing is 0 if it was not sent with gunsim
+                        if (notification.SecondaryKind < 0 and hitable_by_cannon and notification.bearing == 0) {
                             # cannon hit
                             if (m28_auto) mig28.engagedBy(notification.Callsign, 0);
                             var probability = id2shell[-1*notification.SecondaryKind-1][1];
@@ -484,6 +485,25 @@ var DamageRecipient =
                                 f22.gunshit(hit_count);
                                 nearby_explosion();
                             }
+                          # notification.bearing is 1 if it was sent with gunsim
+                        } elsif (notification.SecondaryKind < 0 and hitable_by_cannon and notification.bearing == 1) {
+                          var typ = id2shell[-1*notification.SecondaryKind-1][2];
+                          var hit_count = notification.Distance;
+
+                          # This is what is created from gunsim
+                          var hit_hitboxnum = notification.RelativeAltitude;
+
+                          if (hit_count != nil) {
+                            var damaged_sys = 0;
+                            printf("Took %.1f%% x %2d damage from %s! %s systems was hit.", probability*100, hit_count, typ, damaged_sys);
+                            damageLog.push(sprintf("%s hit you on hitbox #%d with %d %s.", notification.Callsign, hit_count, typ));
+                            f22.gunshit(hit_count);
+
+                            # Must call aircraft-defined function, since every hitbox will be different
+                            # See example function in the F-22:
+                            # f22.gunsimFailSys(hit_hitboxnum, hit_count);
+                            nearby_explosion();
+                          }
                         } elsif (notification.SecondaryKind > 20 or notification.SecondaryKind < -40) {
                             # its a warhead
                             if (m28_auto) mig28.engagedBy(notification.Callsign, 1);
@@ -1184,6 +1204,7 @@ var fail_systems = func (probability, factor = 100) {#this factor needs tuning a
       return failed;
     }
 };
+
 var yasim_list = nil;
 var yasim_list2 = nil;
 var yasim_list3 = nil;
