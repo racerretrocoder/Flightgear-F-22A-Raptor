@@ -365,6 +365,17 @@ var findmultiplayer = func(targetCoord, dist) {
     return SelectedMP;
 }
 
+var bullet_interval = 0.5;
+
+var isWithin = func(val, target, tolerance) {
+    if (math.abs(val - target) <= tolerance) {
+        return 1;
+    }
+    else {
+        return 0;
+    }
+}
+
 var gunsim_hit_info = func {
     var hit_info = {};
 
@@ -375,15 +386,16 @@ var gunsim_hit_info = func {
     var hitboxnums = [];
 
     foreach (var bullet; impact.getChildren("bullet")) {
+        var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
         # Populate callsigns
-        if (bullet.getValue("hit_time") == curr_time) {
+        if (bullet_valid) {
             var curr_call = bullet.getValue("hit_callsign");
             if (!contains(callsigns, curr_call)) {
                 append(callsigns, curr_call);
             }
         }
         # Populate hitboxnums
-        if (bullet.getValue("hit_time") == curr_time and contains(callsigns, bullet.getValue("hit_callsign"))) {
+        if (bullet_valid and contains(callsigns, bullet.getValue("hit_callsign"))) {
             var curr_hitboxnum = bullet.getValue("hit_hitboxnum");
             if (!contains(hitboxnums, curr_hitboxnum)) {
                 append(hitboxnums, bullet.getValue("hit_hitboxnum"));
@@ -397,11 +409,12 @@ var gunsim_hit_info = func {
         forindex (var j; hitboxnums) {
             var hit_count = 0;
             foreach (var bullet; impact.getChildren("bullet")) {
-                if (bullet.getValue("hit_time") == curr_time and bullet.getValue("hit_callsign") == callsigns[i] and bullet.getValue("hit_hitboxnum") == hitboxnums[j]) {
+                var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
+                if (bullet_valid and bullet.getValue("hit_callsign") == callsigns[i] and bullet.getValue("hit_hitboxnum") == hitboxnums[j]) {
                     hit_count += 1;
                 }
-                hit_info[callsigns[i]][hitboxnums[j]] = hit_count;
             }
+            hit_info[callsigns[i]][hitboxnums[j]] = hit_count;
         }
     }
 
@@ -514,13 +527,13 @@ var hitmessage = func(typeOrd,callsign,hits) {
 }
 
 # Setup gunsim impact listner
-var get_all_bullets = maketimer(0, gunsim_impact_listener);
+var get_all_bullets = maketimer(bullet_interval, gunsim_impact_listener);
 get_all_bullets.singleShot = 1;
 
 setlistener("/payload/armament/guns/impact/hit_time", func {
                                                 print("GunTime: " ~ getprop("/payload/armament/guns/impact/hit_time"));
                                                 print("SimTime: " ~ getprop("/sim/time/elapsed-sec"));
-                                                if (getprop("/payload/armament/guns/impact/hit_time") == getprop("/sim/time/elapsed-sec")) {
+                                                if (!get_all_bullets.isRunning) {
                                                     get_all_bullets.start();
                                                 }
                                             }, 0, 0);
