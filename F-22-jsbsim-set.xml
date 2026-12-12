@@ -3493,6 +3493,9 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
         </rwrs>
 		
 		<!--All this for rwr operation-->
+		<gundb>
+	      <file>Aircraft/F-22/Nasal/gunsimDatabase.nas</file>
+	    </gundb>
         <radar_system>
         	<file>Aircraft/F-22/Nasal/radar-system-database.nas</file>
             <file>Aircraft/F-22/Nasal/radar-system.nas</file>
@@ -3653,6 +3656,12 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 		<jammer>
 			<file>Aircraft/F-22/Nasal/jammer.nas</file>
 		</jammer>
+		<hitbox>
+			<file>Aircraft/F-22/Nasal/hitboxCalc.nas</file>
+		</hitbox>
+		<gunsim>
+			<file>Aircraft/F-22/Nasal/gunsim.nas</file>
+		</gunsim>
     	<K14>
 	  <file>Aircraft/F-22/Nasal/lead-computer.nas</file>
 	  <file>Aircraft/Instruments-3d/computing-gun-sights/K14/Nasal/K14-reticle.nas</file>

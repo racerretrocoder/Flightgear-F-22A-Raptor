@@ -365,6 +365,110 @@ var findmultiplayer = func(targetCoord, dist) {
     return SelectedMP;
 }
 
+var bullet_interval = 0.5;
+
+var isWithin = func(val, target, tolerance) {
+    if (math.abs(val - target) <= tolerance) {
+        return 1;
+    }
+    else {
+        return 0;
+    }
+}
+
+var gunsim_hit_info = func {
+    var hit_info = {};
+
+    var curr_time = getprop("/sim/time/elapsed-sec");
+    var impact = props.globals.getNode("/payload/armament/guns/impact/");
+
+    var callsigns = [];
+    var hitboxnums = [];
+
+    foreach (var bullet; impact.getChildren("bullet")) {
+        var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
+        # Populate callsigns
+        if (bullet_valid) {
+            var curr_call = bullet.getValue("hit_callsign");
+            if (!contains(callsigns, curr_call)) {
+                append(callsigns, curr_call);
+            }
+        }
+        # Populate hitboxnums
+        if (bullet_valid and contains(callsigns, bullet.getValue("hit_callsign"))) {
+            var curr_hitboxnum = bullet.getValue("hit_hitboxnum");
+            if (!contains(hitboxnums, curr_hitboxnum)) {
+                append(hitboxnums, bullet.getValue("hit_hitboxnum"));
+            }
+        }
+    }
+
+    # Find hitcount (amount of hits on each hitboxnum for each callsign)
+    forindex (var i; callsigns) {
+        hit_info[callsigns[i]] = {};
+        forindex (var j; hitboxnums) {
+            var hit_count = 0;
+            foreach (var bullet; impact.getChildren("bullet")) {
+                var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
+                if (bullet_valid and bullet.getValue("hit_callsign") == callsigns[i] and bullet.getValue("hit_hitboxnum") == hitboxnums[j]) {
+                    hit_count += 1;
+                }
+            }
+            hit_info[callsigns[i]][hitboxnums[j]] = hit_count;
+        }
+    }
+
+    return hit_info;
+}
+
+var findMpPathCallsign = func(targetCall) {
+    var callsigns = props.globals.getNode("ai/models").getChildren("multiplayer");
+
+    foreach (var callsign; callsigns) {
+        if (callsign.getNode("valid").getValue() and callsign.getNode("callsign").getValue() == targetCall) {
+            return callsign.getNode("sim/model/path");
+        }
+    }
+}
+
+var gunsim_impact_listener = func {
+    var hit_info = gunsim_hit_info();
+
+    # Send a hit for each hitbox and callsign
+    foreach (var callsign; keys(hit_info)) {
+        var hitPlayer = findMpPathCallsign(callsign);
+        if (hitPlayer != nil and contains(gundb.gunsimDatabase, damage.getModel(hitPlayer))) {
+            foreach (var hitbox; keys(hit_info[callsign])) {
+                if (hit_info[callsign][hitbox] > 0) {
+                    # Change the typeOrd when you implement it in gunsim
+                    gunsim_hitmessage("M61A1 shell", callsign, num(hitbox), hit_info[callsign][hitbox]);
+                }
+            }
+        }
+    }
+}
+
+var gunsim_hitmessage = func(typeOrd, hit_callsign, hitposnum, hit_count) {
+    #print("inside hitmessage");
+    var phrase = typeOrd ~ " hit: " ~ hit_callsign ~ " on the " ~ hitposnum ~ " hitbox " ~ hit_count ~ " times";
+    if (getprop("payload/armament/msg") == 1) {
+        #armament.defeatSpamFilter(phrase);
+        var msg = notifications.ArmamentNotification.new("mhit", 4, -1*(damage.shells[typeOrd][0]+1));
+        msg.RelativeAltitude = hitposnum;
+        msg.Bearing = 10;
+        msg.Distance = hit_count;
+        msg.RemoteCallsign = hit_callsign;
+        print("Sending damage over MP!");
+        notifications.hitBridgedTransmitter.NotifyAll(msg);
+        damage.damageLog.push("You hit "~hit_callsign~" on the "~hitposnum~" hitbox "~hit_count~" times");
+    } else {
+        setprop("/sim/messages/atc", phrase);
+    }
+    hit_callsign = "";
+    hit_timer = nil;
+    hit_count = 0;
+}
+
 var impact_listener = func {
     var ballistic_name = props.globals.getNode("/ai/models/model-impact").getValue();
     var ballistic = props.globals.getNode(ballistic_name, 0);
@@ -377,7 +481,7 @@ var impact_listener = func {
             var impactPos = geo.Coord.new().set_latlon(lat, lon, elev);
             var target = findmultiplayer(impactPos, 80);
 
-            if (target != nil) {
+            if (target != nil and !contains(gundb.gunsimDatabase, damage.getModel(findMpPathCallsign(target)))) {
                 var typeOrd = ballistic.getNode("name").getValue();
                 if(target == hit_callsign) {
                     # Previous impacts on same target
@@ -423,6 +527,18 @@ var hitmessage = func(typeOrd,callsign,hits) {
     hit_timer = nil;
     hits_count = 0;
 }
+
+# Setup gunsim impact listner
+var get_all_bullets = maketimer(bullet_interval, gunsim_impact_listener);
+get_all_bullets.singleShot = 1;
+
+setlistener("/payload/armament/guns/impact/hit_time", func {
+                                                print("GunTime: " ~ getprop("/payload/armament/guns/impact/hit_time"));
+                                                print("SimTime: " ~ getprop("/sim/time/elapsed-sec"));
+                                                if (!get_all_bullets.isRunning) {
+                                                    get_all_bullets.start();
+                                                }
+                                            }, 0, 0);
 
 # setup impact listener
 setlistener("/ai/models/model-impact", impact_listener, 0, 0);

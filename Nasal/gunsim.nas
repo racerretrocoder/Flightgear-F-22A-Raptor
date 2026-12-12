@@ -1,0 +1,549 @@
+# By Clash, KJ7NLL
+print("REAL GUNS LETS GOOOOOOOOOO");
+
+# Current total number of created hitboxes!
+var totalHitboxes = 1;
+
+# Define all valid hitbox paths - this will allow the program to select a valid hitbox for each aircraft, if one exists
+
+
+# Load all hitboxes on startup
+var everythingHitbox = {};
+
+foreach (var aircraft; keys(gundb.gunsimDatabase)) {
+    everythingHitbox[aircraft] = hitbox.loadHitbox(resolvepath(gundb.gunsimDatabase[aircraft].hitboxFile));
+}
+
+###################### INITALIZE SIMULATION ######################
+
+# Gravity stuf
+var timeStep = 0.0; # Simulate as fast as possible - once every frame
+
+var gravity = 398601000000000;
+
+# Bullet setup
+var bulletSpeed = 1050; # Bullet muzzle speed in m/s
+var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
+
+var ftToM = func (ft){
+    return ft * FT2M;
+};
+
+var mToFt = func (m){
+    return m * M2FT;
+};
+
+var findVelComponents = func (pitch, heading, roll, gunPitch, speed, latRad, lonRad, planevn, planeve, planevu){
+    # Precompute for faster math:
+    var slat = math.sin(latRad);
+    var slon = math.sin(lonRad);
+    var clat = math.cos(latRad);
+    var clon = math.cos(lonRad);
+
+    var spit = math.sin(pitch);
+    var shed = math.sin(heading);
+    var cpit = math.cos(pitch);
+    var ched = math.cos(heading);
+
+    # Calculate components for up, north, and east. It is simpler if gunpitch is 0, because then we don't have to deal with roll
+    if (gunPitch == 0){
+        var vn = speed * cpit * ched;
+        var ve = speed * cpit * shed;
+        var vu = speed * spit;
+    }
+    else {
+        var srol = math.sin(roll);
+        var crol = math.cos(roll);
+
+        var sgpit = math.sin(gunPitch);
+        var cgpit = math.cos(gunPitch);
+
+        var vn = speed * (cpit * cgpit * ched - sgpit * (crol * spit * ched + srol * shed));
+        var ve = speed * (cpit * cgpit * shed - sgpit * (crol * spit * shed - srol * ched));
+        var vu = speed * (spit * cgpit + crol * cpit * sgpit);
+    }
+
+    # Account for plane velocity
+    vn += planevn;
+    ve += planeve;
+    vu += planevu;
+
+    # Calculate earth-centered velocity components
+    var v1 = vu * clat * clon - vn * slat * clon - ve * slon;
+    var v2 = vu * clat * slon - vn * slat * slon + ve * clon;
+    var v3 = vu * slat + vn * clat;
+
+    return [v1, v2, v3];
+};
+
+var findHeadingPitch = func (v1, v2, v3, latRad, lonRad){
+    # Precompute for faster math:
+    var slat = math.sin(latRad);
+    var slon = math.sin(lonRad);
+    var clat = math.cos(latRad);
+    var clon = math.cos(lonRad);
+
+    var vn = -v1 * slat * clon - v2 * slat * slon + v3 * clat;
+    var ve = -v1 * slon + v2 * clon;
+    var vu = v1 * clat * clon + v2 * clat * slon + v3 * slat;
+
+    var heading = math.atan2(ve, vn);
+    
+    var v = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2)); # Total velocity
+    var pitch = math.asin(vu / v);
+
+    # Convert rad to deg
+    heading = heading * R2D;
+    pitch = pitch * R2D;
+
+    return [heading, pitch];
+};
+
+var findTargetLocal = func (targetPitch, targetHeading, targetRoll, targetLat, targetLon, targetAlt, pointx1, pointx2, pointx3){
+    # Precompute for faster math:
+    var slat = math.sin(targetLat * D2R);
+    var slon = math.sin(targetLon * D2R);
+    var clat = math.cos(targetLat * D2R);
+    var clon = math.cos(targetLon * D2R);
+
+    var spit = math.sin(targetPitch * D2R);
+    var shed = math.sin(targetHeading * D2R);
+    var srol = math.sin(targetRoll * D2R);
+    var cpit = math.cos(targetPitch * D2R);
+    var ched = math.cos(targetHeading * D2R);
+    var crol = math.cos(targetRoll * D2R);
+
+    var targetPos = geo.Coord.new();
+    targetPos.set_latlon(targetLat, targetLon, targetAlt);
+
+    var targetx1 = targetPos.x();
+    var targetx2 = targetPos.y();
+    var targetx3 = targetPos.z();
+
+    var diffx1 = pointx1 - targetx1;
+    var diffx2 = pointx2 - targetx2;
+    var diffx3 = pointx3 - targetx3;
+
+    # Rotate into local coords
+    var localxn = -diffx1 * slat * clon - diffx2 * slat * slon + diffx3 * clat;
+    var localxe = -diffx1 * slon + diffx2 * clon;
+    var localxu = diffx1 * clat * clon + diffx2 * clat * slon + diffx3 * slat;
+
+    # Heading and pitch rotations for plane
+    var x1h = localxn * ched + localxe * shed;
+    var x2h = -localxn * shed + localxe * ched;
+    var x3h = -localxu;
+
+    var x1hp = x1h * cpit - x3h * spit;
+    var x2hp = x2h;
+    var x3hp = x1h * spit + x3h * cpit;
+
+    # Using x y z now, because we have rotated with respect to the plane
+    var xTarget = x1hp;
+    var yTarget = x2hp * crol + x3hp * srol;
+    var zTarget = -x2hp * srol + x3hp * crol;
+
+    return [-xTarget, yTarget, -zTarget]; # zTarget should point up, not down. Oh, and x should point aft too, not forward
+};
+
+var stdAtmo = func (alt){
+    var Tb = 0;
+    var L = 0;
+    var Pb = 0;
+    var base = 0;
+
+    if (ftToM(alt) <= 11000){
+        Tb = 288.15;
+        L = -0.0065;
+        Pb = 101325;
+        base = 0;
+    }
+    elsif (ftToM(alt) <= 20000){
+        Tb = 216.65;
+        L = 0.0;
+        Pb = 22632.06;
+        base = 11000;
+    }
+    elsif (ftToM(alt) <= 32000){
+        Tb = 216.65;
+        L = 0.0010;
+        Pb = 5474.889;
+        base = 20000;
+    }
+    elsif (ftToM(alt) <= 47000){
+        Tb = 228.65;
+        L = 0.0028;
+        Pb = 868.0187;
+        base = 32000;
+    }
+    elsif (ftToM(alt) <= 51000){
+        Tb = 270.65;
+        L = 0.0;
+        Pb = 110.9063;
+        base = 47000;
+    }
+    elsif (ftToM(alt) <= 71000){
+        Tb = 270.65;
+        L = -0.0028;
+        Pb = 66.93887;
+        base = 51000;
+    }
+    else {
+        Tb = 214.65;
+        L = -0.0020;
+        Pb = 3.956420;
+        base = 71000;
+    }
+
+    return [Tb, L, Pb, base];
+};
+
+var machDrag = func (mach){
+    if (mach < 0.7) {
+        return 0.0125 * mach;
+    }
+    elsif (mach >= 0.7 and mach < 1.2) {
+        return 0.3742 * math.pow(mach, 2) - 0.252 * mach + 0.0021;
+    }
+    elsif (mach >= 1.2) {
+        return 0.2965 * math.pow(mach, -1.1506);
+    }
+};
+
+var dynamicPress = func (alt, v1, v2, v3){
+    var ae = stdAtmo(alt);
+
+    if (ae[1] != 0) {
+        var pressure = ae[2] * math.pow(1 + ae[1] * (ftToM(alt) - ae[3]) / ae[0], -0.0341632 / ae[1]);
+    }
+    else {
+        var pressure = ae[2] * math.exp(-0.0341632 * (ftToM(alt) - ae[3]) / ae[0]);
+    }
+
+    var density = pressure / (287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
+    var q = (1/2) * density * math.pow(math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2)), 2);
+
+    return q;
+};
+
+var drag = func (alt, v1, v2, v3) {
+    var vmag = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2));
+
+    var ae = stdAtmo(alt);
+    var mach = vmag / math.sqrt(1.4 * 287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
+
+    var drag_coef = 0.42 + machDrag(mach);
+    var area = 0.000314159265359;
+    var q = dynamicPress(alt, v1, v2, v3);
+
+    var negV1 = -1 * v1;
+    var negV2 = -1 * v2;
+    var negV3 = -1 * v3;
+
+    var drag_mag = drag_coef * q * area;
+
+    var vec_Direc1 = negV1 / vmag;
+    var vec_Direc2 = negV2 / vmag;
+    var vec_Direc3 = negV3 / vmag;
+
+    var drag_vec1 = vec_Direc1 * drag_mag;
+    var drag_vec2 = vec_Direc2 * drag_mag;
+    var drag_vec3 = vec_Direc3 * drag_mag;
+
+    return [drag_vec1, drag_vec2, drag_vec3];
+};
+
+var getMpPos = func() {
+    var list = props.globals.getNode("/ai/models").getChildren("multiplayer");
+    var total = size(list);
+
+    # Going to populate this with all the MP positions for visible MP players
+    var posList = {};
+
+    for(var i = 0; i < total; i += 1) {
+        posList[i] = [getprop("ai/models/multiplayer[" ~ i ~ "]/position/global-x"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/global-y"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/global-z"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/orientation/pitch-deg"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/orientation/true-heading-deg"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/orientation/roll-deg"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/latitude-deg"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/longitude-deg"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/position/altitude-ft"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/sim/model/path"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/callsign")];
+    }
+
+    return posList;
+};
+
+var findMpDistance = func(pointx1, pointx2, pointx3, targetx1, targetx2, targetx3) {
+    var diffx1 = targetx1 - pointx1;
+    var diffx2 = targetx2 - pointx2;
+    var diffx3 = targetx3 - pointx3;
+
+    return math.sqrt(math.pow(diffx1, 2) + math.pow(diffx2, 2) + math.pow(diffx3, 2))
+};
+
+var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
+    var currClosest = nil;
+    var closestMP = "";
+    var closestMPcallsign = "";
+    var mpid = nil;
+
+    foreach (var MP; keys(posList)){
+        var tempDist = findMpDistance(pointx1, pointx2, pointx3, posList[MP][0], posList[MP][1], posList[MP][2]);
+
+        if (currClosest == nil or tempDist < currClosest) {
+            currClosest = tempDist;
+            closestMP = posList[MP][9]; # The path
+            closestMPcallsign = posList[MP][10]; # The callsign
+            mpid = MP # The id
+        }
+    }
+
+    return [closestMP, mpid, currClosest, closestMPcallsign];
+};
+
+###################### SIMULATE BULLETS ######################
+# Misc computation for all bullets, once per frame
+var posList = {};
+
+var bulletMiscCompute = func {
+    # Find multiplayer pilots online
+    posList = getMpPos();
+};
+
+var miscCompute = maketimer(0, bulletMiscCompute);
+miscCompute.simulatedTime = 1;
+miscCompute.start();
+
+# This function will be called every time a bullet is fired, and simulates them over time
+var bullet = {
+    new: func (num){
+        var bullet = { parents: [bullet] };
+
+        # Get aircraft position/orentation, and calculate v components
+        var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), getprop("/position/altitude-ft")]; # Latitude, Longitude, Altitude
+        var planeOrentation = [getprop("/orientation/heading-deg"), getprop("/orientation/pitch-deg"), getprop("/orientation/roll-deg")]; # Heading deg, Pitch deg
+        var planeComponents = [getprop("/velocities/speed-north-fps"), getprop("/velocities/speed-east-fps"), -getprop("/velocities/speed-down-fps")];
+
+        # Init bullet stuf
+        bullet.bulletNum = num;
+        bullet.bulletPos = geo.Coord.new();
+        bullet.bulletPos.set(geo.aircraft_position());
+
+        var components = findVelComponents((planeOrentation[1]) * D2R,              # Plane pitch in radians
+                                            planeOrentation[0] * D2R,               # Plane heading in radians
+                                            planeOrentation[2] * D2R,               # Plane roll in radians
+                                            gunPitch * D2R,                         # Gun pitch in radians
+                                            bulletSpeed,                            # Muzzle velocity
+                                            bullet.bulletPos.lat() * D2R,           # Latitude in radians
+                                            bullet.bulletPos.lon() * D2R,           # Longitude in radians
+                                            ftToM(planeComponents[0]),              # Plane velocity north component
+                                            ftToM(planeComponents[1]),              # Plane velocity east component
+                                            ftToM(planeComponents[2]));             # Plane velocity up component
+
+        bullet.v1 = components[0];
+        bullet.v2 = components[1];
+        bullet.v3 = components[2];
+
+        bullet.gndElev = getprop("/position/ground-elev-m");
+
+        bullet.hit = [0, "", nil];
+
+        # Time handling to make sure bullets are simulated in actual time, not maketimer time, in case error is accumulated between frames.
+        bullet.bulletPastTime = getprop("/sim/time/elapsed-sec");
+        bullet.bulletTimeDiff = 0;
+
+        bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim(); });
+        bullet.bulletSimulation.simulatedTime = 1;
+
+        bullet.bulletSimulation.start();
+    },
+
+    bulletSim: func {
+        # Init
+        var latRad = me.bulletPos.lat() * D2R;
+        var lonRad = me.bulletPos.lon() * D2R;
+        var alt = mToFt(me.bulletPos.alt()); # Altitude in feet
+        var mass = 0.1; # 0.1kg
+        var currentTime = getprop("/sim/time/elapsed-sec");
+
+        me.bulletTimeDiff = currentTime - me.bulletPastTime;
+
+        var x1 = me.bulletPos.x();
+        var x2 = me.bulletPos.y();
+        var x3 = me.bulletPos.z();
+
+        var magx = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
+
+        var drag = drag(alt, me.v1, me.v2, me.v3);
+
+        # Acceleration vectors
+        var a1 = -1 * gravity * x1 / (math.pow(magx, 3)) + (drag[0] / mass);
+        var a2 = -1 * gravity * x2 / (math.pow(magx, 3)) + (drag[1] / mass);
+        var a3 = -1 * gravity * x3 / (math.pow(magx, 3)) + (drag[2] / mass);
+
+        # Apply accelerations to velocity and position
+        me.v1 += a1 * me.bulletTimeDiff;
+        me.v2 += a2 * me.bulletTimeDiff;
+        me.v3 += a3 * me.bulletTimeDiff;
+
+        x1 += me.v1 * me.bulletTimeDiff;
+        x2 += me.v2 * me.bulletTimeDiff;
+        x3 += me.v3 * me.bulletTimeDiff;
+
+        ###################### HIT CALCULATION ######################
+
+        var mpCheck = props.globals.getNode("/ai/models/multiplayer");
+        if (mpCheck != nil) {
+            # Line setup
+            var pointx1new = x1;
+            var pointx2new = x2;
+            var pointx3new = x3;
+
+            # These have not been updated yet, so we use them as the previous datapoint
+            var pointx1prev = me.bulletPos.x();
+            var pointx2prev = me.bulletPos.y();
+            var pointx3prev = me.bulletPos.z();
+
+            var closestMP = findClosestMp(posList, pointx1prev, pointx2prev, pointx3prev);
+
+            var mpNode = props.globals.getNode("ai/models/multiplayer[" ~ closestMP[1] ~ "]/sim/model/path");
+            var modelName = damage.getModel(mpNode);
+
+            # Check if the model name exists in the gunsim database for the
+            # closest multiplayer pilot, and check if the bullet is within the
+            # bubble defined in the database before doing precise hit calculation
+            var gunsimCompatible = 0;
+
+            if (contains(everythingHitbox, modelName)) {
+                gunsimCompatible = 1;
+            }
+
+            if (gunsimCompatible == 1 and closestMP[2] <= gundb.gunsimDatabase[modelName].hitBubbleSize) {
+                var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
+                var targetHeading = posList[closestMP[1]][4];       # The heading of the plane closest to the bullet
+                var targetRoll = posList[closestMP[1]][5];          # The roll of the plane closest to the bullet
+
+                var targetLat = posList[closestMP[1]][6];           # The lat of the plane closest to the bullet
+                var targetLon = posList[closestMP[1]][7];           # The lon of the plane closest to the bullet
+                var targetAlt = ftToM(posList[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
+
+                # Move to target coords
+                var pointsLocalPrev = findTargetLocal(targetPitch,
+                                                        targetHeading,
+                                                        targetRoll,
+                                                        targetLat,
+                                                        targetLon,
+                                                        targetAlt,
+                                                        pointx1prev,
+                                                        pointx2prev,
+                                                        pointx3prev);
+
+                var pointsLocalNew = findTargetLocal(targetPitch,
+                                                        targetHeading,
+                                                        targetRoll,
+                                                        targetLat,
+                                                        targetLon,
+                                                        targetAlt,          # Altitude in meters
+                                                        pointx1new,
+                                                        pointx2new,
+                                                        pointx3new);
+
+                # Find line
+
+                var vecx = pointsLocalNew[0] - pointsLocalPrev[0];
+                var vecy = pointsLocalNew[1] - pointsLocalPrev[1];
+                var vecz = pointsLocalNew[2] - pointsLocalPrev[2];
+
+                # Check for hits!
+                me.hit = hitbox.checkHit(vecx,
+                                        vecy,
+                                        vecz,
+                                        pointsLocalPrev[0],
+                                        pointsLocalPrev[1],
+                                        pointsLocalPrev[2],
+                                        everythingHitbox[modelName]
+                                        );
+            }
+        }
+
+        ###################### SETUP FOR NEXT ITERATION ######################
+
+        me.bulletPos.set_xyz(x1, x2, x3);
+
+        var newLat = me.bulletPos.lat();
+        var newLon = me.bulletPos.lon();
+        var newAlt = mToFt(me.bulletPos.alt());
+
+        var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat * D2R, newLon * D2R);
+
+        var debugging = 0;
+
+        # MP props for debuging
+        if (debugging == 1) {
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x1", x1);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x2", x2);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x3", x3);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrentation[0]);
+            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrentation[1]);
+        }
+
+        me.bulletPastTime = currentTime;
+
+        # Stop the simulation if needed
+        if (me.gndElev == nil or me.bulletPos.alt() < me.gndElev){
+            me.bulletSimulation.stop();
+        }
+        elsif (me.hit[0] == 1){
+            me.bulletSimulation.stop();
+
+            # Set to the current time for the listner to pick up
+            setprop("/payload/armament/guns/impact/hit_time", currentTime);
+
+            # setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitboxnum", me.hit[2]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_callsign", closestMP[3]); # The callsign of the hit player
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_time", currentTime); # When the hitbox was hit
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_modelpath", me.hit[2]);
+
+            # Put the bullets that hit things into properties
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]", me.hit[2]);
+            return me.hit;
+        }
+    }
+};
+
+# The delay between firing each bullet
+var bulletDelay = 0.01;
+
+# Init the first bullet to be the 0th bullet xd
+var bulletNum = 0;
+
+var createBullet = func {
+    bulletNum += 1;
+    bullet.new(bulletNum);
+};
+
+var firing = maketimer(bulletDelay, createBullet);
+firing.simulatedTime = 1;
+
+var getTrigger = func {
+    if (getprop("controls/armament/gun-trigger") == 1){
+        print("FIRING FIRING FIRING!!!!!");
+        firing.start();
+    }
+
+    if (getprop("controls/armament/gun-trigger") == 0){
+        firing.stop();
+    }
+};
+
+var getTriggerae = maketimer(0.0, getTrigger);
+getTriggerae.start();
