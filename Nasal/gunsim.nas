@@ -270,7 +270,8 @@ var getMpPos = func() {
                       getprop("ai/models/multiplayer[" ~ i ~ "]/position/latitude-deg"),
                       getprop("ai/models/multiplayer[" ~ i ~ "]/position/longitude-deg"),
                       getprop("ai/models/multiplayer[" ~ i ~ "]/position/altitude-ft"),
-                      getprop("ai/models/multiplayer[" ~ i ~ "]/sim/model/path")];
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/sim/model/path"),
+                      getprop("ai/models/multiplayer[" ~ i ~ "]/callsign")];
     }
 
     return posList;
@@ -287,6 +288,7 @@ var findMpDistance = func(pointx1, pointx2, pointx3, targetx1, targetx2, targetx
 var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
     var currClosest = nil;
     var closestMP = "";
+    var closestMPcallsign = "";
     var mpid = nil;
 
     foreach (var MP; keys(posList)){
@@ -295,11 +297,12 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
         if (currClosest == nil or tempDist < currClosest) {
             currClosest = tempDist;
             closestMP = posList[MP][9]; # The path
+            closestMPcallsign = posList[MP][10]; # The callsign
             mpid = MP # The id
         }
     }
 
-    return [closestMP, mpid, currClosest];
+    return [closestMP, mpid, currClosest, closestMPcallsign];
 };
 
 ###################### SIMULATE BULLETS ######################
@@ -421,8 +424,8 @@ var bullet = {
 
             if (gunsimCompatible == 1 and closestMP[2] <= gundb.gunsimDatabase[modelName].hitBubbleSize) {
                 var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
-                var targetHeading = posList[closestMP[1]][4];       # The pitch of the plane closest to the bullet
-                var targetRoll = posList[closestMP[1]][5];          # The pitch of the plane closest to the bullet
+                var targetHeading = posList[closestMP[1]][4];       # The heading of the plane closest to the bullet
+                var targetRoll = posList[closestMP[1]][5];          # The roll of the plane closest to the bullet
 
                 var targetLat = posList[closestMP[1]][6];           # The lat of the plane closest to the bullet
                 var targetLon = posList[closestMP[1]][7];           # The lon of the plane closest to the bullet
@@ -477,7 +480,7 @@ var bullet = {
 
         var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat * D2R, newLon * D2R);
 
-        var debugging = 1;
+        var debugging = 0;
 
         # MP props for debuging
         if (debugging == 1) {
@@ -491,12 +494,6 @@ var bullet = {
             setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrentation[1]);
         }
 
-        if (hit[0] != 0) {
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/hit_hitboxnum", me.hit[2]);
-        }
-
         me.bulletPastTime = currentTime;
 
         # Stop the simulation if needed
@@ -505,6 +502,16 @@ var bullet = {
         }
         elsif (me.hit[0] == 1){
             me.bulletSimulation.stop();
+
+            # Set to the current time for the listner to pick up
+            setprop("/payload/armament/guns/impact/hit_time", currentTime);
+
+            # setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitboxnum", me.hit[2]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_callsign", closestMP[3]); # The callsign of the hit player
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_time", currentTime); # When the hitbox was hit
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_modelpath", me.hit[2]);
 
             # Put the bullets that hit things into properties
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]", me.hit[2]);

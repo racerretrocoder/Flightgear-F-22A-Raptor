@@ -75,6 +75,7 @@ var checkHit = func(vecx, vecy, vecz, pointx1, pointx2, pointx3, everythingHitbo
     var hitboxes = everythingHitbox[0];
     var totalHitboxes = everythingHitbox[1];
 
+    var hitList = [];
     var currentCheck = [0, "", nil];
 
     for (var i = 0; i <= totalHitboxes; i += 1) {
@@ -85,59 +86,84 @@ var checkHit = func(vecx, vecy, vecz, pointx1, pointx2, pointx3, everythingHitbo
         var hit = true;
 
         # Cyrus-Beck Algorithm
-        foreach(var face; keys(hitboxes[i])) {
-            # Face setup
-            var normal = hitboxes[i][face][0];
+        if (size(hitboxes[i]) > 0) {
+            foreach(var face; keys(hitboxes[i])) {
+                # Face setup
+                var normal = hitboxes[i][face][0];
 
-            var normalx = normal[0];
-            var normaly = normal[1];
-            var normalz = normal[2];
+                var normalx = normal[0];
+                var normaly = normal[1];
+                var normalz = normal[2];
 
-            var offset = hitboxes[i][face][1];
+                var offset = hitboxes[i][face][1];
 
-            # More line setup
-            var normalDotLine = dotProduct(normalx, normaly, normalz, vecx, vecy, vecz);
-            var normalDotPos = dotProduct(normalx, normaly, normalz, pointx1, pointx2, pointx3);
+                # More line setup
+                var normalDotLine = dotProduct(normalx, normaly, normalz, vecx, vecy, vecz);
+                var normalDotPos = dotProduct(normalx, normaly, normalz, pointx1, pointx2, pointx3);
 
-            # Handle div/0 errors in t
-            if (normalDotLine == 0) {
-                if (normalDotPos > offset) {
-                    hit = false;
-                    break; # This happened outside the face, so not hit for this hitbox
+                # Handle div/0 errors in t
+                if (normalDotLine == 0) {
+                    if (normalDotPos > offset) {
+                        hit = false;
+                        break; # This happened outside the face, so not hit for this hitbox
+                    }
+
+                    continue;
                 }
 
-                continue;
+                var t = (offset - normalDotPos) / normalDotLine;
+
+                # Line intercept calculation
+                if (normalDotLine < 0) {
+                    tEnter = math.max(tEnter, t);
+                }
+                else {
+                    tExit = math.min(tExit, t);
+                }
+
+                if (tEnter > tExit) {
+                    break; # The line missed this hitbox
+                }
             }
 
-            var t = (offset - normalDotPos) / normalDotLine;
-
-            # Line intercept calculation
-            if (normalDotLine < 0) {
-                tEnter = math.max(tEnter, t);
+            if (hit == false or tEnter > tExit) {
+                currentCheck = [0, "", nil]; 
+                continue; # There is not hit for this hitbox
             }
             else {
-                tExit = math.min(tExit, t);
+                currentCheck = [1, hitboxes[i][0][2], i]; # There is a HIT on this HITBOX!!!
+
+                print("Adding possible hit to list");
+                append(hitList, [currentCheck, tEnter]);
+                
+                # The bullet hit from 0 distance, so we know this was the closest hitbox
+                if (tEnter == 0) {
+                    break;
+                }
             }
         }
-
-        if (hit == false or tEnter > tExit) {
-            currentCheck = [0, "", nil]; 
-            continue; # There is not hit for this hitbox
-        }
-        else {
-            print("HIT FOUND!!!");
-            currentCheck = [1, hitboxes[i][0][2], i]; # There is a HIT on this HITBOX!!!
-            break;
-        }
     }
 
-    if (currentCheck[0] == 1) {
-        print("HIT!");
-        print("HIT on ", currentCheck[1]);
+    # Find the first hitbox that was hit
+    var tEnterMin = 1;
+    var tEnterMinHitbox = nil;
 
-        return currentCheck;
+    if (size(hitList) > 0) {
+        foreach (var hitbox; hitList) {
+            if (hitbox[1] <= tEnterMin) {
+                tEnterMinHitbox = hitbox[0];
+                tEnterMin = hitbox[1];
+            }
+        }
     }
     else {
-        return currentCheck;
+        tEnterMinHitbox = currentCheck;
     }
+
+    if (tEnterMinHitbox[0] == 1) {
+        print("HIT!");
+        print("HIT on ", tEnterMinHitbox[1]);
+    }
+
+    return tEnterMinHitbox;
 };

@@ -2642,6 +2642,8 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 			<m28_auto type="bool">false</m28_auto>			<!--Not an automat-->
 			<mlw_max type="double">20</mlw_max>			<!--max range in nautical miles that missile launch warning works-->
 			<auto_flare_caller type="bool">false</auto_flare_caller>			<!--always be false-->
+      <gunsim_hitpoint_multiplier type="double">1.1</gunsim_hitpoint_multiplier> <!--F-22 is big-->
+      <gunsim_custom_damage_path type="string"></gunsim_custom_damage_path> <!--F-22 is big-->
 		</d-config>
 
 
