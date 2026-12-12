@@ -185,6 +185,31 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 		<object-name>Right_Rocket_Bay_D1</object-name>
     </effect>
 
+<animation>
+<type>select</type>
+<object-name>phat</object-name>      
+<condition>
+<equals>
+<property>/f22/phat</property>
+<value>0</value>
+</equals>
+</condition>
+</animation>
+
+<animation>
+  <type>pick</type>
+
+		<object-name>phat</object-name>
+  		<action>
+  		  <button>0</button>
+  		  <repeatable>false</repeatable>
+  		  <interval-sec>0.2</interval-sec>
+  		 <binding>
+  		<command>nasal</command>
+  		<script>setprop("f22/phat",0);</script>
+</binding>
+</action>
+ </animation>
 
 <animation>
 <type>select</type>
@@ -225,7 +250,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 		<condition>
 			<less-than>
 				<property>sim/multiplay/generic/float[14]</property>
-				<value>0.1</value>
+				<value>0.50</value>
 			</less-than>
 		</condition>
 	</animation>
@@ -235,7 +260,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 		<condition>
 			<less-than>
 				<property>sim/multiplay/generic/float[14]</property>
-				<value>0.1</value>
+				<value>0.50</value>
 			</less-than>
 		</condition>
 	</animation>
@@ -591,7 +616,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
     <object-name>nwheel2</object-name>
     <object-name>Nose_Gear_Holder02</object-name>
     <property>gear/gear[0]/compression-m</property>
-	<offset-m>-0.37</offset-m>
+	<offset-m>-0.137</offset-m>
     <axis>
       <x1-m>  0.0 </x1-m>
       <y1-m>  0.0 </y1-m>
@@ -606,7 +631,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 	  <animation>
     <type>translate</type>
     <object-name>Nose_Gear_Holder01</object-name>
-	<offset-m>-0.325</offset-m>
+	<offset-m>-0.105</offset-m>
     <axis>
       <x>  0.0 </x>
       <y>  0.0 </y>
@@ -619,7 +644,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
     <object-name>Nose_Gear_Holder01</object-name>
 	<property>gear/gear[0]/compression-m</property>
 	<factor>-0.45224</factor>
-	<offset-m>0.01</offset-m>
+	<offset-m>-0.037</offset-m>
     <axis>
       <x>  1.0 </x>
       <y>  0.0 </y>
@@ -635,7 +660,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 		<object-name>Nose_Gear_Holder01</object-name>
 		<property>gear/gear[0]/compression-norm</property>
 					<factor>-40</factor>
-<offset-m>0.13</offset-m>
+<offset-m>-1.13</offset-m>
 		<axis>   
 		<object-name>Nose_Gear_Holder01-axis</object-name>
 		</axis>
@@ -713,7 +738,7 @@ Make sure all objects are TEXTURED. to avoid flightgear crashing
 			</greater-than>
 		</condition>
 		<property>gear/gear/rollspeed-ms</property>
-  <factor>5</factor>
+  <factor>15</factor>
 
     <center>
 <object-name>fwheel-axis</object-name>
@@ -1805,6 +1830,9 @@ Old
 		</condition>
 	
 	</animation>	
+
+<!--Aim-9 rails-->
+
 <animation>
 		<type>select</type>
 
@@ -1815,12 +1843,56 @@ Old
 		<condition>
 			<less-than>
 				<property>sim/multiplay/generic/float[14]</property>
-				<value>0.99</value>
+				<value>0.50</value>
 			</less-than>
 		</condition>
 	
 	</animation>	
 
+
+<animation>
+    <type>translate</type>
+	<object-name>AIM-9-R-RAIL</object-name>
+	<object-name>AIM-9-L-RAIL</object-name>
+		<object-name>AIM-9R</object-name>
+		<object-name>AIM-9L</object-name>
+    <property>sim/multiplay/generic/float[14]</property>
+    <factor>2</factor>
+	<offset-m>-0.5</offset-m>
+    <axis>
+        <x>1</x>
+        <y>0</y>
+        <z>0</z>
+    </axis>
+</animation>
+
+<animation>
+    <type>translate</type>
+	<object-name>AIM-9-R-RAIL</object-name>
+		<object-name>AIM-9L</object-name>
+    <property>sim/multiplay/generic/float[14]</property>
+    <factor>1</factor>
+	<offset-m>-0.2</offset-m>
+    <axis>
+        <x>0</x>
+        <y>0.6</y>
+        <z>0.4</z>
+    </axis>
+</animation>
+
+<animation>
+    <type>translate</type>
+	<object-name>AIM-9-L-RAIL</object-name>
+		<object-name>AIM-9R</object-name>
+    <property>sim/multiplay/generic/float[14]</property>
+    <factor>-1</factor>
+	<offset-m>0.2</offset-m>
+    <axis>
+        <x>0</x>
+        <y>0.6</y>
+        <z>-0.4</z>
+    </axis>
+</animation>
 
 <!--APU Flaps-->
 
@@ -2043,7 +2115,9 @@ Old
 	<animation>
 		<type>select</type>
 		<object-name>bleedr</object-name>
-		
+    <object-name>rbleed1</object-name>
+  <object-name>rbleed2</object-name>
+    <object-name>rbleed3</object-name>
 		<condition>
 			<greater-than>
 		<property>sim/multiplay/generic/float[7]</property>
@@ -2057,7 +2131,9 @@ Old
 	<animation>
 		<type>select</type>
 		<object-name>bleedl</object-name>
-		
+    <object-name>lbleed1</object-name>
+  <object-name>lbleed2</object-name>
+    <object-name>lbleed3</object-name>
 		<condition>
 			<greater-than>
 		<property>sim/multiplay/generic/float[7]</property>
@@ -2593,7 +2669,7 @@ FR
 			<object-name>right-elevator</object-name>
 				<!-- <property>fdm/jsbsim/fcs/right-stabilator-pos-deg2</property> -->
 	<property>sim/multiplay/generic/float[21]</property>
-					<factor>45</factor>
+					<factor>35</factor>
 						<center>
 							<x-m>7.12347</x-m>
 								<y-m>1.9012</y-m>
@@ -2629,7 +2705,7 @@ FR
 			<object-name>left-elevator</object-name>
 
 	<property>sim/multiplay/generic/float[21]</property>
-						<factor>45</factor>
+						<factor>35</factor>
 							<center>
 								<x-m>7.12347</x-m>
 								<y-m>-1.9012</y-m>

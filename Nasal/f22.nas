@@ -25,7 +25,6 @@
 #                                                                 \|_________|                                                                             \|_________|                                                                   
 #       - uapilot, Thank you for this
 #
-
 # Some terminology
 # "thingy" refers to an object that sticks out from the reset in a unique way.
 # Thought you guys might want to know... like cmon, its used in FG wiki too...
@@ -35,10 +34,10 @@ setlistener("/sim/current-view/view-number", func(n) { setprop("/sim/hud/visibil
 setprop("/f22/debug",0); # Debug screenlog.write()'s
 setprop("/f22/damage/rwing",0); 
 setprop("/f22/damage/lwing",0);
-setprop("f22/damage/spincoeff",0);
-setprop("f22/damage/trunk",0);
-setprop("f22/show-tint",1);
-
+setprop("/f22/damage/spincoeff",0);
+setprop("/f22/damage/trunk",0);
+setprop("/f22/show-tint",1);
+setprop("/f22/fcs/controls/gflightdisab","nae");
 setprop("/f22/cancheckupdates",1); # TODO: make this into an option + configuration window
 setprop("/f22/dogfightmode",0);
 setprop("/f22/fcs/extra",0);
@@ -85,6 +84,9 @@ setprop("/f22/auxcomm/on",0);
 setprop("/f22/grind",0);
 setprop("/f22/runwaysplash",0); # pushed water from jets
 setprop("/f22/fcs/mode","NAV");
+setprop("/controls/flight/aflaps",1);
+setprop("/f22/hydra-a",1);
+setprop("/f22/hydra-b",1);
 
 #
 # Temp init 
@@ -425,6 +427,14 @@ lsmoke = maketimer(0.5,lsmoketimer);
 rsmoke = maketimer(0.5,rsmoketimer);
 # Landing gear controller, Phoenix
 var gearloop = func() {
+
+  # Autoflaps controls
+  if (getprop("controls/gear/gear-down") == 1 or getprop("controls/flight/altflap") == 0) {
+    setprop("controls/flight/aflaps",1);
+  } else {
+    setprop("controls/flight/aflaps",0);
+  }
+
   # smoke and stuff
   var cwow = getprop("gear/gear[0]/wow");
   var lwow = getprop("gear/gear[1]/wow");
@@ -793,11 +803,14 @@ setprop("autopilot/locks/altitude","");
 #setprop("/f22/fcs/glimit",0);
 #setprop("/f22/fcsmode",0);
 setprop("/f22/fcs/rollrate",20);
-setprop("/autopilot/locks/fcs","");
+setprop("/f22/fcs/ptchrate",200000000000);
+setprop("/f22/fcs/zero",0);
+setprop("/autopilot/locks/fcsds","");
+setprop("/autopilot/locks/fcs","1g");
 setprop("/autopilot/locks/fcsaileron","");
 var fcsloop = func() {
   # Loop it slowly
-  var controlThresh = 0.01;
+  var controlThresh = 0.09;
   var negcontrolThresh = -1 * controlThresh;
   var fcsmode = getprop("/f22/fcsmode");#mode
   var glimit = getprop("/f22/fcs/glimit");#g
@@ -805,34 +818,31 @@ var fcsloop = func() {
   var elevator = getprop("/controls/flight/elevator");
   var aileron = getprop("/controls/flight/aileron");
   var rudder = getprop("/controls/flight/rudder");
-  var disableelev = 0;
+  var disableelev = 2;
   var disableaile = 2;
 
   if (fcsmode == 0) { # Navigation
     setprop("f22/fcs/mode","NAV"); # the text
     setprop("f22/fcs/glimit",9.0);
-    setprop("f22/fcs/aoalimit",70);
-    setprop("f22/fcs/controls/elevator",0);
-    setprop("f22/fcs/controls/aileron",0);
-    setprop("f22/fcs/controls/rudder",0);
-    setprop("/autopilot/locks/fcs","");
+    setprop("f22/fcs/aoalimit",40);
   }
   if (fcsmode == 1) { # disab
-    #setprop("f22/fcs/mode","OFF"); # the text
-    setprop("f22/fcs/controls/elevator",0);
-    setprop("f22/fcs/controls/aileron",0);
-    setprop("f22/fcs/controls/rudder",0);
-    setprop("/autopilot/locks/fcs","");
+    setprop("f22/fcs/mode","OFF"); # the text
     setprop("/f22/fcsmode",2);
   }
   if (fcsmode == 2) {
     setprop("f22/fcs/glimit",8.0);
     setprop("f22/fcs/aoalimit",30);
     setprop("f22/fcs/mode","AUTO G"); # the text
+  }
+
+  if (1 == 1) {
+    # Fly by wire loop
     # AF1g mode
     # do control check
+    
     if (elevator > controlThresh) {
-      disableelev = 1;
+      #disableelev = 1;
       disableaile = 1; # Disable Roll control aswell when flying
     }
 
@@ -852,39 +862,50 @@ var fcsloop = func() {
       }
     }
     var rollrate = getprop("/f22/fcs/rollrate");
+    var ptchrate = getprop("/f22/fcs/ptchrate");
     var negrollrate = rollrate * -1;
+    var negptchrate = ptchrate * -1;
     if (getprop("/orientation/roll-rate-degps") < rollrate and getprop("/orientation/roll-rate-degps") > negrollrate) {
       if (disableaile != 1) {
         disableaile = 0;
       }
     }
+    if (getprop("/orientation/pitch-rate-degps") < ptchrate and getprop("/orientation/pitch-rate-degps") > negptchrate) {
+      if (getprop("f22/fcs/controls/pitch") == 0 or getprop("f22/fcs/controls/pitch") == -90 or getprop("f22/fcs/controls/pitch") == 90) {
+          setprop("f22/fcs/controls/pitch",getprop("orientation/pitch-deg")); # Set holding point
+      }
+      if (disableelev != 1) {
+        disableelev = 0;
+      }
+    }
     # final checks
     # Note: if getprop("fdm/jsbsim/fcs/engine-gen-spin-output") is nil. then the == 0 is auto ignored
-    if (getprop("fdm/jsbsim/fcs/engine-gen-spin-output") == 0 or getprop("autopilot/locks/altitude") != "" or getprop("orientation/pitch-deg") < -70 or getprop("orientation/pitch-deg") > 70 or getprop("velocities/airspeed-kt") < 10) {
+    if (getprop("fdm/jsbsim/fcs/engine-gen-spin-output") == 0 or getprop("autopilot/locks/altitude") != "" or getprop("velocities/airspeed-kt") < 10) { # or getprop("orientation/pitch-deg") < -70 or getprop("orientation/pitch-deg") > 70 
       disableelev = 1;
       disableaile = 1;
     }
-    if (getprop("orientation/roll-deg") < -90 or getprop("orientation/roll-deg") > 90) {
-      disableelev = 1;
-    }
+    #if (getprop("orientation/roll-deg") < -90 or getprop("orientation/roll-deg") > 90) {
+    #  disableelev = 1;
+    #}
     # Elevator
     if (disableelev == 0){
       # not moving controls, criteria met and fcs enabled
-      setprop("/autopilot/locks/fcs","1g");
-      if (getprop("f22/fcs/controls/pitch") == 0) {
+      setprop("/autopilot/locks/fcsds","1g");
+      if (getprop("f22/fcs/controls/pitch") == 0 or getprop("f22/fcs/controls/pitch") == -90 or getprop("f22/fcs/controls/pitch") == 90 and getprop("/orientation/pitch-rate-degps") < ptchrate and getprop("/orientation/pitch-rate-degps") > negptchrate) {
          setprop("f22/fcs/controls/pitch",getprop("orientation/pitch-deg")); # Set holding point
       }
     } else {
       setprop("f22/fcs/controls/elevator",0);
       setprop("f22/fcs/controls/rudder",0);
       setprop("f22/fcs/controls/pitch",0);
-      setprop("/autopilot/locks/fcs","");
+      setprop("/autopilot/locks/fcsds","");
     }
 
     # Aileron
     if (disableaile == 0){
       # not moving controls, criteria met and fcs enabled
       setprop("/autopilot/locks/fcsaileron","1g");
+      setprop("f22/fcs/controls/gflightdisab","yae");
       if (getprop("f22/fcs/controls/roll") == 0) {
          setprop("f22/fcs/controls/roll",getprop("orientation/roll-deg")); # Set holding point
       }
@@ -892,23 +913,27 @@ var fcsloop = func() {
       setprop("f22/fcs/controls/aileron",0);
       setprop("f22/fcs/controls/roll",0);
       setprop("/autopilot/locks/fcsaileron","");
+      setprop("f22/fcs/controls/gflightdisab","nae");
     }
   } 
   if (fcsmode == 3) { # max
     if (getprop("f22/dogfightmode") == 1) {
     setprop("f22/fcs/mode","DFM"); # the text
     setprop("f22/fcs/glimit",9.0);
-    setprop("f22/fcs/aoalimit",90);
-    setprop("f22/fcs/controls/elevator",0);
-    setprop("f22/fcs/controls/aileron",0);
-    setprop("f22/fcs/controls/rudder",0);
-    setprop("/autopilot/locks/fcs","");
+    setprop("f22/fcs/aoalimit",75);
     } else {
       setprop("f22/fcsmode",0); # set back to nav
     }
   }
 }
-
+setprop("f22/fcs/gaccel",0);
+setprop("f22/tv",1); # Thrust vector
+var gloop = func() {
+  # super cool g rate sim
+  var accel = getprop("/accelerations/pilot-g");
+  var diff = getprop("f22/fcs/gaccel") - accel;
+  setprop("f22/fcs/gaccel",math.abs(diff)); # ABS me!
+}
 
 # External and Internal Lighting
 
@@ -1652,7 +1677,7 @@ var eject = func{
 
 var eject2 = func{
   setprop("f22/ejected",2);
-  setprop("/controls/flight/speedbrake",1);
+  #setprop("/controls/flight/speedbrake",1);
   setprop("/sim/messages/atc", "Ejecting!");
   if (getprop("sim/current-view/view-number-raw") == 0) {
     view.setViewByIndex(105); # Go to Ejection view when only in cockpit
@@ -2380,9 +2405,9 @@ var timer_loop = func{
 setprop("controls/cursorscreen",0);
 # Radar Cursor
 setprop("controls/radar/cursorx",0);
-setprop("controls/radar/cursorz",0);
+setprop("controls/radar/cursorz",0.0072); # Move cursor slightly up for canvas mfd
 setprop("controls/PRF/cursorx",0);
-setprop("controls/PRF/cursorz",0);
+setprop("controls/radar/cursorz",0.0072); # Move cursor slightly up for canvas mfd
 var cursor = func {
   # Check status of x and z (x and y)
   if (getprop("controls/cursorscreen") == 0) {
@@ -2446,6 +2471,7 @@ if (getprop("/instrumentation/radar/lock2") != 0){
   var mpid = misc.smallsearch(callsign);
   var lockedalt = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft");
   var lockedrng = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
+  var lockedplane = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
   setprop("controls/radar/lockedalt",lockedalt);
   setprop("controls/radar/lockedrange",lockedrng);
   setprop("controls/radar/lockedcallsign", radar.tgts_list[radar.Target_Index].Callsign.getValue());
@@ -2453,13 +2479,21 @@ if (getprop("/instrumentation/radar/lock2") != 0){
   # Not locked on
   #print("aw not locked");
   setprop("controls/radar/lockedcallsign", "None");
+  setprop("controls/radar/lockedalt","");
+  setprop("controls/radar/lockedrange","");
+  setprop("controls/radar/lockedcallsign","");
+  setprop("controls/radar/plane","");
+
   }
 }
 
 
   setprop("controls/radar/lockedcallsign", "None");
 
-
+  setprop("controls/radar/lockedalt","");
+  setprop("controls/radar/lockedrange","");
+  setprop("controls/radar/lockedcallsign","");
+  setprop("controls/radar/plane","");
 
 
 
@@ -2804,17 +2838,17 @@ var wingloop = func() {
 var gwing = func() {
   var g = getprop("/accelerations/pilot-gdamped");
   var speed = getprop("/velocities/airspeed-kt");
-  if (g > 14.8 and speed > 300) {
+  if (g > 14.8 and speed > 50) {
     # SNAP!
     ae = 0.5;
     thewing = rand() < (1-ae);
     if (thewing == 1) {
       # its the lef- uhh RIGHT WING!!!
-      screen.log.write("Right wing damaged due to G-Forces",1,0,0);
+      screen.log.write("Right wing damaged due to G-Forces!",1,0,0);
       setprop("f22/damage/rwing",1);
     } else {
       # the the other wing
-      screen.log.write("Left wing damaged due to G-Forces",1,0,0);
+      screen.log.write("Left wing damaged due to G-Forces!",1,0,0);
       setprop("f22/damage/lwing",1);
     }
   }
@@ -2919,7 +2953,9 @@ tuttimer = maketimer(5,tutmessage);
 dmgtimer = maketimer(0.3,checkdmg);
 geardelay = maketimer(10,geardelaymain);
 
-fcscontrol = maketimer(0.3,fcsloop);
+fcscontrol = maketimer(0,fcsloop);
+#fbwloop2 = maketimer(0,gloop);
+
 setlistener("sim/signals/fdm-initialized", func {
 setprop("f22/water",0);
 # Spawned in/went to location
@@ -2961,6 +2997,7 @@ bingotimer.start();
 consoletimer.start();
 setprop("f22/grind",0);
 fcscontrol.start();
+#fbwloop2.start();
 });
 
 
@@ -3036,7 +3073,7 @@ var tutorialinit = func(type) {
 }
 
 var flight_debug = func(){
-  screen.property_display.add("/controls/flight/elevator");
+  screen.property_display.add("/fdm/jsbsim/fcs/G-control");
   screen.property_display.add("/controls/flight/aileron");
   screen.property_display.add("/controls/flight/rudder");
   screen.property_display.add("/controls/engines/engine/throttle");

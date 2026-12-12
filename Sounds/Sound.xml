@@ -1008,6 +1008,7 @@
 				<offset>1.2</offset>
 			</pitch>
 		</squeal>
+    <!--
 		<flap>
 			<name>flaps</name>
 			<mode>in-transit</mode>
@@ -1057,7 +1058,7 @@
 
 
 
-		</flap>
+		</flap>-->
 
 
 
@@ -3027,7 +3028,7 @@ need a better idea for this-->
 		</equals>
    <greater-than>
 <property>/accelerations/pilot-g</property>
-    <value>8</value>
+    <value>9.5</value>
    </greater-than>   
    </and> 
   </condition>
@@ -3049,7 +3050,7 @@ need a better idea for this-->
 		</equals>
    <greater-than>
 <property>/accelerations/pilot-g</property>
-    <value>8</value>
+    <value>9.5</value>
    </greater-than>   
    </and> 
   </condition>
