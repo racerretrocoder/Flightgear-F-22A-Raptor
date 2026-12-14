@@ -92,6 +92,19 @@
                 <splash type="bool">true</splash>
                 <path>gui/splashes/splashe.png</path>
             </preview>  
+
+
+			<preview>                          
+<type>exterior</type>
+                <splash type="bool">true</splash>
+                <path>gui/splashes/gun(1).png</path>
+            </preview>  
+			<preview>                          
+<type>exterior</type>
+                <splash type="bool">true</splash>
+                <path>gui/splashes/gun(2).png</path>
+            </preview>  
+			
 			   <preview>  
 <type>exterior</type>
                 <splash type="bool">true</splash>
