@@ -161,8 +161,8 @@
       <ki>fcs/yawflight-beta-ki</ki>
       <kd>fcs/yawflight-beta-kd</kd>
       <clipto>
-        <min>-0.3</min>
-        <max>0.3</max>
+        <min>-1</min>
+        <max>1</max>
       </clipto>
       <output>fcs/fcs-rudder-yawflight-beta</output>
     </pid>
@@ -242,12 +242,11 @@
     
     <switch name="fcs/yaw-mode">
         <default value="fcs/fcs-rudder-yawflight-beta"/>
-        <test logic="AND" value="fcs/rudder-pos-norm">
-            gear/unit/WOW eq 1
-        </test>
+        <!-- <test logic="AND" value="fcs/rudder-pos-norm">
+        </test> -->
         <test logic="OR" value="fcs/fcs-rudder-yawflight-rate">
-            aero/alpha-deg ge 40
-            velocities/vt-fps lt 250
+            gear/unit/WOW eq 1
+            aero/alpha-deg ge 80
         </test>
     </switch>
 
