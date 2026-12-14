@@ -2794,6 +2794,10 @@ var jettison = func(type) {
   }
 }
 
+var normMaxWingG = 14.8;
+var lMaxWingG = normMaxWingG;
+var rMaxWingG = normMaxWingG;
+
 var wingloop = func() {
   var rwing = getprop("f22/damage/rwing"); # tank5 
   var lwing = getprop("f22/damage/lwing"); # tank6
@@ -2833,19 +2837,95 @@ var wingloop = func() {
 var gwing = func() {
   var g = getprop("/accelerations/pilot-gdamped");
   var speed = getprop("/velocities/airspeed-kt");
-  if (g > 14.8 and speed > 50) {
-    # SNAP!
-    ae = 0.5;
-    thewing = rand() < (1-ae);
-    if (thewing == 1) {
-      # its the lef- uhh RIGHT WING!!!
-      screen.log.write("Right wing damaged due to G-Forces!",1,0,0);
-      setprop("f22/damage/rwing",1);
-    } else {
-      # the the other wing
-      screen.log.write("Left wing damaged due to G-Forces!",1,0,0);
-      setprop("f22/damage/lwing",1);
+  if (speed > 50) {
+    if (g >= normMaxWingG) {
+      # SNAP!
+      var ae = 0.5;
+      var thewing = rand() < (1-ae);
+      if (thewing == 1) {
+        # its the lef- uhh RIGHT WING!!!
+        screen.log.write("Right wing damaged due to G-Forces!",1,0,0);
+        setprop("f22/damage/rwing",1);
+      } else {
+        # the the other wing
+        screen.log.write("Left wing damaged due to G-Forces!",1,0,0);
+        setprop("f22/damage/lwing",1);
+      }
     }
+    else {
+      if (g >= lMaxWingG) {
+        screen.log.write("Left wing damaged due to G-Forces!",1,0,0);
+        setprop("f22/damage/lwing",1);
+      }
+      if (g >= rMaxWingG) {
+        screen.log.write("Right wing damaged due to G-Forces!",1,0,0);
+        setprop("f22/damage/rwing",1);
+      }
+    }
+  }
+}
+
+var gunsimDamageControl = func(stdHitpointsGunsim) {
+  # Find our plane type
+  var planeNode = props.globals.getNode("/sim/model/path");
+  var plane = damage.getModel(planeNode);
+
+  # Simple failure manager, generic for all planes
+  # Apply damage if a major systems are dead
+  if (stdHitpointsGunsim["lWing"] < damage.normHitpointsGunsim["lWing"]) {
+    print("damaging left wing!");
+    print(f22.lMaxWingG);
+    f22.lMaxWingG = math.max(1, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["lWing"] / damage.normHitpointsGunsim["lWing"]) + 1);
+  }
+  if (stdHitpointsGunsim["rWing"] < damage.normHitpointsGunsim["rWing"]) {
+    print("damaging right wing!");
+    print(f22.rMaxWingG);
+    f22.rMaxWingG = math.max(1, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["rWing"] / damage.normHitpointsGunsim["rWing"]) + 1);
+  }
+  if (stdHitpointsGunsim["lTail"] <= 0) {
+  }
+  if (stdHitpointsGunsim["rTail"] <= 0) {
+  }
+  if (stdHitpointsGunsim["lElev"] <= 0 or stdHitpointsGunsim["rElev"] <= 0) {
+    FailureMgr.set_failure_level("controls/flight/elevator", 1);
+  }
+  if (stdHitpointsGunsim["lAileron"] <= 0 or stdHitpointsGunsim["rAileron"] <= 0) {
+    FailureMgr.set_failure_level("controls/flight/aileron", 1);
+  }
+  if (stdHitpointsGunsim["lRudder"] <= 0 or stdHitpointsGunsim["rRudder"] <= 0) {
+    FailureMgr.set_failure_level("controls/flight/rudder", 1);
+  }
+  if (stdHitpointsGunsim["lFlap"] <= 0 or stdHitpointsGunsim["rFlap"] <= 0) {
+    FailureMgr.set_failure_level("controls/flight/flaps", 1);
+  }
+  if (stdHitpointsGunsim["nGear"] <= 0 or stdHitpointsGunsim["lGear"] <= 0 or stdHitpointsGunsim["rGear"] <= 0) {
+    FailureMgr.set_failure_level("controls/gear", 1);
+  }
+  if (stdHitpointsGunsim["engine1"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 1) {
+    FailureMgr.set_failure_level("engines/engine", 1);
+  }
+  if (stdHitpointsGunsim["engine2"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 2) {
+    FailureMgr.set_failure_level("engines/engine[1]", 1);
+  }
+  if (stdHitpointsGunsim["engine3"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 3) {
+    FailureMgr.set_failure_level("engines/engine[2]", 1);
+  }
+  if (stdHitpointsGunsim["engine4"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 4) {
+    FailureMgr.set_failure_level("engines/engine[3]", 1);
+  }
+  if (stdHitpointsGunsim["radar"] <= 0) {
+
+  }
+  if (stdHitpointsGunsim["electric"] <= 0) {
+    FailureMgr.set_failure_level("systems/electrical", 1);
+  }
+  if (stdHitpointsGunsim["pilot"] <= 0) {
+    # Kill all control surfaces, as if the pilot was dead
+    FailureMgr.set_failure_level("controls/flight/elevator", 1);
+    FailureMgr.set_failure_level("controls/flight/aileron", 1);
+    FailureMgr.set_failure_level("controls/flight/rudder", 1);
+    FailureMgr.set_failure_level("controls/flight/flaps", 1);
+    FailureMgr.set_failure_level("controls/gear", 1);
   }
 }
 

@@ -254,7 +254,7 @@ for(var myid = 0;myid<size(k);myid+=1) {
 }
 
 # Gunsim hitpoints
-stdHitpointsGunsim = {};
+var stdHitpointsGunsim = {};
 
 var resetHitpointsGunsim = func {
   # Default values for all planes that may be refined over time. Multiplied by gunsim_hitpoint_multiplier to account for different size planes/armor
@@ -291,6 +291,9 @@ var resetHitpointsGunsim = func {
 # Init hitpoints
 resetHitpointsGunsim();
 
+# Get normal hitpoint values
+var normHitpointsGunsim = {};
+foreach (var system; keys(stdHitpointsGunsim)) { normHitpointsGunsim[system] = stdHitpointsGunsim[system] };
 
 var crater_model0 = getprop("payload/armament/models") ~ "crater_small.xml";
 var crater_model1 = getprop("payload/armament/models") ~ "crater_big.xml";
@@ -1502,6 +1505,8 @@ var repairYasim = func {
     }
 
     resetHitpointsGunsim();
+  f22.lMaxWingG = f22.normMaxWingG;
+  f22.rMaxWingG = f22.normMaxWingG;
 }
 
 var setupYasimEngines = func {
@@ -1795,6 +1800,8 @@ var re_init = func (node) {
   }
 
   resetHitpointsGunsim();
+  f22.lMaxWingG = f22.normMaxWingG;
+  f22.rMaxWingG = f22.normMaxWingG;
 }
 
 #==================================================================
