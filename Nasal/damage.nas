@@ -263,28 +263,28 @@ var resetHitpointsGunsim = func {
 
   stdHitpointsGunsim = {
     # How many hits it takes to destroy a specific hitbox, if the damage from the shell is 0.03 (20mm M61A1)
-    "lWing":              (12 * stdDamageGunsim),
-    "rWing":              (12 * stdDamageGunsim),
-    "lTail":              (4 * stdDamageGunsim), # If a plane has only 1 tail, only the left tail is used (lTailHitbox in the hitbox file)
-    "rTail":              (4 * stdDamageGunsim),
-    "lElev":              (6 * stdDamageGunsim),
-    "rElev":              (6 * stdDamageGunsim),
-    "lAileron":           (4 * stdDamageGunsim), # Less than elev, since they are usually much smaller
-    "rAileron":           (4 * stdDamageGunsim), # Less than elev, since they are usually much smaller
-    "lRudder":            (3 * stdDamageGunsim), # If a plane has only 1 rudder, only the left rudder is used (lRudderHitbox in the hitbox file)
-    "rRudder":            (3 * stdDamageGunsim),
-    "lFlap":              (5 * stdDamageGunsim),
-    "rFlap":              (5 * stdDamageGunsim), 
-    "nGear":              (3 * stdDamageGunsim), # Nose gear
-    "lGear":              (3 * stdDamageGunsim), # Left main gear
-    "rGear":              (3 * stdDamageGunsim), # Right main gear
-    "engine1":            (4 * stdDamageGunsim), # If there is only 1 engine, only the engine1 is used.
-    "engine2":            (4 * stdDamageGunsim),
-    "engine3":            (4 * stdDamageGunsim),
-    "engine4":            (4 * stdDamageGunsim),
-    "radar":              (3 * stdDamageGunsim),
-    "electric":           (10 * stdDamageGunsim), # All of the electrical systems in the plane, including redundancies
-    "pilot":               0.001 # Always one hit to kill the pilot, no matter the munition
+    "electric":       {"hitpoints": (10 * stdDamageGunsim), "damage": {"failmgr": ["systems/electrical"]}, "trigger": 0, "hitboxnum": 0}, # All of the electrical systems in the plane, including redundancies
+    "radar":          {"hitpoints": (3 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 1},
+    "engine1":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine"], "engnum": 0}, "trigger": 0, "hitboxnum": 2}, # If there is only 1 engine, only the engine1 is used.
+    "engine2":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[1]"], "engnum": 1}, "trigger": 0, "hitboxnum": 3},
+    "engine3":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[2]"], "engnum": 2}, "trigger": 0, "hitboxnum": 4},
+    "engine4":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[3]"], "engnum": 3}, "trigger": 0, "hitboxnum": 5},
+    "lWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 6},
+    "rWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 7},
+    "lTail":          {"hitpoints": (4 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 8}, # If a plane has only 1 tail, only the left tail is used (lTailHitbox in the hitbox file)
+    "rTail":          {"hitpoints": (4 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 9},
+    "lAileron":       {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 10}, # Less than elev, since they are usually much smaller
+    "rAileron":       {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 11}, # Less than elev, since they are usually much smaller
+    "lRudder":        {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 12}, # If a plane has only 1 rudder, only the left rudder is used (lRudderHitbox in hitbox file)
+    "rRudder":        {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 13},
+    "lElev":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 14},
+    "rElev":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 15},
+    "lFlap":          {"hitpoints": (5 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 16},
+    "rFlap":          {"hitpoints": (5 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 17},
+    "nGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 18}, # Nose gear
+    "lGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 19}, # Left main gear
+    "rGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 20}, # Right main gear
+    "pilot":          {"hitpoints": 0.001, "damage": {"failmgr": ["controls/flight/elevator", "controls/flight/aileron", "controls/flight/rudder", "controls/flight/flaps", "controls/gear"]}, "trigger": 0, "hitboxnum": 21} # Always one hit to kill the pilot, no matter the munition
   };
 }
 
@@ -293,7 +293,7 @@ resetHitpointsGunsim();
 
 # Get normal hitpoint values
 var normHitpointsGunsim = {};
-foreach (var system; keys(stdHitpointsGunsim)) { normHitpointsGunsim[system] = stdHitpointsGunsim[system] };
+foreach (var system; keys(stdHitpointsGunsim)) { normHitpointsGunsim[system] = stdHitpointsGunsim[system].hitpoints };
 
 var crater_model0 = getprop("payload/armament/models") ~ "crater_small.xml";
 var crater_model1 = getprop("payload/armament/models") ~ "crater_big.xml";
@@ -1253,98 +1253,40 @@ var fail_systems = func (probability, factor = 100) {#this factor needs tuning a
     }
 };
 
+var failYAsimEng = func(engnum) {
+  # Check if already damaged
+  if (globals["yasim_list" ~ (engnum+2)] == nil) {
+    # fail  yasim:
+    setprop("sim/model/uh1/state",0);
+    setprop("controls/engines/engine["~engnum~"]/magnetos", 0);
+    setprop("controls/engines/engine["~engnum~"]/cutoff", 1);
+    setprop("controls/engines/engine["~engnum~"]/on-fire", 1);
+    #set a listener so that if a restart is attempted, it'll fail.
+
+    if (engnum == 0) {
+      yasim_list = setlistener("sim/model/uh1/state",func {setprop("sim/model/uh1/state",0);});
+    }
+
+    globals["yasim_list" ~ (engnum+2)] = setlistener("controls/engines/engine["~engnum~"]/cutoff",func {setprop("controls/engines/engine["~engnum~"]/cutoff",1);});
+  }
+}
+
 var defaultGunsimDamageControl = func(stdHitpointsGunsim) {
   # Find our plane type
   var planeNode = props.globals.getNode("/sim/model/path");
   var plane = getModel(planeNode);
 
-  # Simple failure manager, generic for all planes
-  # Apply damage if a major systems are dead
-  if (stdHitpointsGunsim["lWing"] <= 0) {
-  }
-  if (stdHitpointsGunsim["rWing"] <= 0) {
-  }
-  if (stdHitpointsGunsim["lTail"] <= 0) {
-  }
-  if (stdHitpointsGunsim["rTail"] <= 0 and gundb.gunsimDatabase[plane].numTails > 1) {
-  }
-  if (stdHitpointsGunsim["lElev"] <= 0 or stdHitpointsGunsim["rElev"] <= 0) {
-    FailureMgr.set_failure_level("controls/flight/elevator", 1);
-  }
-  if (stdHitpointsGunsim["lAileron"] <= 0 or stdHitpointsGunsim["rAileron"] <= 0) {
-    FailureMgr.set_failure_level("controls/flight/aileron", 1);
-  }
-  if (stdHitpointsGunsim["lRudder"] <= 0 or stdHitpointsGunsim["rRudder"] <= 0) {
-    FailureMgr.set_failure_level("controls/flight/rudder", 1);
-  }
-  if (stdHitpointsGunsim["lFlap"] <= 0 or stdHitpointsGunsim["rFlap"] <= 0) {
-    FailureMgr.set_failure_level("controls/flight/flaps", 1);
-  }
-  if (stdHitpointsGunsim["nGear"] <= 0 or stdHitpointsGunsim["lGear"] <= 0 or stdHitpointsGunsim["rGear"] <= 0) {
-    FailureMgr.set_failure_level("controls/gear", 1);
-  }
-  if (stdHitpointsGunsim["engine1"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 1) {
-    FailureMgr.set_failure_level("engines/engine", 1);
-  }
-  if (stdHitpointsGunsim["engine2"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 2) {
-    FailureMgr.set_failure_level("engines/engine[1]", 1);
-  }
-  if (stdHitpointsGunsim["engine3"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 3) {
-    FailureMgr.set_failure_level("engines/engine[2]", 1);
-  }
-  if (stdHitpointsGunsim["engine4"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 4) {
-    FailureMgr.set_failure_level("engines/engine[3]", 1);
-  }
-  # YAsim checking for engines
-  if (getprop("sim/flight-model") == "yasim") {
-    if (stdHitpointsGunsim["engine1"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 1 and yasim_list2 == nil) {
-      # fail  yasim:
-      setprop("sim/model/uh1/state",0);
-      setprop("controls/engines/engine/magnetos", 0);
-      setprop("controls/engines/engine/cutoff", 1);
-      setprop("controls/engines/engine/on-fire", 1);
-      #set a listener so that if a restart is attempted, it'll fail.
-      yasim_list = setlistener("sim/model/uh1/state",func {setprop("sim/model/uh1/state",0);});
-      yasim_list2 = setlistener("controls/engines/engine/cutoff",func {setprop("controls/engines/engine/cutoff",1);});
-    }
-    if (stdHitpointsGunsim["engine2"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 2 and yasim_list3 == nil) {
-      # fail  yasim:
-      setprop("controls/engines/engine[1]/magnetos", 0);
-      setprop("controls/engines/engine[1]/cutoff", 1);
-      setprop("controls/engines/engine[1]/on-fire", 1);
-      #set a listener so that if a restart is attempted, it'll fail.
-      yasim_list3 = setlistener("controls/engines/engine[1]/cutoff",func {setprop("controls/engines/engine[1]/cutoff",1);});
-    }
-    if (stdHitpointsGunsim["engine3"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 3 and yasim_list4 == nil) {
-      # fail  yasim:
-      setprop("controls/engines/engine[2]/magnetos", 0);
-      setprop("controls/engines/engine[2]/cutoff", 1);
-      setprop("controls/engines/engine[2]/on-fire", 1);
-      #set a listener so that if a restart is attempted, it'll fail.
-      yasim_list4 = setlistener("controls/engines/engine[2]/cutoff",func {setprop("controls/engines/engine[2]/cutoff",1);});
-    }
-    if (stdHitpointsGunsim["engine4"] <= 0 and gundb.gunsimDatabase[plane].numEngines >= 4 and yasim_list5 == nil) {
-      # fail  yasim:
-      setprop("controls/engines/engine[3]/magnetos", 0);
-      setprop("controls/engines/engine[3]/cutoff", 1);
-      setprop("controls/engines/engine[3]/on-fire", 1);
-      #set a listener so that if a restart is attempted, it'll fail.
-      yasim_list5 = setlistener("controls/engines/engine[3]/cutoff",func {setprop("controls/engines/engine[3]/cutoff",1);});
-    }
-  }
-  if (stdHitpointsGunsim["radar"] <= 0) {
+  foreach (var system; keys(stdHitpointsGunsim)) {
+    var sys = stdHitpointsGunsim[system];
 
-  }
-  if (stdHitpointsGunsim["electric"] <= 0) {
-    FailureMgr.set_failure_level("systems/electrical", 1);
-  }
-  if (stdHitpointsGunsim["pilot"] <= 0) {
-    # Kill all control surfaces, as if the pilot was dead
-    FailureMgr.set_failure_level("controls/flight/elevator", 1);
-    FailureMgr.set_failure_level("controls/flight/aileron", 1);
-    FailureMgr.set_failure_level("controls/flight/rudder", 1);
-    FailureMgr.set_failure_level("controls/flight/flaps", 1);
-    FailureMgr.set_failure_level("controls/gear", 1);
+    if (sys.hitpoints <= sys.trigger and contains(sys.damage, "failmgr")) {
+      foreach (var failure; sys.damage.failmgr) {
+        FailureMgr.set_failure_level(failure, 1);
+      }
+      if (contains(sys.damage, "engnum") and getprop("sim/flight-model") == "yasim" and sys.damage.engnum < gundb.gunsimDatabase[plane].numEngines) {
+        failYAsimEng(sys.damage.engnum);
+      }
+    }
   }
 }
 
@@ -1378,92 +1320,14 @@ var fail_gunsimSystems = func(typ, hitboxnum, hitcount) {
 
   var shellDamage = shells[typ][1];
 
+
   # Loop for every hit
   for (var i = 0; i < hitcount; i += 1) {
-    # Using individual if/else cases instead of a loop, since we may want to change how specific systems are damaged
-
-    # Cockpit
-    if (hitboxnum == 0) {
-      # Adds damage to:
-      # Electric
-      stdHitpointsGunsim["electric"] -= shellDamage; # Apply damage
-
-      # Random chance to kill (6% chance per indicator):
-      # Any and all instruments
-      foreach (var instrument; mode_list) {
-        if (find("instrumentation/", instrument) != -1 and rand() <= 0.06) {
-          FailureMgr.set_failure_level(instrument, 1);
-        }
+    foreach (var system; keys(stdHitpointsGunsim)) {
+      if (hitboxnum == stdHitpointsGunsim[system].hitboxnum) {
+        stdHitpointsGunsim[system].hitpoints -= shellDamage;
+        break;
       }
-    }
-    # Radar
-    elsif (hitboxnum == 1) {
-      stdHitpointsGunsim["radar"] -= shellDamage; # Apply damage
-    }
-    # Engines
-    elsif (hitboxnum == 2) {
-      stdHitpointsGunsim["engine1"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 3) {
-      stdHitpointsGunsim["engine2"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 4) {
-      stdHitpointsGunsim["engine3"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 5) {
-      stdHitpointsGunsim["engine4"] -= shellDamage; # Apply damage
-    }
-    # Wings
-    elsif (hitboxnum == 6) {
-      stdHitpointsGunsim["lWing"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 7) {
-      stdHitpointsGunsim["rWing"] -= shellDamage; # Apply damage
-    }
-    # Tails
-    elsif (hitboxnum == 8) {
-      stdHitpointsGunsim["lTail"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 9) {
-      stdHitpointsGunsim["rTail"] -= shellDamage; # Apply damage
-    }
-    # Control surfaces
-    elsif (hitboxnum == 10) {
-      stdHitpointsGunsim["lAileron"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 11) {
-      stdHitpointsGunsim["rAileron"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 12) {
-      stdHitpointsGunsim["lRudder"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 13) {
-      stdHitpointsGunsim["rRudder"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 14) {
-      stdHitpointsGunsim["lElev"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 15) {
-      stdHitpointsGunsim["rElev"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 16) {
-      stdHitpointsGunsim["lFlap"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 17) {
-      stdHitpointsGunsim["rFlap"] -= shellDamage; # Apply damage
-    }
-    # Landing gear
-    elsif (hitboxnum == 18) {
-      stdHitpointsGunsim["nGear"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 19) {
-      stdHitpointsGunsim["lGear"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 20) {
-      stdHitpointsGunsim["rGear"] -= shellDamage; # Apply damage
-    }
-    elsif (hitboxnum == 21) {
-      stdHitpointsGunsim["pilot"] -= shellDamage; # Apply damage
     }
   }
 
