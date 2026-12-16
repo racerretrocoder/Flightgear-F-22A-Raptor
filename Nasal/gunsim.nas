@@ -10,6 +10,7 @@ var bulletSpeed = 1050; # Bullet muzzle speed in m/s
 var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
 var bulletMass = 0.1; # 0.1KG
 var bulletArea = 0.000314159265359;
+var bulletDrag = 0.295;
 
 # Constants
 var gravity = 398601000000000;
@@ -236,7 +237,7 @@ var drag = func (alt, v1, v2, v3, area) {
     var ae = stdAtmo(alt);
     var mach = vmag / math.sqrt(1.4 * 287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
 
-    var drag_coef = 0.42 + machDrag(mach);
+    var drag_coef = bulletDrag + machDrag(mach);
     var q = dynamicPress(alt, v1, v2, v3);
 
     var negV1 = -1 * v1;
