@@ -4,7 +4,7 @@
  
  <submodel>
     <name>Tracer</name> 
-    <model>Aircraft/F-22/Models/Effects/Tracer.xml</model>
+    <model>Aircraft/F-22/Models/Effects/Null.ac</model>
     <trigger>controls/armament/gun-trigger</trigger>
     <speed>3150</speed>
     <repeat>true</repeat>
@@ -23,7 +23,7 @@
     <collision-report>sim/ai/aircraft/collision/bullet</collision-report>
     <impact>true</impact>
     <impact-report>sim/ai/aircraft/impact/bullet</impact-report>
-    <submodel-path>Aircraft/F-22/Models/Effects/Submodels.xml</submodel-path>
+    <submodel-path>Aircraft/F-22/Models/Effects/Null.ac</submodel-path>
    </submodel>
 
    <submodel>

@@ -442,6 +442,7 @@ var gunsim_impact_listener = func {
                 if (hit_info[callsign][hitbox] > 0) {
                     # Change the typeOrd when you implement it in gunsim
                     gunsim_hitmessage("M61A1 shell", callsign, num(hitbox), hit_info[callsign][hitbox]);
+                    screen.log.write("Now hitting: " ~ callsign ~ " with: " ~ hit_info[callsign][hitbox] ~ " M61A1 shells on the #" ~ num(hitbox) ~ " hitbox.");
                 }
             }
         }
@@ -459,7 +460,8 @@ var gunsim_hitmessage = func(typeOrd, hit_callsign, hitposnum, hit_count) {
         msg.Distance = hit_count;
         msg.RemoteCallsign = hit_callsign;
         print("Sending damage over MP!");
-        notifications.hitBridgedTransmitter.NotifyAll(msg);
+        screen.log.write("You hit the target lol");
+        missile.hitqueue.append(msg);
         damage.damageLog.push("You hit "~hit_callsign~" on the "~hitposnum~" hitbox "~hit_count~" times");
     } else {
         setprop("/sim/messages/atc", phrase);
