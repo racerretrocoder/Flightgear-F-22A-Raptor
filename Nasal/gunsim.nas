@@ -316,9 +316,6 @@ var updateBullets = func {
             bulletList[bulletUpdated].bulletSim();
         }
     }
-
-    # Debug
-    print(size(bulletList));
 };
 
 var bulletSimulation = maketimer(timeStep, updateBullets);
@@ -334,6 +331,37 @@ var bulletMiscCompute = func {
 var miscCompute = maketimer(0, bulletMiscCompute);
 miscCompute.simulatedTime = 1;
 miscCompute.start();
+
+var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
+    var n = props.globals.getNode("models", 1);
+
+    for(var i = 0 ; 1 ; i += 1)
+    {
+        if(n.getChild("model", i, 0) == nil)
+        {
+            break;
+        }
+    }
+
+    var m = n.getChild("model", i, 1);
+
+    m.getNode("path", 1).setValue("Aircraft/F-22/Models/Effects/Tracer.xml");
+    m.getNode("latitude-deg", 1).setDoubleValue(lat);
+    m.getNode("longitude-deg", 1).setDoubleValue(lon);
+    m.getNode("elevation-ft", 1).setDoubleValue(alt);
+    m.getNode("heading-deg", 1).setDoubleValue(heading);
+    m.getNode("pitch-deg", 1).setDoubleValue(pitch);
+    m.getNode("roll-deg", 1).setDoubleValue(roll);
+
+    m.getNode("latitude-deg-prop", 1).setValue(m.getNode("latitude-deg").getPath());
+    m.getNode("longitude-deg-prop", 1).setValue(m.getNode("longitude-deg").getPath());
+    m.getNode("elevation-ft-prop", 1).setValue(m.getNode("elevation-ft").getPath());
+    m.getNode("heading-deg-prop", 1).setValue(m.getNode("heading-deg").getPath());
+    m.getNode("pitch-deg-prop", 1).setValue(m.getNode("pitch-deg").getPath());
+    m.getNode("roll-deg-prop", 1).setValue(m.getNode("roll-deg").getPath());
+    m.getNode("load", 1).remove();
+    return m;
+}
 
 # This function will be called every time a bullet is fired, and simulates them over time
 var bullet = {
@@ -372,6 +400,14 @@ var bullet = {
         # Time handling to make sure bullets are simulated in actual time, not maketimer time, in case error is accumulated between frames.
         bullet.bulletPastTime = getprop("/sim/time/elapsed-sec");
         bullet.bulletTimeDiff = 0;
+
+        # Show a model every 5 bullets
+        if (math.mod(bullet.bulletNum, 5) == 0) {
+            bullet.model = bullet3D(planePos[0], planePos[1], planePos[2], planeOrentation[0], planeOrentation[1], planeOrentation[2]);
+        }
+        else {
+            bullet.model = nil;
+        }
 
         return bullet;
     },
@@ -492,12 +528,11 @@ var bullet = {
         var newLon = me.bulletPos.lon();
         var newAlt = mToFt(me.bulletPos.alt());
 
-        var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat * D2R, newLon * D2R);
-
         var debugging = 0;
 
         # MP props for debuging
         if (debugging == 1) {
+            var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, newLat * D2R, newLon * D2R);
             setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
             setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
             setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
@@ -510,12 +545,16 @@ var bullet = {
 
         me.bulletPastTime = currentTime;
 
+        me.updateModel();
+
         # Stop the simulation if needed
-        if (me.gndElev == nil or me.bulletPos.alt() < me.gndElev){
+        if (me.gndElev+10 == nil or me.bulletPos.alt() < me.gndElev+10){
             delete(bulletList, me.bulletNum);
+            me.removeModel();
         }
         elsif (me.hit[0] == 1){
             delete(bulletList, me.bulletNum);
+            me.removeModel();
 
             # Set to the current time for the listner to pick up
             setprop("/payload/armament/guns/impact/hit_time", currentTime);
@@ -532,6 +571,22 @@ var bullet = {
         }
 
         return me;
+    },
+    updateModel: func {
+        if (me.model != nil) {
+            var bulletOrentation = findHeadingPitch(me.v1, me.v2, me.v3, me.bulletPos.lat() * D2R, me.bulletPos.lon() * D2R);
+            me.model.getNode("latitude-deg").setValue(me.bulletPos.lat());
+            me.model.getNode("longitude-deg").setValue(me.bulletPos.lon());
+            me.model.getNode("elevation-ft").setValue(mToFt(me.bulletPos.alt()));
+            me.model.getNode("heading-deg").setValue(bulletOrentation[0]);
+            me.model.getNode("pitch-deg").setValue(bulletOrentation[1]);
+            me.model.getNode("roll-deg").setValue(0);
+        }
+    },
+    removeModel: func {
+        if (me.model != nil) {
+            me.model.remove();
+        }
     }
 };
 
