@@ -2586,7 +2586,14 @@ var sightradarupdate = func {
       if (radar.tgts_list == nil) {
         return;
       }
-      var rdrcs = radar.tgts_list[radar.Target_Index].Callsign.getValue();
+      # Check if the target index is 0, since that breaks things
+      if (radar.Target_Index != 0) {
+        var rdrcs = radar.tgts_list[radar.Target_Index].Callsign.getValue();
+      }
+      else {
+        var rdrcs = nil;
+      }
+
       if (rdrcs != nil) {
 #print(rdrcs);
   var mpid = misc.smallsearch(rdrcs);

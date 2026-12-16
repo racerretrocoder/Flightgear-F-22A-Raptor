@@ -307,7 +307,24 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
 
 ###################### SIMULATE BULLETS ######################
 # Misc computation for all bullets, once per frame
+var bulletList = {};
 var posList = {};
+
+var updateBullets = func {
+    if (size(bulletList) > 0) {
+        foreach (var bulletUpdated; keys(bulletList)) {
+            bulletList[bulletUpdated].bulletSim();
+        }
+    }
+
+    # Debug
+    print(size(bulletList));
+};
+
+var bulletSimulation = maketimer(timeStep, updateBullets);
+bulletSimulation.simulatedTime = 1;
+
+bulletSimulation.start();
 
 var bulletMiscCompute = func {
     # Find multiplayer pilots online
@@ -356,10 +373,7 @@ var bullet = {
         bullet.bulletPastTime = getprop("/sim/time/elapsed-sec");
         bullet.bulletTimeDiff = 0;
 
-        bullet.bulletSimulation = maketimer(timeStep, func { bullet.bulletSim(); });
-        bullet.bulletSimulation.simulatedTime = 1;
-
-        bullet.bulletSimulation.start();
+        return bullet;
     },
 
     bulletSim: func {
@@ -498,10 +512,10 @@ var bullet = {
 
         # Stop the simulation if needed
         if (me.gndElev == nil or me.bulletPos.alt() < me.gndElev){
-            me.bulletSimulation.stop();
+            delete(bulletList, me.bulletNum);
         }
         elsif (me.hit[0] == 1){
-            me.bulletSimulation.stop();
+            delete(bulletList, me.bulletNum);
 
             # Set to the current time for the listner to pick up
             setprop("/payload/armament/guns/impact/hit_time", currentTime);
@@ -515,8 +529,9 @@ var bullet = {
 
             # Put the bullets that hit things into properties
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]", me.hit[2]);
-            return me.hit;
         }
+
+        return me;
     }
 };
 
@@ -528,22 +543,20 @@ var bulletNum = 0;
 
 var createBullet = func {
     bulletNum += 1;
-    bullet.new(bulletNum);
+    bulletList[bulletNum] = bullet.new(bulletNum);
 };
 
 var firing = maketimer(bulletDelay, createBullet);
 firing.simulatedTime = 1;
 
-var getTrigger = func {
-    if (getprop("controls/armament/gun-trigger") == 1){
+var getTrigger = func(trigger) {
+    if (trigger.getValue() == 1){
         print("FIRING FIRING FIRING!!!!!");
         firing.start();
     }
-
-    if (getprop("controls/armament/gun-trigger") == 0){
+    else {
         firing.stop();
     }
 };
 
-var getTriggerae = maketimer(0.0, getTrigger);
-getTriggerae.start();
+setlistener("controls/armament/gun-trigger", getTrigger, 0, 0);
