@@ -246,7 +246,10 @@
         </test> -->
         <test logic="OR" value="fcs/fcs-rudder-yawflight-rate">
             gear/unit/WOW eq 1
-            aero/alpha-deg ge 80
+        </test>
+        <test logic="AND" value="fcs/fcs-rudder-yawflight-rate">
+          aero/alpha-deg ge 80
+          aero/alphadot-rad_sec le -1.39626
         </test>
     </switch>
 
