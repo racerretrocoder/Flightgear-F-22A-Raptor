@@ -1,11 +1,18 @@
 # By Clash, KJ7NLL
 print("REAL GUNS LETS GOOOOOOOOOO");
 
-# Current total number of created hitboxes!
-var totalHitboxes = 1;
+# Define gunsim specifics:
+var modelPath = "Aircraft/F-22/Models/Effects/Tracer.xml";
+var gunTriggerPath = "controls/armament/gun-trigger";
 
-# Define all valid hitbox paths - this will allow the program to select a valid hitbox for each aircraft, if one exists
+# Bullet setup
+var bulletSpeed = 1050; # Bullet muzzle speed in m/s
+var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
+var bulletMass = 0.1; # 0.1KG
+var bulletArea = 0.000314159265359;
 
+# Constants
+var gravity = 398601000000000;
 
 # Load all hitboxes on startup
 var everythingHitbox = {};
@@ -16,14 +23,7 @@ foreach (var aircraft; keys(gundb.gunsimDatabase)) {
 
 ###################### INITALIZE SIMULATION ######################
 
-# Gravity stuf
 var timeStep = 0.0; # Simulate as fast as possible - once every frame
-
-var gravity = 398601000000000;
-
-# Bullet setup
-var bulletSpeed = 1050; # Bullet muzzle speed in m/s
-var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
 
 var ftToM = func (ft){
     return ft * FT2M;
@@ -31,6 +31,10 @@ var ftToM = func (ft){
 
 var mToFt = func (m){
     return m * M2FT;
+};
+
+var calcOffset = func (offsetx, offsety, offsetz, heading, pitch, roll) {
+
 };
 
 var findVelComponents = func (pitch, heading, roll, gunPitch, speed, latRad, lonRad, planevn, planeve, planevu){
@@ -226,14 +230,13 @@ var dynamicPress = func (alt, v1, v2, v3){
     return q;
 };
 
-var drag = func (alt, v1, v2, v3) {
+var drag = func (alt, v1, v2, v3, area) {
     var vmag = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2));
 
     var ae = stdAtmo(alt);
     var mach = vmag / math.sqrt(1.4 * 287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
 
     var drag_coef = 0.42 + machDrag(mach);
-    var area = 0.000314159265359;
     var q = dynamicPress(alt, v1, v2, v3);
 
     var negV1 = -1 * v1;
@@ -311,6 +314,9 @@ var bulletList = {};
 var posList = {};
 
 var updateBullets = func {
+    # Find multiplayer pilots online
+    posList = getMpPos();
+
     if (size(bulletList) > 0) {
         foreach (var bulletUpdated; keys(bulletList)) {
             bulletList[bulletUpdated].bulletSim();
@@ -320,17 +326,7 @@ var updateBullets = func {
 
 var bulletSimulation = maketimer(timeStep, updateBullets);
 bulletSimulation.simulatedTime = 1;
-
 bulletSimulation.start();
-
-var bulletMiscCompute = func {
-    # Find multiplayer pilots online
-    posList = getMpPos();
-};
-
-var miscCompute = maketimer(0, bulletMiscCompute);
-miscCompute.simulatedTime = 1;
-miscCompute.start();
 
 var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
     var n = props.globals.getNode("models", 1);
@@ -345,7 +341,7 @@ var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
 
     var m = n.getChild("model", i, 1);
 
-    m.getNode("path", 1).setValue("Aircraft/F-22/Models/Effects/Tracer.xml");
+    m.getNode("path", 1).setValue(modelPath);
     m.getNode("latitude-deg", 1).setDoubleValue(lat);
     m.getNode("longitude-deg", 1).setDoubleValue(lon);
     m.getNode("elevation-ft", 1).setDoubleValue(alt);
@@ -378,6 +374,7 @@ var bullet = {
         bullet.bulletPos = geo.Coord.new();
         bullet.bulletPos.set(geo.aircraft_position());
 
+        # Apply position offsets
         var components = findVelComponents((planeOrentation[1]) * D2R,              # Plane pitch in radians
                                             planeOrentation[0] * D2R,               # Plane heading in radians
                                             planeOrentation[2] * D2R,               # Plane roll in radians
@@ -417,7 +414,7 @@ var bullet = {
         var latRad = me.bulletPos.lat() * D2R;
         var lonRad = me.bulletPos.lon() * D2R;
         var alt = mToFt(me.bulletPos.alt()); # Altitude in feet
-        var mass = 0.1; # 0.1kg
+        var mass = bulletMass; # 0.1kg
         var currentTime = getprop("/sim/time/elapsed-sec");
 
         me.bulletTimeDiff = currentTime - me.bulletPastTime;
@@ -428,7 +425,7 @@ var bullet = {
 
         var magx = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
 
-        var drag = drag(alt, me.v1, me.v2, me.v3);
+        var drag = drag(alt, me.v1, me.v2, me.v3, bulletArea);
 
         # Acceleration vectors
         var a1 = -1 * gravity * x1 / (math.pow(magx, 3)) + (drag[0] / mass);
@@ -548,7 +545,7 @@ var bullet = {
         me.updateModel();
 
         # Stop the simulation if needed
-        if (me.gndElev+10 == nil or me.bulletPos.alt() < me.gndElev+10){
+        if (me.gndElev+2 == nil or me.bulletPos.alt() < me.gndElev+2){
             delete(bulletList, me.bulletNum);
             me.removeModel();
         }
@@ -614,4 +611,4 @@ var getTrigger = func(trigger) {
     }
 };
 
-setlistener("controls/armament/gun-trigger", getTrigger, 0, 0);
+setlistener(gunTriggerPath, getTrigger, 0, 0);
