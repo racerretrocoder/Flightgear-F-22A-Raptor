@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<system name="Elevator FCS">
+  <property value="0">systems/fbw/lef-ready</property>
+  <!--F22 LEF Can deflect down to a max of 35 deg (RAD 0.61)-->
+  <!--LEF Mapping diagram
+
+
+  For pos norm. 1 is fully down (LEF down 35 deg) and 0 is fully up (meaning no LEF movement, is retracted)
+          
+
+               Phoenix & KJ7NLL (12/17/2026) 
+                              INPUTS:
+               AOA      Airspeed    altitude   FCS MODE?
+                |          |           |          |
+                |          |           |          |
+                 - - - - - - - - | - - - - - - - - 
+                                 |
+                                 |
+                      - - - - - - - - - - - -               FBW OVERRIDE (lock lef)   
+                      |                     |                     |
+                      |    Fly by wire      |                     |
+                      |     FCS Code        |                     |
+                      - - - - - - - - - - - -                     | how about LEF Failure system?
+                                 |                                |
+                                 |                                |
+                                 |                                |
+                        (fcs/lef-cmd-norm)  - - - - - - - - -
+                                 |
+                                 |
+            - Add Hydrolics feature and the control delay filter (0.5 seconds kinematic, make lefs slow) -
+                                 |
+                                 |
+                -  (fcs/lef-output-norm) -    <== Final lef output (norm, 0-1)  1 Being full down. 0 being fully up (retracted)
+                                 |
+                                 |
+
+            LEF Deflects down 35 degreese. thats 0.61 radians
+
+
+                        - conver to radians - - - - - - - - - - - - conver to degreese (fcs/lef-pos-deg) For animations and moments
+                                 |
+                                 |
+                          (fcs/lef-pos-rad) - - - This is the final LEF Output
+  -->
+  
+
+  <channel name="Leading Edge">
+    <!--note: we cant use regular functions in channels, they have to be fcs_functions-->
+
+      <!--main fbw for lef-->
+
+
+      <!--These are technically not LEF's they are Droopflaps. They are seamless to keep the F-22 Stealth to a maximum-->
+      <!--they reshape the wingcamber for take offs landings and high aoa Post stall manubers (25-110 aoa)-->
+      
+    <fcs_function name="fcs/lef-cmd-norm">
+      <function>
+        <table>
+        <independentVar lookup="row">/orientation/alpha-deg</independentVar> <!--replace these properties with there native jsbsim counterpart eventually-->
+        <independentVar lookup="column">/velocities/airspeed-kt</independentVar>
+        <tableData>  
+
+        <!--finish me!-->
+
+                0    100    200     300     400     500     600     750     900 
+         -60   0.21
+         -30   0.42
+         -10   0.87
+           0    1
+          10    1
+          20    1
+          30    1
+          40    1
+          50    1
+          60    1
+          70    1
+          80    1
+          90    1
+         100    1
+         110    1
+         180    1
+        </tableData>
+      </table>
+      </function>
+      <clipto>
+        <min>0.001</min>
+        <max>1.5</max>
+      </clipto>
+    </fcs_function>
+
+
+      <kinematic name="lef-delay">
+        <input>fcs/lef-cmd-norm</input>
+        <traverse>
+          <setting>
+            <position>0</position>
+            <time>0.23</time>
+          </setting>
+          <setting>
+            <position>1</position>
+            <time>0.23</time>
+          </setting>
+        </traverse>
+        <output>fcs/lef-cmd-norm-delay</output>
+      </kinematic>
+
+
+  </channel>
+
+</system>
