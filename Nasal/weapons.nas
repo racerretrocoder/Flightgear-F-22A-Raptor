@@ -412,6 +412,11 @@ var gunsim_hit_info = func {
                 var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
                 if (bullet_valid and bullet.getValue("hit_callsign") == callsigns[i] and bullet.getValue("hit_hitboxnum") == hitboxnums[j]) {
                     hit_count += 1;
+                    bullet.remove();
+                }
+                elsif (!bullet_valid) {
+                    # Remove old/spurious bullets
+                    bullet.remove();
                 }
             }
             hit_info[callsigns[i]][hitboxnums[j]] = hit_count;
@@ -540,7 +545,7 @@ setlistener("/payload/armament/guns/impact/hit_time", func {
                                                 if (!get_all_bullets.isRunning) {
                                                     get_all_bullets.start();
                                                 }
-                                            }, 0, 0);
+                                            }, 0, 1);
 
 # setup impact listener
 setlistener("/ai/models/model-impact", impact_listener, 0, 0);
