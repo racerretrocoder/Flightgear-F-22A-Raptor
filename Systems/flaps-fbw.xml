@@ -31,7 +31,7 @@
     <switch name="fcs/auto-flaps-output">
       <default value="fcs/flap-cmd-norm"/>
       <test logic="OR" value="fcs/flap-cmd-norm">
-        /controls/FBW/Switch eq 1
+        /controls/flight/aflaps eq 1
         gear/unit/WOW eq 1
       </test>
       <test logic="OR" value="fcs/flap-ctrl">
