@@ -82,10 +82,6 @@
         </tableData>
       </table>
       </function>
-      <clipto>
-        <min>0.001</min>
-        <max>1.5</max>
-      </clipto>
     </fcs_function>
 
 
