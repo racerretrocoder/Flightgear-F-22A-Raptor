@@ -265,10 +265,10 @@ var resetHitpointsGunsim = func {
     # How many hits it takes to destroy a specific hitbox, if the damage from the shell is 0.03 (20mm M61A1)
     "electric":       {"hitpoints": (10 * stdDamageGunsim), "damage": {"failmgr": ["systems/electrical"]}, "trigger": 0, "hitboxnum": 0}, # All of the electrical systems in the plane, including redundancies
     "radar":          {"hitpoints": (3 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 1},
-    "engine1":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine"], "engnum": 0}, "trigger": 0, "hitboxnum": 2}, # If there is only 1 engine, only the engine1 is used.
-    "engine2":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[1]"], "engnum": 1}, "trigger": 0, "hitboxnum": 3},
-    "engine3":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[2]"], "engnum": 2}, "trigger": 0, "hitboxnum": 4},
-    "engine4":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["Engines/engine[3]"], "engnum": 3}, "trigger": 0, "hitboxnum": 5},
+    "engine1":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine"], "engnum": 0}, "trigger": 0, "hitboxnum": 2}, # If there is only 1 engine, only the engine1 is used.
+    "engine2":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[1]"], "engnum": 1}, "trigger": 0, "hitboxnum": 3},
+    "engine3":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[2]"], "engnum": 2}, "trigger": 0, "hitboxnum": 4},
+    "engine4":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[3]"], "engnum": 3}, "trigger": 0, "hitboxnum": 5},
     "lWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 6},
     "rWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 7},
     "lTail":          {"hitpoints": (4 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 8}, # If a plane has only 1 tail, only the left tail is used (lTailHitbox in the hitbox file)
