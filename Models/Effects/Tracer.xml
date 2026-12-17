@@ -1,24 +1,97 @@
 <PropertyList>
 
-<path>Tracer.ac</path>
-
-<animation>
-<type>dist-scale</type>
-<name>7.62 tracer</name>
-<object-name>trace</object-name>
-<interpolation>
-<entry>
-<ind>0</ind>
-<dep>0.2</dep>
-</entry>
-<entry>
-<ind>400</ind>
-<dep>10</dep>
-</entry>
-<entry>
-<ind>1000</ind>
-<dep>11</dep>
-</entry>
-</interpolation>
-</animation>
+  <path>Tracer.ac</path>
+  <animation>
+    <type>dist-scale</type>
+    <name>7.62 tracer</name>
+    <object-name>trace</object-name>
+    <interpolation>
+    <entry>
+    <ind>0</ind>
+    <dep>0.2</dep>
+    </entry>
+    <entry>
+    <ind>400</ind>
+    <dep>10</dep>
+    </entry>
+    <entry>
+    <ind>1000</ind>
+    <dep>11</dep>
+    </entry>
+    </interpolation>
+  </animation>
+  <animation>
+    <type>emission</type>
+    <object-name>trace</object-name>
+    <emission>
+      <r>1.0</r>
+      <g>0.457895</g>
+      <b>0.0</b>
+    </emission>
+  </animation>
+  <light>
+    <type>point</type>
+    <position>
+      <x-m>0.0</x-m>
+      <y-m>0.0</y-m>
+      <z-m>0.0</z-m>
+    </position>
+    <ambient>
+      <r>1.0</r>
+      <g>0.457895</g>
+      <b>0.0</b>
+    </ambient>
+    <diffuse>
+      <r>1.0</r>
+      <g>0.457895</g>
+      <b>0.0</b>
+    </diffuse>
+    <specular>
+      <r>1.0</r>
+      <g>1.0</g>
+      <b>1.0</b>
+    </specular>
+    <attenuation>
+      <c>1.0</c>
+      <l>0.21</l>
+      <q>0.01</q>
+    </attenuation>
+    <range-m>500</range-m>
+  </light>
+  <model>
+    <name>tracerPointLight</name>
+    <path>Aircraft/Generic/pointlight.xml</path>
+    <offsets>
+      <x-m>0.0</x-m>
+      <y-m>0.0</y-m>
+      <z-m>0.0</z-m>
+    </offsets>
+    <overlay>
+      <params>
+        <name>tracerPointLightSetup</name>
+        <power-source>/sim/time/elapsed-sec</power-source>
+        <ambient>
+          <r>1.0</r>
+          <g>0.457895</g>
+          <b>0.0</b>
+        </ambient>
+        <diffuse>
+          <r>1.0</r>
+          <g>0.457895</g>
+          <b>0.0</b>
+        </diffuse>
+        <specular>
+          <r>1.0</r>
+          <g>1.0</g>
+          <b>1.0</b>
+        </specular>
+        <attenuation>
+          <c>1.0</c>
+          <l>0.21</l>
+          <q>0.01</q>
+        </attenuation>
+        <range-m>500</range-m>
+      </params>
+    </overlay>
+  </model>
 </PropertyList>
