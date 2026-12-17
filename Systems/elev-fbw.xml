@@ -66,7 +66,7 @@
       </kinematic>
     <summer name="Pitch command inputs">
         <!--this little summer combines all the raw elevator commands from the joystick, pitch trim, and fcs (not implemented yet)-->
-        <input>fcs/elevator-cmd-norm-delay</input> <!-- Raw inputs -->
+        <input>fcs/elevator-cmd-norm</input> <!-- Raw inputs -->
         <input>fcs/pitch-trim-cmd-norm</input>
         <clipto>
           <min> -1 </min>
@@ -79,7 +79,10 @@
       <function>
         <quotient>
           <value>400</value> <!-- The tuned qbar value for the pid controller -->
-          <property>aero/qbar-psf</property>
+          <max>
+            <property>aero/qbar-psf</property>
+            <value>0.0001</value>
+          </max>
         </quotient>
       </function>
       <clipto>
@@ -359,12 +362,22 @@
 
     <!-- Limit pids -->   
     <switch name="limit-windup-trigger-glim">
+      <default value="0"/>
+      <test logic="OR" value="-1">
+        fcs/glimit-norm-exceed le 0
+        gear/unit/WOW eq 1
+      </test>
       <test logic="AND" value="1">
         fcs/g-reduce eq 0
       </test>
     </switch>
 
     <switch name="limit-windup-trigger-aoalim">
+      <default value="0"/>
+      <test logic="OR" value="-1">
+        fcs/aoalimit-norm-exceed le 0
+        gear/unit/WOW eq 1
+      </test>
       <test logic="AND" value="1">
         fcs/aoa-reduce eq 0
       </test>
@@ -391,7 +404,7 @@
       <trigger>fcs/limit-windup-trigger-aoalim</trigger>
       <clipto>
         <min>0</min>
-        <max>1</max>
+        <max>0.15</max>
       </clipto>
       <output>fcs/aoa-reduce</output>
     </pid>
