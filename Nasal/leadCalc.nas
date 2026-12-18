@@ -121,7 +121,16 @@ var predictIntercept = func() {
 
     # Find where the bullet will intercept the plane
     var distToAircraft = math.max(myAircraftPos.direct_distance_to(targetAircraftPos), 0.1);
-    var timeToIntercept = distToAircraft / bulletSpeed;
+    var mySpeed = getprop("/velocities/airspeed-kt") * KT2MPS;
+    var targetSpeed = player.getValue("velocities/true-airspeed-kt") * KT2MPS;
+    var closingSpeedBullet = mySpeed + bulletSpeed - targetSpeed;
+    
+    # Check if the enemy will outrun the bullets
+    if (closingSpeedBullet < 0) {
+        return nil;
+    }
+
+    var timeToIntercept = distToAircraft / closingSpeedBullet;
 
     var intercept = findTargetFuture(targetAircraftPos.x(), targetAircraftPos.y(), targetAircraftPos.z(), timeToIntercept);
     var distToIntercept = calcDist(intercept[0], intercept[1], intercept[2], myAircraftPos.x(), myAircraftPos.y(), myAircraftPos.z())[0];
