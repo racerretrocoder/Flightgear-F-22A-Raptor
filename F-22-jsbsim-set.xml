@@ -3493,7 +3493,10 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
         </hudmath>
   <canvas_HUD>
             <file>Aircraft/F-22/Nasal/hud.nas</file>
-    </canvas_HUD>    
+    </canvas_HUD> 
+    <gunsight>
+      <file>Aircraft/F-22/Nasal/leadCalc.nas</file>
+    </gunsight>   
 	<terrain-map>
  
 <file>Aircraft/F-22/Nasal/terrain-map.nas</file>
