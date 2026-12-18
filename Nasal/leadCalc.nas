@@ -129,7 +129,7 @@ var predictIntercept = func() {
     var aimpoint = intercept;
 
     # Determine how far is too far for a bullet (in seconds of flight time)
-    var bulletRange = 1.5;
+    var bulletRange = 3;
 
     # Simulate a bullet. This factor trades performance for accuracy
     var timeStep = 0.025;
@@ -181,6 +181,7 @@ var predictIntercept = func() {
     aimpoint[0] = targetAircraftPos.x() + (bulletx1 - intercept[0]);
     aimpoint[1] = targetAircraftPos.y() + (bulletx2 - intercept[1]);
     aimpoint[2] = targetAircraftPos.z() + (bulletx3 - intercept[2]);
+    setprop("/f22/gunsight-debug-miss-up-m", ((bulletx1 - intercept[0]) * myAircraftPos.x() + (bulletx2 - intercept[1]) * myAircraftPos.y() + (bulletx3 - intercept[2]) * myAircraftPos.z()) / math.sqrt(math.pow(myAircraftPos.x(), 2) + math.pow(myAircraftPos.y(), 2) + math.pow(myAircraftPos.z(), 2)));
     
     return aimpoint;
 }
@@ -220,7 +221,7 @@ var gunsightOnHud = func (aimpointx1, aimpointx2, aimpointx3) {
 
     setprop("/f22/gunsight-offset-y", offsety);
     setprop("/f22/gunsight-offset-z", offsetz);
-    print("updating gunsight!");
+    setprop("/f22/gunsight-visible", 1);
 }
 
 # Start getting aircraft positions
@@ -233,19 +234,24 @@ var gunsightUpdateFreq = 0.0;
 var gunsight = maketimer(gunsightUpdateFreq, func {
     var aim = predictIntercept();
     if (aim != nil) {
+        # gunsightOnHud(targetAircraftPos.x(), targetAircraftPos.y(), targetAircraftPos.z()); # Really cool test btw
         gunsightOnHud(aim[0], aim[1], aim[2]);
-    } } );
+    } else {
+        setprop("/f22/gunsight-visible", 0); # Turn off the gunsight if out of range
+    }
+    } );
 gunsight.simulatedTime = 1;
 
 var start = func {
-    if (player != nil and mpid != nil) {
-        if (getprop("controls/armament/master-arm") == 1) {
-            gunsight.start();
-        }
-        else {
-            gunsight.stop();
-        }
+    if (getprop("controls/armament/master-arm") == 1 and getprop("/controls/armament/stick-selector") == 1) {
+        gunsight.start();
+    }
+    else {
+        # Stop showing the gunsight
+        gunsight.stop();
+        setprop("/f22/gunsight-visible", 0);
     }
 }
 
 setlistener("controls/armament/master-arm", start);
+setlistener("/controls/armament/stick-selector", start);

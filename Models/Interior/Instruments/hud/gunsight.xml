@@ -34,4 +34,22 @@
       <z>1</z>
     </axis>
   </animation>
+  <animation>
+    <type>select</type>
+    <object-name>Cube</object-name>
+    <object-name>Cylinder</object-name>
+    <condition>
+      <and>
+        <property>/f22/gunsight-visible</property>
+        <equals>
+          <property>controls/armament/master-arm</property>
+          <value>1</value>
+        </equals>
+        <equals>
+          <property>/controls/armament/stick-selector</property>
+          <value>1</value>
+        </equals>
+      </and>
+    </condition>
+  </animation>
 </PropertyList>
