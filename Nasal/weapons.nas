@@ -367,60 +367,30 @@ var findmultiplayer = func(targetCoord, dist) {
 
 var bullet_interval = 0.5;
 
-var isWithin = func(val, target, tolerance) {
-    if (math.abs(val - target) <= tolerance) {
-        return 1;
-    }
-    else {
-        return 0;
-    }
-}
-
 var gunsim_hit_info = func {
     var hit_info = {};
 
-    var curr_time = getprop("/sim/time/elapsed-sec");
     var impact = props.globals.getNode("/payload/armament/guns/impact/");
 
-    var callsigns = [];
-    var hitboxnums = [];
-
     foreach (var bullet; impact.getChildren("bullet")) {
-        var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
-        # Populate callsigns
-        if (bullet_valid) {
-            var curr_call = bullet.getValue("hit_callsign");
-            if (!contains(callsigns, curr_call)) {
-                append(callsigns, curr_call);
-            }
-        }
-        # Populate hitboxnums
-        if (bullet_valid and contains(callsigns, bullet.getValue("hit_callsign"))) {
-            var curr_hitboxnum = bullet.getValue("hit_hitboxnum");
-            if (!contains(hitboxnums, curr_hitboxnum)) {
-                append(hitboxnums, bullet.getValue("hit_hitboxnum"));
-            }
-        }
-    }
+        print("Sending a hit");
+        var curr_call = bullet.getValue("hit_callsign");
+        var curr_hitboxnum = bullet.getValue("hit_hitboxnum");
 
-    # Find hitcount (amount of hits on each hitboxnum for each callsign)
-    forindex (var i; callsigns) {
-        hit_info[callsigns[i]] = {};
-        forindex (var j; hitboxnums) {
-            var hit_count = 0;
-            foreach (var bullet; impact.getChildren("bullet")) {
-                var bullet_valid = isWithin(bullet.getValue("hit_time"), curr_time, bullet_interval);
-                if (bullet_valid and bullet.getValue("hit_callsign") == callsigns[i] and bullet.getValue("hit_hitboxnum") == hitboxnums[j]) {
-                    hit_count += 1;
-                    bullet.remove();
-                }
-                elsif (!bullet_valid) {
-                    # Remove old/spurious bullets
-                    bullet.remove();
-                }
-            }
-            hit_info[callsigns[i]][hitboxnums[j]] = hit_count;
+        # Only hits remain, since old ones are deleted
+        if (hit_info[curr_call] == nil) {
+            hit_info[curr_call] = {}
         }
+
+        if (hit_info[curr_call][curr_hitboxnum] != nil) {
+            hit_info[curr_call][curr_hitboxnum] += 1;
+        }
+        else {
+            hit_info[curr_call][curr_hitboxnum] = 1;
+        }
+
+        # Remove the bullet that was just read so it can never be read in the future
+        bullet.remove();
     }
 
     return hit_info;

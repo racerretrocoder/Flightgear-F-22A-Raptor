@@ -31,13 +31,19 @@ var updateAircraftPos = func {
 
     if (player != nil) {
         # Aircraft positions setup (target)
+        var tgtUBodyMps = player.getValue("velocities/uBody-fps") * FT2M;
+        var tgtWBodyMps = player.getValue("velocities/wBody-fps") * FT2M;
+
+        var uwVel = math.sqrt(tgtUBodyMps*tgtUBodyMps + tgtWBodyMps*tgtWBodyMps);
+        var uwAngle = math.atan2(-tgtWBodyMps, tgtUBodyMps);
+
         targetAircraftPos.set_xyz(player.getValue("position/global-x"), player.getValue("position/global-y"), player.getValue("position/global-z"));
         targetAircraftOrientation = [player.getValue("orientation/true-heading-deg"), player.getValue("orientation/pitch-deg"), player.getValue("orientation/roll-deg")];
         targetAircraftVel = gunsim.findVelComponents(targetAircraftOrientation[1] * D2R,
                                                      targetAircraftOrientation[0] * D2R,
-                                                     0,
-                                                     0,
-                                                     player.getValue("velocities/true-airspeed-kt") * KT2MPS,
+                                                     targetAircraftOrientation[2] * D2R,
+                                                     uwAngle,
+                                                     uwVel,
                                                      targetAircraftPos.lat() * D2R,
                                                      targetAircraftPos.lon() * D2R,
                                                      0,
@@ -91,16 +97,29 @@ var findTargetFuture = func (targetx1, targetx2, targetx3, time) {
         if (dt > 0.001) {
             var targetAcc = calcTargetAcc(targetAircraftVel[0], targetAircraftVel[1], targetAircraftVel[2], capturedVelOld[0], capturedVelOld[1], capturedVelOld[2], dt);
 
-            var futurex1 = targetx1 + targetAircraftVel[0] * time + 0.5 * targetAcc[0] * time*time;
-            var futurex2 = targetx2 + targetAircraftVel[1] * time + 0.5 * targetAcc[1] * time*time;
-            var futurex3 = targetx3 + targetAircraftVel[2] * time + 0.5 * targetAcc[2] * time*time;
+            var normv = math.max(math.sqrt(targetAircraftVel[0]*targetAircraftVel[0] + targetAircraftVel[1]*targetAircraftVel[1] + targetAircraftVel[2]*targetAircraftVel[2]), 0.1);
+
+            var w1 = (targetAircraftVel[1] * targetAcc[2] - targetAircraftVel[2] * targetAcc[1]) / (normv*normv);
+            var w2 = (targetAircraftVel[2] * targetAcc[0] - targetAircraftVel[0] * targetAcc[2]) / (normv*normv);
+            var w3 = (targetAircraftVel[0] * targetAcc[1] - targetAircraftVel[1] * targetAcc[0]) / (normv*normv);
+
+            var w = math.max(math.sqrt(w1*w1 + w2*w2 + w3*w3), 0.0001);
+
+            var wCrossV1 = w2 * targetAircraftVel[2] - w3 * targetAircraftVel[1];
+            var wCrossV2 = w3 * targetAircraftVel[0] - w1 * targetAircraftVel[2];
+            var wCrossV3 = w1 * targetAircraftVel[1] - w2 * targetAircraftVel[0];
+
+            var fwdSpeed = (targetAcc[0]*targetAircraftVel[0] + targetAcc[1]*targetAircraftVel[1] + targetAcc[2]*targetAircraftVel[2]) / (normv*normv);
+
+            var futurex1 = targetx1 + (math.sin(w*time) / w) * targetAircraftVel[0] + ((1 - math.cos(w*time)) / (w*w)) * wCrossV1 + 0.5 * fwdSpeed * targetAircraftVel[0] * time*time;
+            var futurex2 = targetx2 + (math.sin(w*time) / w) * targetAircraftVel[1] + ((1 - math.cos(w*time)) / (w*w)) * wCrossV2 + 0.5 * fwdSpeed * targetAircraftVel[1] * time*time;
+            var futurex3 = targetx3 + (math.sin(w*time) / w) * targetAircraftVel[2] + ((1 - math.cos(w*time)) / (w*w)) * wCrossV3 + 0.5 * fwdSpeed * targetAircraftVel[2] * time*time;
             
             return [futurex1, futurex2, futurex3];
         }
     }
-    else {
-        return [targetx1, targetx2, targetx3];
-    }
+
+    return [targetx1, targetx2, targetx3];
 }
 
 var predictIntercept = func() {
@@ -121,12 +140,18 @@ var predictIntercept = func() {
 
     # Find where the bullet will intercept the plane
     var distToAircraft = math.max(myAircraftPos.direct_distance_to(targetAircraftPos), 0.1);
-    var mySpeed = getprop("/velocities/airspeed-kt") * KT2MPS;
-    var targetSpeed = player.getValue("velocities/true-airspeed-kt") * KT2MPS;
-    var closingSpeedBullet = mySpeed + bulletSpeed - targetSpeed;
+    var dx = targetAircraftPos.x() - myAircraftPos.x();
+    var dy = targetAircraftPos.y() - myAircraftPos.y();
+    var dz = targetAircraftPos.z() - myAircraftPos.z();
+    
+    var closingSpeed1 = (initVel[0] - targetAircraftVel[0]);
+    var closingSpeed2 = (initVel[1] - targetAircraftVel[1]);
+    var closingSpeed3 = (initVel[2] - targetAircraftVel[2]);
+
+    var closingSpeedBullet = (closingSpeed1 * dx + closingSpeed2 * dy + closingSpeed3 * dz) / distToAircraft;
     
     # Check if the enemy will outrun the bullets
-    if (closingSpeedBullet < 0) {
+    if (closingSpeedBullet <= 0) {
         return nil;
     }
 
