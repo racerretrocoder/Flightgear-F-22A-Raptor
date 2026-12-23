@@ -2575,6 +2575,7 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
 		<oldmsg type="bool">false</oldmsg>
         <spike type="bool">false</spike>
         <models type="string">Aircraft/F-22/Models/emesary/</models>
+        <guns include="Models/guns.xml"/> <!-- The guns setup file. Used for gunsim, since submodels don't expose their init properties. -->
     </armament>
 </payload>
 	<systems>

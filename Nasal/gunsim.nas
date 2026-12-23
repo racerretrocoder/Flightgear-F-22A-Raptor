@@ -5,14 +5,6 @@ print("REAL GUNS LETS GOOOOOOOOOO");
 var modelPath = "Aircraft/F-22/Models/Effects/Tracer.xml";
 var gunTriggerPath = "controls/armament/gun-trigger";
 
-# Bullet setup
-var bulletSpeed = 1050; # Bullet muzzle speed in m/s
-var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, since we don't care about roll
-var bulletMass = 0.1; # 0.1KG
-var bulletArea = 0.000314159265359;
-var bulletDrag = 0.295;
-var tracerFrequency = 5; # Show a tracer model every 5 rounds
-
 # Constants
 var gravity = 398601000000000;
 
@@ -232,14 +224,14 @@ var dynamicPress = func (alt, v1, v2, v3){
     return q;
 };
 
-var drag = func (alt, v1, v2, v3, area) {
+var drag = func (alt, v1, v2, v3, area, cd) {
     var vmag = math.sqrt(math.pow(v1, 2) + math.pow(v2, 2) + math.pow(v3, 2));
 
     var ae = stdAtmo(alt);
     var mach = vmag / math.sqrt(1.4 * 287.05 * (ae[0] + ae[1] * (ftToM(alt) - ae[3])));
 
-    var drag_coef = bulletDrag + machDrag(mach);
-    var drag_coef = bulletDrag + machDrag(mach);
+    var drag_coef = cd + machDrag(mach);
+    var drag_coef = cd + machDrag(mach);
     var q = dynamicPress(alt, v1, v2, v3);
 
     var negV1 = -1 * v1;
@@ -333,7 +325,7 @@ var bulletSimulation = maketimer(timeStep, updateBullets);
 bulletSimulation.simulatedTime = 1;
 bulletSimulation.start();
 
-var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
+var bullet3D = func(lat, lon, alt, heading, pitch, roll, path) {
     var n = props.globals.getNode("models", 1);
 
     for(var i = 0 ; 1 ; i += 1)
@@ -346,7 +338,7 @@ var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
 
     var m = n.getChild("model", i, 1);
 
-    m.getNode("path", 1).setValue(modelPath);
+    m.getNode("path", 1).setValue(path);
     m.getNode("latitude-deg", 1).setDoubleValue(lat);
     m.getNode("longitude-deg", 1).setDoubleValue(lon);
     m.getNode("elevation-ft", 1).setDoubleValue(alt);
@@ -366,7 +358,7 @@ var bullet3D = func(lat, lon, alt, heading, pitch, roll) {
 
 # This function will be called every time a bullet is fired, and simulates them over time
 var bullet = {
-    new: func (num){
+    new: func (num, node){
         var bullet = { parents: [bullet] };
 
         # Get aircraft position/orientation, and calculate v components
@@ -378,6 +370,13 @@ var bullet = {
         bullet.bulletNum = num;
         bullet.bulletPos = geo.Coord.new();
         bullet.bulletPos.set(geo.aircraft_position());
+
+        # Init bullet aero
+        var bulletSpeed = node.getValue("velocity");
+        bullet.bulletMass = node.getValue("weight");
+        bullet.bulletArea = node.getValue("area");
+        bullet.bulletCd = node.getValue("cd");
+        var gunPitch = node.getValue("gunpitch");
 
         # Apply position offsets
         var components = findVelComponents((planeOrientation[1]) * D2R,              # Plane pitch in radians
@@ -406,8 +405,17 @@ var bullet = {
         bullet.tracer = 0;
 
         # Show a model every 5 bullets
+        var modelPath = node.getValue("modelpath");
+        var tracerFrequency = node.getValue("tracerfreq");
+
         if (math.mod(bullet.bulletNum, tracerFrequency) == 0) {
-            bullet.model = bullet3D(planePos[0], planePos[1], planePos[2], planeOrientation[0], planeOrientation[1], planeOrientation[2]);
+            bullet.model = bullet3D(planePos[0],
+                                    planePos[1],
+                                    planePos[2],
+                                    planeOrientation[0],
+                                    planeOrientation[1],
+                                    planeOrientation[2],
+                                    modelPath);
             bullet.tracer = 1;
         }
         else {
@@ -422,7 +430,7 @@ var bullet = {
         var latRad = me.bulletPos.lat() * D2R;
         var lonRad = me.bulletPos.lon() * D2R;
         var alt = mToFt(me.bulletPos.alt()); # Altitude in feet
-        var mass = bulletMass; # 0.1kg
+        var mass = me.bulletMass; # 0.1kg
         var currentTime = getprop("/sim/time/elapsed-sec");
 
         me.bulletTimeDiff = currentTime - me.bulletPastTime;
@@ -433,7 +441,7 @@ var bullet = {
 
         var magx = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
 
-        var drag = drag(alt, me.v1, me.v2, me.v3, bulletArea);
+        var drag = drag(alt, me.v1, me.v2, me.v3, me.bulletArea, me.bulletCd);
 
         # Acceleration vectors
         var a1 = -1 * gravity * x1 / (math.pow(magx, 3)) + (drag[0] / mass);
@@ -549,14 +557,14 @@ var bullet = {
 
         # MP props for debuging
         if (debugging == 1) {
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x1", x1);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x2", x2);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/x3", x3);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrientation[0]);
-            setprop("/payload/armament/guns/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrientation[1]);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/lat", newLat);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/lon", newLon);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/alt", newAlt);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/x1", x1);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/x2", x2);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/x3", x3);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/heading", bulletOrientation[0]);
+            setprop("/payload/armament/guns/debug/bullet[" ~ me.bulletNum ~ "]/pitch", bulletOrientation[1]);
         }
 
         me.bulletPastTime = currentTime;
@@ -603,28 +611,45 @@ var bullet = {
     }
 };
 
-# The delay between firing each bullet
-var bulletDelay = 0.01;
-
-# Init the first bullet to be the 0th bullet xd
+# Bullet setup
+var bulletDelay = 0;
 var bulletNum = 0;
+var gunNode = nil;
 
 var createBullet = func {
     bulletNum += 1;
-    bulletList[bulletNum] = bullet.new(bulletNum);
-};
+    bulletList[bulletNum] = bullet.new(bulletNum, gunNode);
+}
 
 var firing = maketimer(bulletDelay, createBullet);
 firing.simulatedTime = 1;
 
+var guns = props.globals.getNode("payload/armament/guns").getChildren();
+
 var getTrigger = func(trigger) {
-    if (trigger.getValue() == 1){
+    if (trigger.getValue() == 1) {
         print("FIRING FIRING FIRING!!!!!");
-        firing.start();
+        foreach (var gun; guns) {
+            if (gun.getValue("trigger") == trigger.getPath()) {
+                gunNode = gun;
+                bulletDelay = gun.getValue("delay");
+                firing.restart(bulletDelay);
+            }
+        }
     }
     else {
         firing.stop();
+        gunNode = nil;
     }
-};
+}
 
-setlistener(gunTriggerPath, getTrigger, 0, 0);
+if (guns != nil) {
+    foreach (var gun; guns) {
+        if (gun.getValue("trigger") != nil) {
+            setlistener(gun.getValue("trigger"), getTrigger, 0, 0);
+        }
+    }
+}
+else {
+    print("Guns not initalized");
+}
