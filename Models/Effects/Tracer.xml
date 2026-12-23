@@ -70,6 +70,11 @@
       <params>
         <name>tracerPointLightSetup</name>
         <power-source>/sim/time/elapsed-sec</power-source>
+        <direction>
+        <x>1.0</x>
+        <y>0.0</y>
+        <z>0.0</z>
+      </direction>
         <ambient>
           <r>1.0</r>
           <g>0.457895</g>
@@ -90,7 +95,7 @@
           <l>0.21</l>
           <q>0.01</q>
         </attenuation>
-        <range-m>500</range-m>
+        <range-m>0.1</range-m>
       </params>
     </overlay>
   </model>

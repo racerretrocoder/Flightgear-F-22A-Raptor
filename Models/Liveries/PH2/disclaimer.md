@@ -1,0 +1,2 @@
+- Disclaimer:
+All logos, names, and trademarks are property of their respective owners. This livery is an unofficial fan-made project and is not sponsored or endorsed by Ace Combat or their affiliates.

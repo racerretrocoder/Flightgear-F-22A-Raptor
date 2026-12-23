@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<PropertyList>
+  <model>
+    <name>gunPipper</name>
+    <path>pipper.ac</path>
+	  <offsets>
+      <x-m>-5.83 </x-m>
+      <y-m> 0 </y-m>
+      <z-m> 0.3 </z-m>
+    </offsets>
+  </model>
+  <animation>
+    <type>translate</type>
+    <object-name>Cube</object-name>
+    <object-name>Cylinder</object-name>
+    <property>/f22/gunsight-offset-y</property>
+    <factor>1.0</factor>
+    <axis>
+      <x>0</x>
+      <y>1</y>
+      <z>0</z>
+    </axis>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>Cube</object-name>
+    <object-name>Cylinder</object-name>
+    <property>/f22/gunsight-offset-z</property>
+    <factor>1.0</factor>
+    <axis>
+      <x>0</x>
+      <y>0</y>
+      <z>1</z>
+    </axis>
+  </animation>
+  <animation>
+    <type>select</type>
+    <object-name>Cube</object-name>
+    <object-name>Cylinder</object-name>
+    <condition>
+      <and>
+        <property>/f22/gunsight-visible</property>
+        <equals>
+          <property>controls/armament/master-arm</property>
+          <value>1</value>
+        </equals>
+        <equals>
+          <property>/controls/armament/stick-selector</property>
+          <value>1</value>
+        </equals>
+      </and>
+    </condition>
+  </animation>
+</PropertyList>

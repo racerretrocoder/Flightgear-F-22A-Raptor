@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<PropertyList>
+
+
+
+<!--WHITE RAPTOR PHOENIX LIVERY!
+ACE COMBAT 5!!!!!-->
+
+<!-- Thank you for being an awesome person Phoenix. Merry Christmas. -->
+
+<sim>
+  <model>
+    <livery>
+      <name type="string">249th EFS PH MAIN --Phoenix </name>     
+        <texture-AKfuselage>Liveries/PH2/newbody.png</texture-AKfuselage>
+        <texture-body2>Liveries/PH2/body2.png</texture-body2>
+        <texture-tailR>Liveries/PH2/TAIL-R.png</texture-tailR>
+        <texture-tailL>Liveries/PH2/TAIL-L.png</texture-tailL>
+        <texture-sides>Liveries/elevs.png</texture-sides>
+        <texture-abovecpt>Liveries/PH2/abovecpt.png</texture-abovecpt>
+        <texture-extracontrols>Liveries/PH2/flaps.png</texture-extracontrols>
+        <texture-sideL>Liveries/PH2/SIDEL.png</texture-sideL>
+        <texture-sideR>Liveries/PH2/SIDER.png</texture-sideR>
+        <texture-left-elev-top>Liveries/PH2/leftelev.png</texture-left-elev-top>
+        <texture-right-elev-top>Liveries/PH2/rightelev.png</texture-right-elev-top>
+        <texture-wing>Liveries/PH2/wing.png</texture-wing>
+        <texture-wing-right>Liveries/PH2/wingright.png</texture-wing-right>
+        <texture-control>Liveries/wing.png</texture-control>
+        <texture-nose>Liveries/PH2/attemptnose.png</texture-nose>
+        <texture-exttail>Liveries/PH2/INNER-TAIL.png</texture-exttail>
+        <texture-bottom>Liveries/PH2/bottom.png</texture-bottom>
+        <texture-underwing>Liveries/PH2/leftwingbottom.png</texture-underwing>
+        <texture-undercpt>Liveries/PH2/undercpt.png</texture-undercpt>
+        <texture-underelev>Liveries/PH2/underelev.png</texture-underelev>
+        <texture-baysandother>Liveries/PH2/bays.png</texture-baysandother>
+    </livery>
+  </model>
+</sim>
+
+</PropertyList>
