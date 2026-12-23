@@ -116,7 +116,7 @@ var pylons_update = func{
 	Lbl_pyln9.setText("P9: "~getprop("sim/weight[8]/selected"));
 	Lbl_pyln3.setText("P3: "~getprop("sim/weight[2]/selected"));
 	Lbl_pyln5.setText("P5: "~getprop("sim/weight[4]/selected"));
-	Lbl_pyln7.setText("P7: "~getprop("sim/weight[6]/selected"));
+	Lbl_pyln7.setText("P7: "~getprop("sim/weight[6]/selected"));		
 	}
 ###############################
 ######### Pylon8 ##############	

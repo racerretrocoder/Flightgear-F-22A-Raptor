@@ -71,7 +71,7 @@ var idledetl = func() {
 var mainloop = func() {
     var battery = getprop("controls/electric/battswitch");
     if (battery > 1) {
-        print("FADEC powered up");
+        #print("FADEC powered up");
         var init = getprop("f22/FADEC/init");
         if (init != 0) {
             # POST - power on self test
@@ -86,8 +86,6 @@ var mainloop = func() {
             setprop("f22/FADEC/init",0);
         } else {
             # FADEC Controller active
-            print("FADEC ONLINE");
-            
             # Failure and Fire Detection
             var failfirel = getprop("sim/failure-manager/engines/engine[0]/serviceable");
             var failfirer = getprop("sim/failure-manager/engines/engine[1]/serviceable");

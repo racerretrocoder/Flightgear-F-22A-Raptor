@@ -512,6 +512,7 @@ dropMissile = func(number)
         Current_missile.status = 0;
         Current_missile.search(target);
         Current_missile.release();
+ 
         setprop("/sim/weight["~ number ~"]/weight-lb", 0);
         setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ number ~"]", 0);
     }

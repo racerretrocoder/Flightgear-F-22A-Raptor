@@ -320,8 +320,8 @@ var MISSILE = {
         if(mslname == "Aim-120"){typeID = 52;}
         if(mslname == "Aim-7"){typeID = 55;}
         if(mslname == "Aim-9x"){typeID = 98;}
-        if(mslname == "GBU-39"){typeID = 35;}  # Missile definitions   
-        if(mslname == "JDAM"){typeID = 35;}  
+        if(mslname == "GBU-39"){typeID = 20;}  # Missile definitions   
+        if(mslname == "JDAM"){typeID = 20;}  
         if(mslname == "Aim-9m"){typeID = 69;}  
         if(mslname == "AGM-154"){typeID = 4;}
         if(mslname == "AGM-84"){typeID = 1;}         
@@ -781,15 +781,15 @@ broddamage: func (cs,dist,msl) {
     if(msl == "Aim-120"){msl="Aim-120";typeID = 52;}
     if(msl == "Aim-7"){msl="Aim-7";typeID = 55;}
     if(msl == "Aim-9x"){msl="Aim-9x";typeID = 98;}
-    if(msl == "GBU-39"){msl="GBU-39";typeID = 35;}  # Missile definitions   
-    if(msl == "JDAM"){msl="JDAM";typeID = 35;}  
+    if(msl == "GBU-39"){msl="GBU-39";typeID = 20;}  # Missile definitions   
+    if(msl == "JDAM"){msl="JDAM";typeID = 20;}  
     if(msl == "JDAM"){msl="JDAM";typeID = 6;}  
     if(msl == "Aim-9m"){msl="Aim-9m";typeID = 69;}  
     if(msl == "AGM-84"){msl="AGM-84";typeID = 1;}  
     if(msl == "AGM-154"){msl="AGM-154";typeID = 4;}       
     if(msl == "AGM-88"){msl="AGM-88";typeID = 2;}    
     if(msl == "AGM-65"){msl="AGM-65";typeID = 58;}
-    if(msl == "TB-01"){msl="TB-01";typeID = 35;}
+    if(msl == "TB-01"){msl="TB-01";typeID = 20;}
     if(msl == "eject"){msl="eject";typeID = 93;}
     var msg = notifications.ArmamentNotification.new("mhit", 4, damage.DamageRecipient.typeID2emesaryID(typeID));
     msg.RelativeAltitude = 0;
@@ -1281,15 +1281,15 @@ broddamage: func (cs,dist,msl) {
                         if(me.NameOfMissile == "Aim-120"){me.NameOfMissile="Aim-120";typeID = 52;}
                         if(me.NameOfMissile == "Aim-7"){me.NameOfMissile="Aim-7";typeID = 55;}
                         if(me.NameOfMissile == "Aim-9x"){me.NameOfMissile="Aim-9x";typeID = 98;}
-                        if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 35;}  # Missile definitions   
-                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 35;}  
+                        if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 20;}  # Missile definitions   
+                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 20;}  
                         if(me.NameOfMissile == "Aim-9m"){me.NameOfMissile="Aim-9m";typeID = 69;}  
                         if(me.NameOfMissile == "XMAA"){me.NameOfMissile="XMAA";typeID = 59;}  # Aim-132 This XMAA is tempory. testing a longrange BVR missile Can only be accessed if the callsign is the developers callsign. AKA: me :D
                         if(me.NameOfMissile == "AGM-154"){me.NameOfMissile="AGM-154";typeID = 4;}
                         if(me.NameOfMissile == "AGM-84"){me.NameOfMissile="AGM-84";typeID = 1;}         
                         if(me.NameOfMissile == "AGM-88"){me.NameOfMissile="AGM-88";typeID = 2;}    
                         if(me.NameOfMissile == "AGM-65"){me.NameOfMissile="AGM-65";typeID = 58;}
-                        if(me.NameOfMissile == "TB-01"){me.NameOfMissile="TB-01";typeID = 35;}
+                        if(me.NameOfMissile == "TB-01"){me.NameOfMissile="TB-01";typeID = 20;}
                         if(me.NameOfMissile == "eject"){me.NameOfMissile="eject";typeID = 93;}
                     me.sendinflight(0,0,0,0,0,0,0,me.unique_id,1,typeID);
                     # are we a bomb?
@@ -1924,15 +1924,15 @@ broddamage: func (cs,dist,msl) {
                         if(me.NameOfMissile == "Aim-120"){me.NameOfMissile="Aim-120";typeID = 52;}
                         if(me.NameOfMissile == "Aim-7"){me.NameOfMissile="Aim-7";typeID = 55;}
                         if(me.NameOfMissile == "Aim-9x"){me.NameOfMissile="Aim-9x";typeID = 98;}
-                        if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 35;}  # Missile definitions   
-                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 35;}  
+                        if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 20;}  # Missile definitions   
+                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 20;}  
                         if(me.NameOfMissile == "Aim-9m"){me.NameOfMissile="Aim-9m";typeID = 69;}  
                         if(me.NameOfMissile == "XMAA"){me.NameOfMissile="XMAA";typeID = 59;}  # Aim-132 This XMAA is tempory. testing a longrange BVR missile Can only be accessed if the callsign is the developers callsign. AKA: me :D
                         if(me.NameOfMissile == "AGM-84"){me.NameOfMissile="AGM-84";typeID = 1;}  
                         if(me.NameOfMissile == "AGM-154"){me.NameOfMissile="AGM-154";typeID = 4;}       
                         if(me.NameOfMissile == "AGM-88"){me.NameOfMissile="AGM-88";typeID = 2;}    
                         if(me.NameOfMissile == "AGM-65"){me.NameOfMissile="AGM-65";typeID = 58;}
-                        if(me.NameOfMissile == "TB-01"){me.NameOfMissile="TB-01";typeID = 35;}
+                        if(me.NameOfMissile == "TB-01"){me.NameOfMissile="TB-01";typeID = 20;}
                         if(me.NameOfMissile == "eject"){me.NameOfMissile="eject";typeID = 93;}
                         
                         if (me.missed == 0) {

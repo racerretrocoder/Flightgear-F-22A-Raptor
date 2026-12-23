@@ -210,3 +210,44 @@ var scalenum = func(num, min, max, ae, ea) { # min max, unscaled range, ae ea, s
   var scaled = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
   return scaled;
 }
+
+var weightdb = func(name) {
+  if (name == "Aim-9x") {
+    return 266;
+  }
+  if (name == "Aim-120") {
+    return 465;
+  }
+  if (name == "GBU-39") {
+    return 349;
+  }
+  if (name == "JDAM") {
+    return 2984;
+  }
+  if (name == "Aim-260") {
+    return 500;
+  }
+  return 0;
+}
+
+var weightupdate = func() {
+  # Phoenix - simple jsbsim payload weight application
+  var list = props.globals.getNode("/sim").getChildren("weight");
+  var total = size(list);
+  for(var i = 0; i < total; i += 1) {
+    var weapon = getprop("/sim/weight[" ~ i ~ "]/selected");
+    var weplbs = weightdb(weapon);
+    if (weplbs != -1) {
+      var raptorcustomvariable = 0; # Advance pointmass index by 20. This is custom for raptor only. disable this variable to 0 for other planes.
+      if (getprop("/controls/armament/station[" ~ i ~ "]/release") == 0) {
+        var jsbst = i + raptorcustomvariable; # 7 + 20 = 27 duh
+        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ jsbst ~"]", weplbs);
+      } else {
+        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ jsbst ~"]", 0);
+      }
+    }
+  }
+}
+
+wtimer = maketimer(0.1, weightupdate);
+wtimer.start();
