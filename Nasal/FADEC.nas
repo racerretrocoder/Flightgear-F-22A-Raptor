@@ -13,7 +13,7 @@ setprop("f22/FADEC/simple-wait-r",0);
 setprop("f22/FADEC/simple-wait-l",0);
 setprop("f22/FADEC/fire-r",0);
 setprop("f22/FADEC/fire-l",0);
-# Power
+
 # Power
 var battery = getprop("controls/electric/battswitch");
 var LT = getprop("controls/engines/engine[0]/throttle");
