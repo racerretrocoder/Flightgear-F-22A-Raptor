@@ -1537,7 +1537,7 @@ _____/\\\\\\\\\_________________________________________________________________
     <interval-sec>0.2</interval-sec>
    <binding>
   <command>nasal</command>
-  <script>f22.throtl();</script>
+  <script>FADEC.idledetl();</script>
 </binding>
 </action>
  </animation>
@@ -1551,7 +1551,7 @@ _____/\\\\\\\\\_________________________________________________________________
     <interval-sec>0.2</interval-sec>
    <binding>
   <command>nasal</command>
-  <script>f22.throtr();</script>
+  <script>FADEC.idledetr();</script>
 </binding>
 </action>
  </animation>
