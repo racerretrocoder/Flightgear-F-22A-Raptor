@@ -110,8 +110,10 @@ var mainloop = func() {
 
             if (lrun and rrun) {
                 apurebound();
+                setprop("f22/started",1);
             } else {
                 noapurebound();
+                setprop("f22/started",0);
             }
             
             # Starts and stops
