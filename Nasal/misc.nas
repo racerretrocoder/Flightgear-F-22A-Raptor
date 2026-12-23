@@ -222,7 +222,7 @@ var weightdb = func(name) {
     return 349;
   }
   if (name == "JDAM") {
-    return 1984;
+    return 1184;
   }
   if (name == "Aim-260") {
     return 500;

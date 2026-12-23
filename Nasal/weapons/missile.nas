@@ -321,7 +321,7 @@ var MISSILE = {
         if(mslname == "Aim-7"){typeID = 55;}
         if(mslname == "Aim-9x"){typeID = 98;}
         if(mslname == "GBU-39"){typeID = 20;}  # Missile definitions   
-        if(mslname == "JDAM"){typeID = 20;}  
+        if(mslname == "JDAM"){typeID = 33;}  
         if(mslname == "Aim-9m"){typeID = 69;}  
         if(mslname == "AGM-154"){typeID = 4;}
         if(mslname == "AGM-84"){typeID = 1;}         
@@ -782,8 +782,7 @@ broddamage: func (cs,dist,msl) {
     if(msl == "Aim-7"){msl="Aim-7";typeID = 55;}
     if(msl == "Aim-9x"){msl="Aim-9x";typeID = 98;}
     if(msl == "GBU-39"){msl="GBU-39";typeID = 20;}  # Missile definitions   
-    if(msl == "JDAM"){msl="JDAM";typeID = 20;}  
-    if(msl == "JDAM"){msl="JDAM";typeID = 6;}  
+    if(msl == "JDAM"){msl="JDAM";typeID = 33;}  
     if(msl == "Aim-9m"){msl="Aim-9m";typeID = 69;}  
     if(msl == "AGM-84"){msl="AGM-84";typeID = 1;}  
     if(msl == "AGM-154"){msl="AGM-154";typeID = 4;}       
@@ -1282,7 +1281,7 @@ broddamage: func (cs,dist,msl) {
                         if(me.NameOfMissile == "Aim-7"){me.NameOfMissile="Aim-7";typeID = 55;}
                         if(me.NameOfMissile == "Aim-9x"){me.NameOfMissile="Aim-9x";typeID = 98;}
                         if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 20;}  # Missile definitions   
-                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 20;}  
+                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 33;}  
                         if(me.NameOfMissile == "Aim-9m"){me.NameOfMissile="Aim-9m";typeID = 69;}  
                         if(me.NameOfMissile == "XMAA"){me.NameOfMissile="XMAA";typeID = 59;}  # Aim-132 This XMAA is tempory. testing a longrange BVR missile Can only be accessed if the callsign is the developers callsign. AKA: me :D
                         if(me.NameOfMissile == "AGM-154"){me.NameOfMissile="AGM-154";typeID = 4;}
@@ -1925,7 +1924,7 @@ broddamage: func (cs,dist,msl) {
                         if(me.NameOfMissile == "Aim-7"){me.NameOfMissile="Aim-7";typeID = 55;}
                         if(me.NameOfMissile == "Aim-9x"){me.NameOfMissile="Aim-9x";typeID = 98;}
                         if(me.NameOfMissile == "GBU-39"){me.NameOfMissile="GBU-39";typeID = 20;}  # Missile definitions   
-                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 20;}  
+                        if(me.NameOfMissile == "JDAM"){me.NameOfMissile="JDAM";typeID = 33;}  
                         if(me.NameOfMissile == "Aim-9m"){me.NameOfMissile="Aim-9m";typeID = 69;}  
                         if(me.NameOfMissile == "XMAA"){me.NameOfMissile="XMAA";typeID = 59;}  # Aim-132 This XMAA is tempory. testing a longrange BVR missile Can only be accessed if the callsign is the developers callsign. AKA: me :D
                         if(me.NameOfMissile == "AGM-84"){me.NameOfMissile="AGM-84";typeID = 1;}  
