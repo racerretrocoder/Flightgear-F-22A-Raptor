@@ -2985,6 +2985,8 @@ fcscontrol = maketimer(0,fcsloop);
 
 setlistener("sim/signals/fdm-initialized", func {
 setprop("f22/water",0);
+setprop("f22/FADEC/simple-wait-l",0);
+setprop("f22/FADEC/simple-wait-r",0);
 # Spawned in/went to location
 gearmain.stop();
 # Reset the landing gear, Feature inspired from F-16. Reset the landing gear status when relocate
