@@ -3596,6 +3596,11 @@ max. radar range target seize(RCS)m2, 4th root of radar RCS -->
  <tacview>
             <file>Aircraft/F-22/Nasal/tacview.nas</file>
         </tacview>
+
+		<FADEC>
+			<file>Aircraft/F-22/Nasal/FADEC.nas</file>
+		</FADEC>
+		
 		<f22>
 			<file>Aircraft/F-22/Nasal/f22.nas</file>
 			<file>Aircraft/F-22/Nasal/light.nas</file>
