@@ -61,16 +61,16 @@ var engstart = func {
    setprop("f22/gen1",1);
    setprop("f22/gen2",1);
    click();
-   f22.throtl();
-   f22.throtr();
+   FADEC.idledetl();
+   FADEC.idledetr();
    setprop("f22/brightness",1);
    #f22.throttlertimer.start();
    #f22.throttleltimer.start();
 }
 
 var engstop = func {
-   f22.throtl();
-   f22.throtr();
+   FADEC.idledetl();
+   FADEC.idledetr();
 }      
 
 
