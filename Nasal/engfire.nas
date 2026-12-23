@@ -11,8 +11,8 @@ var getrng = func(enginenum) {
     var n1 = getprop("engines/engine[" ~ enginenum ~ "]/n1");
     var n2 = getprop("engines/engine[" ~ enginenum ~ "]/n2");
     var egt = getprop("engines/engine[" ~ enginenum ~ "]/egt-degf");
-    var chance = 0.5; # fifty fifty shot lol
-    if (n1 > 100) {
+    var chance = 0.1; # 90% Chance
+    if (n1 > 90) {
         # Engine overspeeding
         chance = chance + 0.4998;
         print("the engine is overspeeding n1 over 100. chance is ",chance);
@@ -75,8 +75,8 @@ var extingleft = func() {
     }
 }
 
-righteng = maketimer (0.5,extingright); # 0.5 is the rate of the rng checks. the faster the right. the more likely
-lefteng = maketimer (0.5,extingleft); 
+righteng = maketimer (3,extingright); # 0.5 is the rate of the rng checks. the faster the right. the more likely
+lefteng = maketimer (3,extingleft); 
 
 var engineloop = func() {
     var engint = getprop("f22/engint"); # 0 both engines on fire, 1 right engine on fire, 2 left engine on fire. 3 no engines on fire
