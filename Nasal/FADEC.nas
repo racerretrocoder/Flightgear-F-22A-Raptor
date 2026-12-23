@@ -161,6 +161,7 @@ var mainloop = func() {
             } else {
                 # Left engine is running normally.
                 setprop("f22/FADEC/wait-l",0);
+                setprop("f22/FADEC/simple-wait-l",0);
                 # Check if detent was moved back?
                 if (ldet == 0) {
                     setprop("controls/engines/engine[0]/cutoff",1);
@@ -191,7 +192,7 @@ var mainloop = func() {
                 # Right engine failure response
                 if (swaitr == 1) {
                     # Potentional Fault that prevents engine operation
-                    if (failfirer) {
+                    if (!failfirer) {
                         print("Waiting for pilot to extinguish");
                     } else {
                         # right engine repaired
@@ -210,6 +211,7 @@ var mainloop = func() {
             } else {
                 # Right engine is running normally.
                 setprop("f22/FADEC/wait-r",0);
+                setprop("f22/FADEC/simple-wait-r",0);
                 # Check if the detent was moved back
                 if (rdet == 0) {
                     setprop("controls/engines/engine[1]/cutoff",1);
