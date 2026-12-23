@@ -184,8 +184,14 @@ var predictIntercept = func() {
     var bulletv2 = initVelx2;
     var bulletv3 = initVelx3;
 
+    # Get wind velocity
+    var windVelneu = [-getprop("/environment/wind-from-north-fps") * FT2M, -getprop("/environment/wind-from-east-fps") * FT2M, getprop("/environment/wind-from-down-fps") * FT2M];
+
+    # Convert wind velocity into ECEF coords
+    var windVel = gunsim.findVelComponents(0, 0, 0, 0, 0, myAircraftPos.lat() * D2R, myAircraftPos.lon() * D2R, windVelneu[0], windVelneu[1], windVelneu[2]);
+
     while (bulletDist < distToIntercept and bulletTime <= bulletRange) {
-        var bulletDrag = gunsim.drag(myAircraftPos.alt() * M2FT, bulletv1, bulletv2, bulletv3, bulletArea, 0.295); # 0.295 hardcoded for now, ill make dynamic later
+        var bulletDrag = gunsim.drag(myAircraftPos.alt() * M2FT, bulletv1 - windVel[0], bulletv2 - windVel[1], bulletv3 - windVel[2], bulletArea, 0.295); # 0.295 hardcoded for now, ill make dynamic later
         var bulletEarthDist = math.pow(math.sqrt(bulletx1*bulletx1 + bulletx2*bulletx2 + bulletx3*bulletx3), 3);
 
         var bulleta1 = -1 * ((gunsim.gravity * bulletx1) / bulletEarthDist) + (bulletDrag[0] / bulletMass);

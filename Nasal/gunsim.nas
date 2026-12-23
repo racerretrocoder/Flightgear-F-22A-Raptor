@@ -309,11 +309,22 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
 # Misc computation for all bullets, once per frame
 var bulletList = {};
 var posList = {};
+var windVel = [0, 0, 0];
 
 var updateBullets = func {
     # Find multiplayer pilots online
     posList = getMpPos();
 
+    # Get plane position
+    var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg")];
+
+    # Get wind velocity
+    var windVelneu = [-ftToM(getprop("/environment/wind-from-north-fps")), -ftToM(getprop("/environment/wind-from-east-fps")), ftToM(getprop("/environment/wind-from-down-fps"))];
+
+    # Convert wind velocity into ECEF coords
+    windVel = findVelComponents(0, 0, 0, 0, 0, planePos[0] * D2R, planePos[1] * D2R, windVelneu[0], windVelneu[1], windVelneu[2]);
+
+    # Update bullets
     if (size(bulletList) > 0) {
         foreach (var bulletUpdated; keys(bulletList)) {
             bulletList[bulletUpdated].bulletSim();
@@ -441,7 +452,8 @@ var bullet = {
 
         var magx = math.sqrt(math.pow(x1, 2) + math.pow(x2, 2) + math.pow(x3, 2));
 
-        var drag = drag(alt, me.v1, me.v2, me.v3, me.bulletArea, me.bulletCd);
+        # Find drag vector using the velocity of the wind and the bullet
+        var drag = drag(alt, me.v1 - windVel[0], me.v2 - windVel[1], me.v3 - windVel[2], me.bulletArea, me.bulletCd);
 
         # Acceleration vectors
         var a1 = -1 * gravity * x1 / (math.pow(magx, 3)) + (drag[0] / mass);
