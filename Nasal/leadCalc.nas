@@ -185,7 +185,7 @@ var predictIntercept = func() {
     var bulletv3 = initVelx3;
 
     while (bulletDist < distToIntercept and bulletTime <= bulletRange) {
-        var bulletDrag = gunsim.drag(myAircraftPos.alt() * M2FT, bulletv1, bulletv2, bulletv3, bulletArea);
+        var bulletDrag = gunsim.drag(myAircraftPos.alt() * M2FT, bulletv1, bulletv2, bulletv3, bulletArea, 0.295); # 0.295 hardcoded for now, ill make dynamic later
         var bulletEarthDist = math.pow(math.sqrt(bulletx1*bulletx1 + bulletx2*bulletx2 + bulletx3*bulletx3), 3);
 
         var bulleta1 = -1 * ((gunsim.gravity * bulletx1) / bulletEarthDist) + (bulletDrag[0] / bulletMass);
