@@ -107,6 +107,12 @@ var mainloop = func() {
             var lrun = getprop("engines/engine[0]/running");
             var rrun = getprop("engines/engine[1]/running");
             var sq = startrequirements();
+
+            if (lrun and rrun) {
+                apurebound();
+            } else {
+                noapurebound();
+            }
             
             # Starts and stops
             # Left engine
