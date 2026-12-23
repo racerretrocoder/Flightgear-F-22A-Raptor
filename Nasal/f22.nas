@@ -2498,8 +2498,8 @@ var checkbingo = func() {
 }
 
 # Throttle quadrant stuff
-setprop("f22/throttler",-0.1);
-setprop("f22/throttlel",-0.1);
+setprop("f22/throttler",-0.2);
+setprop("f22/throttlel",-0.2);
 var updatethrotr = func() {
   #if (getprop("controls/engines/engine[1]/throttle") > 0.82 and getprop("engines/engine[1]/n2") < 98) {
   #  setprop("controls/engines/engine[1]/throttle",0.82); # wait till full rev to engage ab
