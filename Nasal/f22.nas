@@ -1166,26 +1166,7 @@ var bat = getprop("controls/electric/battswitch");
 #setprop("controls/apu/startinprogress",1);
                 }
               }
-              if(getprop("/engines/engine/n1") < 28) {
-              setprop("/controls/engines/engine/starter",getprop("controls/electric/engine/start-r"));
-            }
-
-            if(getprop("/engines/engine[1]/n1") < 28) {
-              setprop("/controls/engines/engine[1]/starter",getprop("controls/electric/engine/start-l"));
-            } 
-            if(getprop("/engines/engine/n1") > 28) {
-              # Rebound the switches when its good
-              setprop("controls/electric/engine/start-r",getprop("/controls/engines/engine/starter"));
-              #print("eng1 rebound armed");
-            }
-
-            if(getprop("/engines/engine[1]/n1") > 28) {
-
-              # Rebound the switches when its good
-              setprop("controls/electric/engine/start-l",getprop("/controls/engines/engine[1]/starter"));
-              #print("eng2 rebound armed");
-            } 
-          }
+            }           
 }
 
 
