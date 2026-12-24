@@ -2253,7 +2253,7 @@ canvaspylonsdlg.nas sets these up
           <property>aero/qbar-psf</property>
           <property>metrics/Sw-sqft</property>
           <property>fcs/flap-pos-deg</property>
-          <value> 0.00550 </value>
+          <value> 0 </value>
         </product>
       </function>
 

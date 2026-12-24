@@ -183,7 +183,7 @@ var mainloop = func() {
                         }
                     }
                 } else {
-                    if (ldet == 0) {
+                    if (rdet == 0) {
                         setprop("f22/FADEC/wait-r",0);
                         setprop("controls/engines/engine[1]/cutoff",1);
                         setprop("controls/engines/engine[1]/starter",0);

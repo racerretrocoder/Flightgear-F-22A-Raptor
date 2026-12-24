@@ -605,14 +605,12 @@
    <mode>looped</mode>
    <path>Aircraft/F-22/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
-    	<property>/engines/engine[0]/running</property>
+    	
     	 <not>
          	<property>/sim/current-view/internal</property>
 	 	<property>/engines/engine/out-of-fuel</property>
      	</not>
    </condition>
- 
-
    <position>
     	<x>6.0</x>
 	<y>0.0</y>
@@ -752,7 +750,7 @@
       <path>Aircraft/F-22/Sounds/mil.wav</path>
       <mode>looped</mode>
       <condition>
-        <property>engines/engine[1]/running</property>
+        
 		<not>
         	<property>/sim/current-view/internal</property>
 		<property>engines/engine/out-of-fuel</property>
@@ -794,7 +792,6 @@
       <path>Aircraft/F-22/Sounds/jet-blast.wav</path>
       <mode>looped</mode>
       <condition>
-        <property>engines/engine[0]/running</property>
 		<not>
         	<property>/sim/current-view/internal</property>
 		<property>engines/engine/out-of-fuel</property>
@@ -849,7 +846,6 @@
    <path>Aircraft/F-22/Sounds/Samples/engine-intake.wav</path>
    <condition>
 
-            <property>/engines/engine/running</property>
          <property>/sim/current-view/internal</property>
    </condition>
    <volume>
@@ -875,7 +871,6 @@
  	 <not>
 	  <property>/engines/engine/out-of-fuel</property>
 	 </not>
-            <property>/engines/engine/running</property>
 
    </condition>
    <volume>
