@@ -1406,9 +1406,9 @@ Use below instead
       <x1-m>  0.0 </x1-m>
       <y1-m>  0.0 </y1-m>
       <z1-m>  0.0 </z1-m>
-      <x2-m>  0.5 </x2-m>
-      <y2-m> -0.6 </y2-m>
-      <z2-m>  0.9 </z2-m>
+      <x2-m>  0.0115 </x2-m>
+      <y2-m> -0.023 </y2-m>
+      <z2-m>  0.0225 </z2-m>
     </axis>
   </animation>
 
@@ -1424,9 +1424,9 @@ Use below instead
       <x1-m>  0</x1-m>
       <y1-m>  0 </y1-m>
       <z1-m>  0</z1-m>
-      <x2-m>  0.1 </x2-m>
-      <y2-m> -0.1 </y2-m>
-      <z2-m>  0.1 </z2-m>
+      <x2-m>  0.023 </x2-m>
+      <y2-m> -0.023 </y2-m>
+      <z2-m>  0.023 </z2-m>
     </axis>
   </animation>
 <!-- Pilot -->
