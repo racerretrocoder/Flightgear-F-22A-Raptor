@@ -22,5 +22,6 @@
     <!-- Paths -->              
     <trigger>/controls/armament/gun-trigger</trigger>               <!-- The property that fires when the gun is shot -->
     <modelpath>Aircraft/F-22/Models/Effects/Tracer.xml</modelpath>  <!-- The path of the tracer model -->
+    <hitpath>Aircraft/F-22/Models/Effects/Flack.xml</hitpath>      <!-- The path of the model that shows when you hit the target -->
   </M61A2>
 </PropertyList>

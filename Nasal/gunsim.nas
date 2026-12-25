@@ -1,10 +1,6 @@
 # By Clash, KJ7NLL
 print("REAL GUNS LETS GOOOOOOOOOO");
 
-# Define gunsim specifics:
-var modelPath = "Aircraft/F-22/Models/Effects/Tracer.xml";
-var gunTriggerPath = "controls/armament/gun-trigger";
-
 # Constants
 var gravity = 398601000000000;
 
@@ -306,29 +302,38 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
 };
 
 ###################### SIMULATE BULLETS ######################
-# Misc computation for all bullets, once per frame
+# Computation for all bullets, once per frame
 var bulletList = {};
 var posList = {};
 var windVel = [0, 0, 0];
+var hitModels = [];
 
 var updateBullets = func {
-    # Find multiplayer pilots online
-    posList = getMpPos();
-
-    # Get plane position
-    var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg")];
-
-    # Get wind velocity
-    var windVelneu = [-ftToM(getprop("/environment/wind-from-north-fps")), -ftToM(getprop("/environment/wind-from-east-fps")), ftToM(getprop("/environment/wind-from-down-fps"))];
-
-    # Convert wind velocity into ECEF coords
-    windVel = findVelComponents(0, 0, 0, 0, 0, planePos[0] * D2R, planePos[1] * D2R, windVelneu[0], windVelneu[1], windVelneu[2]);
-
-    # Update bullets
     if (size(bulletList) > 0) {
+        # Find multiplayer pilots online
+        posList = getMpPos();
+
+        # Get plane position
+        var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg")];
+
+        # Get wind velocity
+        var windVelneu = [-ftToM(getprop("/environment/wind-from-north-fps")), -ftToM(getprop("/environment/wind-from-east-fps")), ftToM(getprop("/environment/wind-from-down-fps"))];
+
+        # Convert wind velocity into ECEF coords
+        windVel = findVelComponents(0, 0, 0, 0, 0, planePos[0] * D2R, planePos[1] * D2R, windVelneu[0], windVelneu[1], windVelneu[2]);
+
+        # Update bullets
         foreach (var bulletUpdated; keys(bulletList)) {
             bulletList[bulletUpdated].bulletSim();
         }
+    }
+
+    # Remove hitmodels that are older than 3 seconds
+    var currTime = getprop("/sim/time/elapsed-sec");
+
+    while (size(hitModels) > 0 and currTime - hitModels[0][1] > 3) {
+        hitModels[0][0].remove(); # Remove the 3D model
+        hitModels = subvec(hitModels, 1); # Remove the vector entry for the hitmodel
     }
 };
 
@@ -336,6 +341,7 @@ var bulletSimulation = maketimer(timeStep, updateBullets);
 bulletSimulation.simulatedTime = 1;
 bulletSimulation.start();
 
+# Helper function to initialize a 3D model
 var bullet3D = func(lat, lon, alt, heading, pitch, roll, path) {
     var n = props.globals.getNode("models", 1);
 
@@ -432,6 +438,9 @@ var bullet = {
         else {
             bullet.model = nil;
         }
+
+        # Define the model to be shown when there is a hit
+        bullet.hitModelPath = node.getValue("hitpath");
 
         return bullet;
     },
@@ -583,12 +592,20 @@ var bullet = {
 
         # Stop the simulation if needed
         if (me.gndElev == nil or me.bulletPos.alt() < me.gndElev+2){
+            # Delete this bullet from the tracked list and remove the tracer model
             delete(bulletList, me.bulletNum);
             me.removeModel();
+            
+            # Show the hit model
+            append(hitModels, [bullet3D(me.bulletPos.lat(), me.bulletPos.lon(), mToFt(me.bulletPos.alt()), 0, 0, 0, me.hitModelPath), currentTime]);
         }
         elsif (me.hit[0] == 1){
+            # Delete this bullet from the tracked list and remove the tracer model
             delete(bulletList, me.bulletNum);
             me.removeModel();
+            
+            # Show the hit model
+            append(hitModels, [bullet3D(me.bulletPos.lat(), me.bulletPos.lon(), mToFt(me.bulletPos.alt()), 0, 0, 0, me.hitModelPath), currentTime]);
 
             # setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
