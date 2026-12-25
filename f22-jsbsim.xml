@@ -710,7 +710,10 @@ canvaspylonsdlg.nas sets these up
           <independentVar lookup="row">aero/alpha-deg</independentVar>
           <tableData> 
             60    1
-            61   -1
+            61    1
+            75    0
+            85    0
+            88   -1
           </tableData>
         </table>
       </product>
