@@ -13,7 +13,7 @@ mfdval = "/systems/MFD/modemfdr";
 var ae = canvas.new({
   "name": "Right-MFD",   # The name is optional but allow for easier identification
   "size": [1024, 1024],   # Size of the underlying texture (should be a power of 2, required) [Resolution]
-  "view": [768, 1024],   # Virtual resolution (Defines the coordinate system of the canvas [Dimensions]
+  "view": [1024, 1024],   # Virtual resolution (Defines the coordinate system of the canvas [Dimensions]
                         # which will be stretched the size of the texture, required)
   "mipmapping": 1       # Enable mipmapping (optional)
 });
@@ -34,11 +34,15 @@ mfd.setColorBackground(0.00784, 0.00784, 0.0823);
 
 # Images
 
-var MAIN = mfd.createGroup();
+var root = mfd.createGroup();
+var tlg = root.createChild("group", "tlg"); # This will be the main group to apply effects to the entire screen (768x1024)
+tlg.setScale(1.3333333333333,1); # Convert 768x1024 to 1024x1024
+
+var MAIN = tlg.createChild("group", "ae");
 MAIN.setScale(0.9,(math.pi -2) / 0.9);
 MAIN.setTranslation(0,260);
 
-var WEAPONS = mfd.createGroup();
+var WEAPONS = tlg.createChild("group", "ae");
 WEAPONS.setScale(0.9,(math.pi -2) / 0.9);
 WEAPONS.setTranslation(0,260);
 WEAPONS.setVisible(0);
@@ -81,17 +85,17 @@ sidewinder.setVisible(0);
 amraam.setVisible(0);
 sdb.setVisible(0);
 jdam.setVisible(0);
-var lables = mfd.createGroup();
+var lables = tlg.createChild("group", "ae");
   # FCR
-var FCR = mfd.createGroup();
+var FCR = tlg.createChild("group", "ae");
   # SMS
-var SMS = mfd.createGroup();
+var SMS = tlg.createChild("group", "ae");
   # RWR
-var RWR = mfd.createGroup();
+var RWR = tlg.createChild("group", "ae");
 RWR.setScale(0.9,(math.pi -2) / 0.9);
 RWR.setTranslation(37.5,160);
-var FLT = mfd.createGroup();
-var FUEL = mfd.createGroup();
+var FLT = tlg.createChild("group", "ae");
+var FUEL = tlg.createChild("group", "ae");
 FUEL.setScale(1,(math.pi -2.0) / 0.6);
 FUEL.setTranslation(-75,120);
 var fuelpath = "Aircraft/F-22/Models/Interior/Instruments/MFD/Fuel_page.png";
@@ -128,7 +132,7 @@ var gload = FLT.createChild("text", "aoa")
        .setColor(0,1,1)             
        .setText("G: 9.27");
   # ENG
-var ENG = mfd.createGroup();
+var ENG = tlg.createChild("group", "ae");
 var fpv = ENG.createChild("group", "FPV");
 # (xRadius,yRadius,0,xEnd,yEnd)
 fpv.createChild("path") # RPM ENG1
@@ -189,14 +193,35 @@ var eng3 = ENG.createChild("text", "engine")
        .setFontSize(28, 1.2)        
        .setColor(0,1,1)             
        .setText("OIL PSI");
+var ENGPT = mfd.createGroup(); # 1024x1024 group
+ENGPT.setVisible(0);
 # Pointer thingies
-#var rpm1 = ENG.createChild("path");
-#rpm1.moveTo(275, 185)
-#       .lineTo(275, 245) # right cursor barrier
-#       .set("stroke", "#00FF00") 
-#       .set("stroke-width", 3)
-#       .setCenter(275,245);
-# doesnt work. I need to reskew the entire screen
+var pt1 = ENGPT.createChild("path");
+var pt2 = ENGPT.createChild("path");
+var pt3 = ENGPT.createChild("path");
+var pt4 = ENGPT.createChild("path");
+# 275 og
+pt1.moveTo(369, 186) # RPM1
+       .lineTo(369, 245) # right cursor barrier
+       .set("stroke", "#00FF00") 
+       .set("stroke-width", 4.3333)
+       .setCenter(369,245);
+pt2.moveTo(635, 186) # RPM2
+       .lineTo(635, 245) # right cursor barrier
+       .set("stroke", "#00FF00") 
+       .set("stroke-width", 4.3333)
+       .setCenter(635,245);
+pt3.moveTo(369, 386) # EGT1
+       .lineTo(369, 445) # right cursor barrier
+       .set("stroke", "#00FF00") 
+       .set("stroke-width", 4.3333)
+       .setCenter(369,445);
+pt4.moveTo(635, 386) # EGT2
+       .lineTo(635, 445) # right cursor barrier
+       .set("stroke", "#00FF00") 
+       .set("stroke-width", 4.3333)
+       .setCenter(635,445);
+
 var rpm1 = ENG.createChild("text", "engine")
        .setTranslation(225, 205)#(275, 185)     
        .setAlignment("left-center") 
@@ -348,7 +373,7 @@ var cs8 = SMS.createChild("text", "cs")
        .setColor(0,1,0)             
        .setText("");
 
-var FCRCursor = mfd.createGroup();
+var FCRCursor = tlg.createChild("group", "ae");
 var pathA = FCR.createChild("path");
 var adi = FCR.createChild("path");
 var cursor = FCR.createChild("path");
@@ -554,7 +579,11 @@ var radstb = FCR.createChild("text", "standby")
                 .setColor(0,1,0)              
                 .setText("test");
 
-
+# SIT
+var SIT = tlg.createChild("group", "ae");
+SIT.setScale(0.9,(math.pi -2) / 0.9);
+SIT.setTranslation(0,260);
+SIT.setVisible(0);
 
 # Top Lables - left to right
 var m1 = lables.createChild("text", "m1")
@@ -705,7 +734,9 @@ var update = func() {
 if ((getprop(mfdval)) == 6) { # FUEL
        FCR.setVisible(0);
        ENG.setVisible(0);
+ENGPT.setVisible(0);
        RWR.setVisible(0);
+SIT.setVisible(0);
        SMS.setVisible(0);
 WEAPONS.setVisible(0);
        FUEL.setVisible(1);
@@ -744,7 +775,9 @@ wepnameinfoc.setText("");
     SMS.setVisible(0);
 WEAPONS.setVisible(0);
     RWR.setVisible(0);
+SIT.setVisible(0);
     ENG.setVisible(0);
+ENGPT.setVisible(0);
     FCR.setVisible(1); # engage the fcr 
     adi.setCenter(375,585);
     
@@ -870,7 +903,9 @@ WEAPONS.setVisible(0);
   } elsif (getprop(mfdval) == 0) {
        # main page
        ENG.setVisible(0);
+ENGPT.setVisible(0);
        RWR.setVisible(0);
+SIT.setVisible(0);
        FCR.setVisible(0);
        SMS.setVisible(0);
 WEAPONS.setVisible(0);
@@ -890,7 +925,9 @@ WEAPONS.setVisible(0);
        # SMS
        FCR.setVisible(0);
        ENG.setVisible(0);
+ENGPT.setVisible(0);
        RWR.setVisible(0);
+SIT.setVisible(0);
        SMS.setVisible(1);
        FLT.setVisible(0);
        WEAPONS.setVisible(1);
@@ -1018,6 +1055,7 @@ wepnameinfoc.setText("");
     SMS.setVisible(0);
 WEAPONS.setVisible(0);
     ENG.setVisible(0);
+ENGPT.setVisible(0);
     FLT.setVisible(0);
     RWR.setVisible(1);
     r1.setText("");
@@ -1035,8 +1073,10 @@ WEAPONS.setVisible(0);
     SMS.setVisible(0);
 WEAPONS.setVisible(0);
     ENG.setVisible(0);
+ENGPT.setVisible(0);
     FLT.setVisible(1);
     RWR.setVisible(0);
+SIT.setVisible(0);
     r1.setText("");
     r2.setText("");
     r3.setText("");
@@ -1056,8 +1096,19 @@ WEAPONS.setVisible(0);
     SMS.setVisible(0);
 WEAPONS.setVisible(0);
     RWR.setVisible(0);
+SIT.setVisible(0);
     FLT.setVisible(0);
     ENG.setVisible(1);
+    ENGPT.setVisible(1);
+    # 0% is 0, 100% is 270
+    var e0 = misc.scalenum(getprop("/fdm/jsbsim/fcs/effected0n1"), 0, 100, 0, 270);
+    var e1 = misc.scalenum(getprop("/fdm/jsbsim/fcs/effected1n1"), 0, 100, 0, 270);
+    var eg0 = misc.scalenum(getprop("/fdm/jsbsim/fcs/engine0-egt"), 0, 100, 0, 270);
+    var eg1 = misc.scalenum(getprop("/fdm/jsbsim/fcs/engine1-egt"), 0, 100, 0, 270);
+    pt1.setRotation(e0*D2R);
+    pt2.setRotation(e1*D2R);
+    pt3.setRotation(eg0*D2R);
+    pt4.setRotation(eg1*D2R);
     r1.setText("");
     r2.setText("");
     r3.setText("");
