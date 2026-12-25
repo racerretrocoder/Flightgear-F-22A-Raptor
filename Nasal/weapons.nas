@@ -424,6 +424,31 @@ var gunsim_impact_listener = func {
     }
 }
 
+# Send gunsim hits slowly so that they don't get lost in MP lag
+var queue_loop_sec = 1;
+var hitqueue = std.Vector.new(["hits"]);
+
+var gunsim_hitqueue = func() {
+    foreach (var item; hitqueue.vector) {
+        var ammount = hitqueue.size();
+        if (ammount > 1) {
+            print("Hitqueue: " ~ ammount ~ " hits left to brodcast");
+            if (item != nil and item != "hits") {
+                print("This is a damage msg!");
+                var msg = item;
+
+                notifications.hitBridgedTransmitter.NotifyAll(msg);
+                print("Hit sent!");
+                hitqueue.pop(1); # Pop the first msg
+                break;
+            }
+        }
+    }
+}
+
+hittimer = maketimer(queue_loop_sec, gunsim_hitqueue);
+hittimer.start();
+
 var gunsim_hitmessage = func(typeOrd, hit_callsign, hitposnum, hit_count) {
     #print("inside hitmessage");
     var phrase = typeOrd ~ " hit: " ~ hit_callsign ~ " on the " ~ hitposnum ~ " hitbox " ~ hit_count ~ " times";
@@ -436,7 +461,8 @@ var gunsim_hitmessage = func(typeOrd, hit_callsign, hitposnum, hit_count) {
         msg.RemoteCallsign = hit_callsign;
         print("Sending damage over MP!");
         screen.log.write("You hit the target lol");
-        missile.hitqueue.append(msg);
+        hitqueue.append(msg);
+        # notifications.hitBridgedTransmitter.NotifyAll(msg);
         damage.damageLog.push("You hit "~hit_callsign~" on the "~hitposnum~" hitbox "~hit_count~" times");
     } else {
         setprop("/sim/messages/atc", phrase);

@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <system name="Elevator FCS">
+  <property value="-3.0">/f22/fcs/glimit-neg</property>
   <property value="0">systems/fbw/elev-ready</property>
   <!--Max elevator deflection radians: 0.436 (+-25 deg)-->
   <!--Elevator mapping Diagram
@@ -45,25 +46,17 @@
   
 
   <channel name="Elevator">
+    <fcs_function name="/f22/fcs/aoalimit-neg">
+      <function>
+        <property>-/f22/fcs/aoalimit</property>
+      </function>
+    </fcs_function>
     <!--note: we cant use regular functions in channels, they have to be fcs_functions-->
-      <kinematic name="elev-delay">
-        <input>fcs/elevator-cmd-norm</input>
-        <traverse>
-          <setting>
-            <position>-1</position>
-            <time>0.4</time>
-          </setting>
-          <setting>
-            <position>0</position>
-            <time>0.4</time>
-          </setting>
-          <setting>
-            <position>1</position>
-            <time>0.4</time>
-          </setting>
-        </traverse>
-        <output>fcs/elevator-cmd-norm-delay</output>
-      </kinematic>
+    <lag_filter name="elev-delay">
+      <input>fcs/elevator-cmd-norm</input>
+      <c1>10</c1>
+      <output>fcs/elevator-cmd-norm-delay</output>
+    </lag_filter>
     <summer name="Pitch command inputs">
         <!--this little summer combines all the raw elevator commands from the joystick, pitch trim, and fcs (not implemented yet)-->
         <input>fcs/elevator-cmd-norm-delay</input> <!-- Raw inputs -->
@@ -104,18 +97,37 @@
     <fcs_function name="Turn request for GFlight">
       <function>
         <product>
-          <min>
-            <property>fcs/pitch-rate-glimit</property>
-            <!-- No aoa limit on the ground -->
+          <max>
+            <min>
+              <!-- Generic stick input until the limiters are needed -->
+              <product>
+                <value>2</value> <!-- Since everything else is capped at 2 -->
+                <property>-fcs/elevator-pos-norm</property>
+              </product>
+              <!-- Smooth G limit capture -->
+              <property>fcs/pitch-rate-glimit-pos</property>
+              <!-- No aoa limit on the ground -->
+              <ifthen>
+                <eq>
+                  <property>gear/unit/WOW</property>
+                  <value>1</value>
+                </eq>
+                <value>3</value>
+                <property>fcs/pitch-rate-aoalimit-pos</property>
+              </ifthen>
+            </min>
+            <!-- Smooth negative G limit capture -->
+            <property>fcs/pitch-rate-glimit-neg</property>
+            <!-- No aoa limit on the ground - negative edition -->
             <ifthen>
               <eq>
                 <property>gear/unit/WOW</property>
                 <value>1</value>
               </eq>
-              <value>3</value>
-              <property>fcs/pitch-rate-aoalimit</property>
+              <value>-3</value>
+              <property>fcs/pitch-rate-aoalimit-neg</property>
             </ifthen>
-          </min>
+          </max>
           <table>
             <independentVar lookup="row">/controls/refuel/Switch</independentVar>
             <tableData> 
@@ -123,7 +135,7 @@
               1     0.3
             </tableData>
           </table>
-          <property>-fcs/elevator-pos-norm</property>
+          <!-- <property>-fcs/elevator-pos-norm</property> -->
         </product>
       </function>
       <output>fcs/turn-request</output>
@@ -134,6 +146,25 @@
         <property>fcs/turn-request</property>
       </function>
     </fcs_function>
+
+    <!-- Choose which limit to use -->
+    <switch name="fcs/dynamic-g-limit">
+      <test logic="AND" value="/f22/fcs/glimit">
+        -fcs/elevator-pos-norm ge 0
+      </test>
+      <test logic="AND" value="/f22/fcs/glimit-neg">
+        -fcs/elevator-pos-norm lt 0
+      </test>
+    
+    </switch>
+    <switch name="fcs/dynamic-aoa-limit">
+      <test logic="AND" value="/f22/fcs/aoalimit">
+        -fcs/elevator-pos-norm ge 0
+      </test>
+      <test logic="AND" value="/f22/fcs/aoalimit-neg">
+        -fcs/elevator-pos-norm lt 0
+      </test>
+    </switch>
     
     <!-- Apply limiters. G limit, then aoa -->
     <!-- glimit -->
@@ -142,10 +173,10 @@
         <quotient>
           <difference>
             <property>accelerations/Nz</property>
-            <property>/f22/fcs/glimit</property>
+            <property>fcs/dynamic-g-limit</property>
           </difference>
           <!-- Normalize -->
-          <property>/f22/fcs/glimit</property>
+          <property>fcs/dynamic-g-limit</property>
         </quotient>
       </function>
       <clipto>
@@ -228,6 +259,17 @@
       <function>
         <sum>
           <product>
+            <value>0.025</value>
+            <property>fcs/inverse-qbar-gflight</property>
+            <difference>
+              <difference>
+                <property>fcs/dynamic-g-limit</property>
+                <property>fcs/dynamic-g-reduce</property>
+              </difference>
+              <property>accelerations/Nz</property>
+            </difference>
+          </product>
+          <product>
             <quotient>
               <property>accelerations/gravity-ft_sec2</property>
               <property>fcs/math-safe-vt-fps</property>
@@ -236,8 +278,8 @@
               <product>
                 <difference>
                   <difference>
-                    <property>/f22/fcs/glimit</property>
-                    <property>fcs/g-reduce</property>
+                    <property>fcs/dynamic-g-limit</property>
+                    <property>fcs/dynamic-g-reduce</property>
                   </difference>
                   <product>
                     <cos><property>attitude/theta-rad</property></cos>
@@ -259,8 +301,28 @@
         </sum>
       </function>
       <clipto>
+        <min>-2</min>
+        <max>2</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/pitch-rate-glimit-pos">
+      <function>
+        <property>fcs/pitch-rate-glimit</property>
+      </function>
+      <clipto>
         <min>0</min>
         <max>2</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/pitch-rate-glimit-neg">
+      <function>
+        <property>fcs/pitch-rate-glimit</property>
+      </function>
+      <clipto>
+        <min>-2</min>
+        <max>0</max>
       </clipto>
     </fcs_function>
     
@@ -269,14 +331,14 @@
     <fcs_function name="fcs/aoalimit-rad">
       <function>
         <toradians>
-          <property>/f22/fcs/aoalimit</property>
+          <property>fcs/dynamic-aoa-limit</property>
         </toradians>
       </function>
     </fcs_function>
 
     <summer name="fcs/aoalimit-reduced">
       <input>fcs/aoalimit-rad</input>
-      <input>-fcs/aoa-reduce</input>
+      <input>-fcs/dynamic-aoa-reduce</input>
     </summer>
 
     <fcs_function name="fcs/aoalimit-norm-exceed">
@@ -355,8 +417,28 @@
         </sum>
       </function>
       <clipto>
+        <min>-2</min>
+        <max>2</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/pitch-rate-aoalimit-pos">
+      <function>
+        <property>fcs/pitch-rate-aoalimit</property>
+      </function>
+      <clipto>
         <min>0</min>
         <max>2</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/pitch-rate-aoalimit-neg">
+      <function>
+        <property>fcs/pitch-rate-aoalimit</property>
+      </function>
+      <clipto>
+        <min>-2</min>
+        <max>0</max>
       </clipto>
     </fcs_function>
 
@@ -396,6 +478,15 @@
       <output>fcs/g-reduce</output>
     </pid>
 
+    <switch name="fcs/dynamic-g-reduce">
+      <test logic="AND" value="fcs/g-reduce">
+        -fcs/elevator-pos-norm ge 0
+      </test>
+      <test logic="AND" value="-fcs/g-reduce">
+        -fcs/elevator-pos-norm lt 0
+      </test>
+    </switch>
+    
     <pid name="fcs/aoa-reduce">
       <input>fcs/aoalimit-norm-exceed</input>
       <kp>0.3</kp> <!--1.5-->
@@ -408,6 +499,15 @@
       </clipto>
       <output>fcs/aoa-reduce</output>
     </pid>
+    
+    <switch name="fcs/dynamic-aoa-reduce">
+      <test logic="AND" value="fcs/aoa-reduce">
+        -fcs/elevator-pos-norm ge 0
+      </test>
+      <test logic="AND" value="-fcs/aoa-reduce">
+        -fcs/elevator-pos-norm lt 0
+      </test>
+    </switch>
     
     <!--Maps the pitch command inputs into a pid based Fly-By-Pitchrate(tm) xd system-->
     <fcs_function name="Turn rate target error for pid">

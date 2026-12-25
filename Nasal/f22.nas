@@ -820,7 +820,11 @@ var fcsloop = func() {
   var rudder = getprop("/controls/flight/rudder");
   var disableelev = 2;
   var disableaile = 2;
-
+  if (fcsmode == -1) { # Debug!
+    setprop("f22/fcs/mode","DEBUG"); # the text
+    setprop("f22/fcs/glimit",90);
+    setprop("f22/fcs/aoalimit",75);
+  }
   if (fcsmode == 0) { # Navigation
     setprop("f22/fcs/mode","NAV"); # the text
     setprop("f22/fcs/glimit",9.0);
@@ -2823,6 +2827,9 @@ var wingloop = func() {
 }
 
 var gwing = func() {
+  if (getprop("f22/fcsmode") == -1) { 
+    return 0;
+  }
   var g = getprop("/accelerations/pilot-gdamped");
   var speed = getprop("/velocities/airspeed-kt");
   if (speed > 50) {
@@ -2985,9 +2992,9 @@ fcscontrol = maketimer(0,fcsloop);
 
 setlistener("sim/signals/fdm-initialized", func {
 setprop("f22/water",0);
+# Spawned in/went to location
 setprop("f22/FADEC/simple-wait-l",0);
 setprop("f22/FADEC/simple-wait-r",0);
-# Spawned in/went to location
 gearmain.stop();
 # Reset the landing gear, Feature inspired from F-16. Reset the landing gear status when relocate
 # This also fixes alot of bugs

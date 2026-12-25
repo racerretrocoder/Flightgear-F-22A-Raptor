@@ -672,6 +672,7 @@ canvaspylonsdlg.nas sets these up
 
   <flight_control name="FCS: F-22">
     <!--Definiations-->
+    <property>/f22/fcs/aoa-disab</property>
     <property>/f22/fcsmode</property>
     <property>/f22/gen1</property>  <!--Main generator switch-->
     <property>/f22/gen2</property>  <!--Main generator switch-->
@@ -703,7 +704,16 @@ canvaspylonsdlg.nas sets these up
     </function>
 
     <function name="fcs/fbw-beta">
+      <product>
         <property>aero/beta-rad</property>
+        <table>
+          <independentVar lookup="row">aero/alpha-deg</independentVar>
+          <tableData> 
+            60    1
+            61   -1
+          </tableData>
+        </table>
+      </product>
     </function>
 
     <function name="fcs/fbw-yaw-rate">

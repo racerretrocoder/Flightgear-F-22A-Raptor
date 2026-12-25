@@ -240,10 +240,9 @@ var weightupdate = func() {
     if (weplbs != -1) {
       var raptorcustomvariable = 0; # Advance pointmass index by 20. This is custom for raptor only. disable this variable to 0 for other planes.
       if (getprop("/controls/armament/station[" ~ i ~ "]/release") == 0) {
-        var jsbst = i + raptorcustomvariable; # 7 + 20 = 27 duh
-        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ jsbst ~"]", weplbs);
+        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ i ~"]", weplbs);
       } else {
-        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ jsbst ~"]", 0);
+        setprop("fdm/jsbsim/inertia/pointmass-weight-lbs["~ i ~"]", 0);
       }
     }
   }
