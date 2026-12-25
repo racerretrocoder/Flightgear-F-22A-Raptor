@@ -59,7 +59,7 @@
     </lag_filter>
     <summer name="Pitch command inputs">
         <!--this little summer combines all the raw elevator commands from the joystick, pitch trim, and fcs (not implemented yet)-->
-        <input>fcs/elevator-cmd-norm-delay</input> <!-- Raw inputs -->
+        <input>fcs/elevator-cmd-norm</input> <!-- Raw inputs -->
         <input>fcs/pitch-trim-cmd-norm</input>
         <clipto>
           <min> -1 </min>
