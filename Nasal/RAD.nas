@@ -1,6 +1,6 @@
 # Front controls numpad system
 # Along with datalink coordnites, and the PRF System
-
+# And now the situational awareness system is here too!
 # ... I have no clue on why i named this file RAD.nas 
 
 # xd
@@ -667,6 +667,25 @@ var dlink_loopfriends = func {
     frndct = frndct + 1;
   }
 }
+
+
+# Sam threats
+# init
+setprop("controls/PRF/circles/ammount",0);
+# test circle
+setprop("controls/PRF/circles/circle[0]/name","test");
+setprop("controls/PRF/circles/circle[0]/lat",0.1);
+setprop("controls/PRF/circles/circle[0]/lon",0.1);
+setprop("controls/PRF/circles/circle[0]/range",0.1);
+# Potentional to crash F-22 Avionics if the color property is invalidly set. So we will not make sending sam circle threats possible.
+setprop("controls/PRF/circles/circle[0]/color","255,0,0");
+
+# Steerpoints (STPT)
+setprop("controls/PRF/stpt/ammount",0);
+setprop("controls/PRF/stpt/stpt[0]/name","test");
+setprop("controls/PRF/stpt/stpt[0]/lat",0.1);
+setprop("controls/PRF/stpt/stpt[0]/lon",0.1);
+
 
 setprop("instrumentation/datalink/lastcallsign", "No Data");
 
