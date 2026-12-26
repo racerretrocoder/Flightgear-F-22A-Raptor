@@ -9,6 +9,16 @@ print("Loading Center Canvas MFD...");
 
 mfdval = "/systems/MFD/modemfdc";
 
+var dc = func(group, cx, cy, r, col) {
+    var circle = group.createChild("path")
+        .set("stroke", col)
+        .moveTo(cx - r, cy)
+        .arcSmallCWTo(r, r, 0, cx + r, cy)
+        .arcSmallCWTo(r, r, 0, cx - r, cy)
+        .close();
+    return circle;
+}
+
 
 var ae = canvas.new({
   "name": "Center-MFD",   # The name is optional but allow for easier identification
@@ -375,6 +385,13 @@ var cs8 = SMS.createChild("text", "cs")
 
 var FCRCursor = tlg.createChild("group", "ae");
 var pathA = FCR.createChild("path");
+var horizrad = FCR.createChild("path");
+horizrad.moveTo(375, 965)  # left bound
+       .lineTo(375,975)
+       .set("stroke", "#00FFFF") 
+       .set("stroke-width", 6);
+
+       
 var adi = FCR.createChild("path");
 var cursor = FCR.createChild("path");
 
@@ -434,14 +451,91 @@ for(var ae = 0; ae < 20; ae += 1) {
 
 # SIT
 var SIT = mfd.createGroup(); # 1024x1024 group 
-SIT.setScale(0.9,(math.pi -2) / 0.9);
-SIT.setTranslation(0,260);
+SIT.setScale(1,1);
+SIT.setTranslation(0,0); # Full on adjustment
 SIT.setVisible(0);
 var raptoroutlinepath = "Aircraft/F-22/Models/Interior/Instruments/MFD/f-22_outline2.png";
 var raptoroutline = SIT.createChild("image")
        .setFile(raptoroutlinepath)
-       .setTranslation(414,360)
+       .setTranslation(496.5,512)
        .setSize(30,30);
+var midrng = dc(SIT, 512, 512, 206, "rgba(0,100,200,1)") 
+    .setStrokeLineWidth(3);
+var maxrng = dc(SIT, 512, 512, 412, "rgba(0,100,200,1)") 
+    .setStrokeLineWidth(3);
+
+# SIT Blips
+var dl1  = SIT.createChild("path");
+var dl2  = SIT.createChild("path");
+var dl3  = SIT.createChild("path");
+var dl4  = SIT.createChild("path");
+var dl5  = SIT.createChild("path");
+var dl6  = SIT.createChild("path");
+var dl7  = SIT.createChild("path");
+var dl8  = SIT.createChild("path");
+var dl9  = SIT.createChild("path");
+var dl10 = SIT.createChild("path");
+var dl11 = SIT.createChild("path");
+var dl12 = SIT.createChild("path");
+var dl13 = SIT.createChild("path");
+var dl14 = SIT.createChild("path");
+var dl15 = SIT.createChild("path");
+var dl16 = SIT.createChild("path");
+var dl17 = SIT.createChild("path");
+var dl18 = SIT.createChild("path");
+var dl19 = SIT.createChild("path");
+var dl20 = SIT.createChild("path");
+# bandys
+var en1  = SIT.createChild("path");
+var en2  = SIT.createChild("path");
+var en3  = SIT.createChild("path");
+var en4  = SIT.createChild("path");
+var en5  = SIT.createChild("path");
+var en6  = SIT.createChild("path");
+var en7  = SIT.createChild("path");
+var en8  = SIT.createChild("path");
+var en9  = SIT.createChild("path");
+var en10 = SIT.createChild("path");
+var en11 = SIT.createChild("path");
+var en12 = SIT.createChild("path");
+var en13 = SIT.createChild("path");
+var en14 = SIT.createChild("path");
+var en15 = SIT.createChild("path");
+var en16 = SIT.createChild("path");
+var en17 = SIT.createChild("path");
+var en18 = SIT.createChild("path");
+var en19 = SIT.createChild("path");
+var en20 = SIT.createChild("path");
+# Up to 20 friends on datalink
+var dlarray = [dl1,dl2,dl3,dl4,dl5,dl6,dl7,dl8,dl9,dl10,dl11,dl12,dl13,dl14,dl15,dl16,dl17,dl18,dl19,dl20];
+var bdarray = [en1,en2,en3,en4,en5,en6,en7,en8,en9,en10,en11,en12,en13,en14,en15,en16,en17,en18,en19,en20];
+# render the dls early
+for(var ae = 0; ae < 20; ae += 1) {
+       dlarray[ae].moveTo(512, 512) #
+              .lineTo(512, 542) # draw vertical line
+              .set("stroke", "rgba(0,255,0,1)") 
+              .set("stroke-width", 3)
+              .moveTo(512 - 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 + 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 - 10, 512)
+              .close();
+       # now hide it
+      dlarray[ae].setVisible(0);
+}
+for(var ae = 0; ae < 20; ae += 1) {
+       bdarray[ae].moveTo(512, 512) #
+              .lineTo(512, 542) # draw vertical line
+              .set("stroke", "rgba(255,0,0,1)") 
+              .set("stroke-width", 3)
+              .moveTo(512 - 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 + 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 - 10, 512)
+              .close();
+       # now hide it
+      bdarray[ae].setVisible(0);
+}
+
+
 
 # render the cursor
 cursor.moveTo(365, 605)
@@ -845,6 +939,8 @@ ENGPT.setVisible(0);
        radstb.setText("");
        #print("The radar is active!");
        # Blip rendering
+       var radscaled = misc.scalenum(getprop("instrumentation/radar2/sweep-marker-norm"),-1, 1, -325, 325);
+       horizrad.setTranslation(radscaled,0);
        if (getprop("instrumentation/radar/lock2") != 0) {
               var ae1 = getprop("controls/radar/lockedcallsign");
               var ae2 = getprop("controls/radar/lockedrange");
@@ -936,7 +1032,7 @@ SIT.setVisible(0);
        # SIT
        # "Gods eye view"
        ENG.setVisible(0);
-ENGPT.setVisible(0);
+       ENGPT.setVisible(0);
        RWR.setVisible(0);
        SIT.setVisible(1);
        FCR.setVisible(0);
@@ -945,24 +1041,86 @@ ENGPT.setVisible(0);
        FLT.setVisible(0);
        r1.setText("DCLT");
        r2.setText("");
-       r3.setText("WEP");
-       r4.setText("RWR");
+       r3.setText("");
+       r4.setText("SAM");
        r5.setText("");
        l1.setText("↑");
        l2.setText("↓");
-       l3.setText("");
-       l4.setText("");
+       l3.setText("STPT");
+       l4.setText("TGT");
        l5.setText("");
        var radarrang = getprop("controls/PRF/range");
        rng.setText(sprintf("%d", radarrang));
        # Render friendlies in battle field
+       # DLCode
+       var list = props.globals.getNode("/controls/PRF/").getChildren("friend");
+       var total = size(list);
+       var mpid = 0;
+       for(var i = 0; i < total; i += 1) {
+              # Create a blip
+              var mpstr = "/controls/PRF/friend[" ~ i ~ "]";
+              if (getprop(""~mpstr~"/istracked") != nil and getprop(""~mpstr~"/istracked") == 1) {
+                     dlarray[i].setVisible(1);
+                     var fhdg = getprop(""~mpstr~"/lrnorm"); # this is target heading - ourheading
+                     var frng = getprop(""~mpstr~"/scaledrange"); # the range is 0 - 1
+                     if (fhdg == nil) {
+                            fhdg = 0;
+                     }
+                     if (frng == nil) {
+                            frng = 0;
+                     }
+                     scaledrange = misc.scalenum(frng, 0, 1, 0, -412);
+                     # First rotation
+                     dlarray[i].setCenter(512,512);
+                     dlarray[i].setRotation(-(fhdg - getprop("/orientation/heading-deg"))*D2R); # i think?
+                     var xscaled = -scaledrange * math.sin(fhdg * D2R);
+                     var yscaled = scaledrange * math.cos(fhdg * D2R);
+                     dlarray[i].setTranslation(xscaled,yscaled); # ae
+              } else {
+                     # disappeared
+                     dlarray[i].setVisible(0);
+                     dlarray[i].setTranslation(0,0); # Return to center
+              }
+       }
+       #
+       # Bandit code
+       #
+       var list = props.globals.getNode("/controls/PRF/").getChildren("contact");
+       var total = size(list);
+       var mpid = 0;
+       for(var i = 0; i < total; i += 1) {
+              # Create a blip
+              var mpstr = "/controls/PRF/contact[" ~ i ~ "]";
+              if (getprop(""~mpstr~"/istracked") != nil and getprop(""~mpstr~"/istracked") == 1) {
+                     bdarray[i].setVisible(1);
+                     var fhdg = getprop(""~mpstr~"/lrnorm"); # this is target heading - ourheading
+                     var frng = getprop(""~mpstr~"/scaledrange"); # the range is 0 - 1
+                     if (fhdg == nil) {
+                            fhdg = 0;
+                     }
+                     if (frng == nil) {
+                            frng = 0;
+                     }
+                     scaledrange = misc.scalenum(frng, 0, 1, 0, -412);
+                     # First rotation
+                     bdarray[i].setCenter(512,512);
+                     bdarray[i].setRotation(-(fhdg - getprop("/orientation/heading-deg"))*D2R); # i think?
+                     var xscaled = -scaledrange * math.sin(fhdg * D2R);
+                     var yscaled = scaledrange * math.cos(fhdg * D2R);
+                     bdarray[i].setTranslation(xscaled,yscaled); # ae
+              } else {
+                     # disappeared
+                     bdarray[i].setVisible(0);
+                     bdarray[i].setTranslation(0,0); # Return to center
+              }
+       }
   } elsif (getprop(mfdval) == 1) {
        # SMS
        FCR.setVisible(0);
        ENG.setVisible(0);
-ENGPT.setVisible(0);
+       ENGPT.setVisible(0);
        RWR.setVisible(0);
-SIT.setVisible(0);
+       SIT.setVisible(0);
        SMS.setVisible(1);
        FLT.setVisible(0);
        WEAPONS.setVisible(1);

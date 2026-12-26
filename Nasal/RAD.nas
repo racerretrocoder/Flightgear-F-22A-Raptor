@@ -573,76 +573,55 @@ var dlink_loopcontacts = func {
   #print("testing contacts...");
   if (getprop("instrumentation/datalink/data") != 0) return;
   total = misc.searchsize();
+  var enct = 0;
   for(var i = 0; i < total; i += 1) {
     var mpid = i;
     var chkcallsign = getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign");
-    #print("Checking if someone is locking "~chkcallsign);
     var data = datalink.get_data(chkcallsign);
     if (data != nil){
-      #print("Not nil!");
-      if (data.tracked() != nil){
-        var result = data.tracked();
+      if (data.tracked() != nil) {
+        var result = data.tracked(); # Is this boi being locked up? lol
       }
     } else {
-      #print("Not locked");
       result = 0;
     }
     if (result == nil){result = 0;}
-    setprop("controls/PRF/contact["~ mpid ~"]/istracked",result);
-    var ourhdg = getprop("/orientation/heading-deg"); # In true
-    var therehdg = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/bearing-deg");
-    var ans = ourhdg - therehdg;
-    if (ans < 0) {
-      # negitive
-      #screen.log.write("it be negitive");
-      #ns = ans + 180;
+    if (result != 0) {
+      setprop("controls/PRF/contact[" ~ enct ~ "]/istracked",1);
+      var alt = getprop("position/altitude-ft");
+      var lat = getprop("position/latitude-deg");
+      var lon = getprop("position/longitude-deg");
+      var cs = getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign");
+      var falt = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft");
+      var flat = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/latitude-deg");
+      var flon = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/longitude-deg");
+      var fhdg = getprop("ai/models/multiplayer[" ~ mpid ~ "]/orientation/true-heading-deg");
+      var oc = geo.aircraft_position();
+      var tc = geo.Coord.new();
+      tc.set_latlon(flat, flon, falt);  
+      var rawdistance = oc.distance_to(tc);
+      var headingtrue = oc.course_to(tc);
+      var leftrightnorm = headingtrue - getprop("/orientation/heading-deg"); 
+      var scaledrange = rawdistance * M2NM;
+      scaledrange = scaledrange / getprop("controls/PRF/range");
+      setprop("controls/PRF/contact[" ~ enct ~ "]/range",rawdistance * M2NM);
+      setprop("controls/PRF/contact[" ~ enct ~ "]/scaledrange",scaledrange);
+      setprop("controls/PRF/contact[" ~ enct ~ "]/heading",headingtrue);
+      setprop("controls/PRF/contact[" ~ enct ~ "]/orientation",fhdg);
+      setprop("controls/PRF/contact[" ~ enct ~ "]/lrnorm",leftrightnorm);
+      setprop("controls/PRF/contact[" ~ enct ~ "]/callsign",getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign"));
+      setprop("controls/PRF/contact[" ~ enct ~ "]/alt",getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft")); # 1 for 1,000 10 for 10,000 and so on
+    } else {
+      setprop("controls/PRF/contact[" ~ enct ~ "]/istracked",0);
     }
-    setprop("controls/PRF/contact["~ mpid ~"]/heading",ans);
-      #
-      # Range
-      # WIP Make own HSD Range
-      var range = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
-      if (range > 4.75) {
-        range = 4.75;
-      }
-      if (getprop("controls/PRF/range") == 5){
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range);
-      }
-      if (getprop("controls/PRF/range") == 10){
-      range = range / 2;
-      if (range > 4.75) {
-        range = 4.75;
-      }
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range);
-      }
-      if (getprop("controls/PRF/range") == 20){
-      range = range / 4;
-      if (range > 4.75) {
-        range = 4.75;
-      }
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range);
-      }
-      if (getprop("controls/PRF/range") == 40){
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range / 6);
-      }
-      if (getprop("controls/PRF/range") == 60){
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range / 16);
-      }
-      if (getprop("controls/PRF/range") == 160){ # WOWZERrange
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range / 30);
-      }
-      if (getprop("controls/PRF/range") == 360){ # WOWZERrange
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/range",range / 30);
-      }
-      # Callsign
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/callsign",getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign"));
-      setprop("controls/PRF/contact[" ~ mpid ~ "]/alt",getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft") / 1000); # 1 for 1,000 10 for 10,000 and so on
+    enct = enct + 1;
   }
 }
 
 
 var dlink_loopfriends = func {
   #print("testing contacts...");
+  frndct = 0;
   if (getprop("instrumentation/datalink/data") != 0) return;
   total = misc.searchsize();
   for(var i = 0; i < total; i += 1) {
@@ -651,56 +630,41 @@ var dlink_loopfriends = func {
     #print("Checking if someone is locking "~chkcallsign);
     var data = datalink.get_data(chkcallsign);
     if (data != nil){
-      #print("Not nil!");
-      if (data.tracked() != nil){
         var result = data.on_link();
-      }
     } else {
       #print("Not locked");
       result = 0;
     }
     if (result == nil){result = 0;}
-    setprop("controls/PRF/friend["~ mpid ~"]/istracked",result);
-    var ourhdg = getprop("/orientation/heading-deg");
-    var therehdg = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/bearing-deg");
-    var ans = ourhdg - therehdg;
-    if (ans < 0) {
-      # negitive
-      #screen.log.write("it be negitive");
-      #ns = ans + 180;
+    if (result != 0) {
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/istracked",1);
+      var alt = getprop("position/altitude-ft");
+      var lat = getprop("position/latitude-deg");
+      var lon = getprop("position/longitude-deg");
+      var cs = getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign");
+      var falt = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft");
+      var flat = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/latitude-deg");
+      var flon = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/longitude-deg");
+      var fhdg = getprop("ai/models/multiplayer[" ~ mpid ~ "]/orientation/true-heading-deg");
+      var oc = geo.aircraft_position();
+      var tc = geo.Coord.new();
+      tc.set_latlon(flat, flon, falt);  
+      var rawdistance = oc.distance_to(tc);
+      var headingtrue = oc.course_to(tc);
+      var leftrightnorm = headingtrue - getprop("/orientation/heading-deg"); 
+      var scaledrange = rawdistance * M2NM;
+      scaledrange = scaledrange / getprop("controls/PRF/range");
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/range",rawdistance * M2NM);
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/scaledrange",scaledrange);
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/heading",headingtrue);
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/orientation",fhdg);
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/lrnorm",leftrightnorm);
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/callsign",getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign"));
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/alt",getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft")); # 1 for 1,000 10 for 10,000 and so on
+    } else {
+      setprop("controls/PRF/friend[" ~ frndct ~ "]/istracked",0);
     }
-    setprop("controls/PRF/friend["~ mpid ~"]/heading",ans);
-      #
-      # Range
-      # WIP Make own HSD Range
-      var range = getprop("/ai/models/multiplayer[" ~ mpid ~ "]/radar/range-nm");
-      if (range > 4.75) {
-        range = 4.75;
-      }
-      if (getprop("controls/PRF/range") == 5){
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range);
-      }
-      if (getprop("controls/PRF/range") == 10){
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 2);
-      }
-      if (getprop("controls/PRF/range") == 20){
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 4);
-      }
-      if (getprop("controls/PRF/range") == 40){
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 6);
-      }
-      if (getprop("controls/PRF/range") == 60){
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 16);
-      }
-      if (getprop("controls/PRF/range") == 160){ # WOWZErange
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 30);
-      }
-      if (getprop("controls/PRF/range") == 360){ # WOWZErange
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/range",range / 30);
-      }
-      # Callsign
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/callsign",getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign"));
-      setprop("controls/PRF/friend[" ~ mpid ~ "]/alt",getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft") / 1000); # 1 for 1,000 10 for 10,000 and so on
+    frndct = frndct + 1;
   }
 }
 
