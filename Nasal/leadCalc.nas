@@ -4,6 +4,10 @@ var gunPitch = 2; # Note that there are less calculations if gunPitch is == 0, s
 var bulletMass = 0.1; # 0.1KG
 var bulletArea = 0.000314159265359;
 
+var gunOffsetx = -0.602568;
+var gunOffsety = 1.50131;
+var gunOffsetz = -0.512631;
+
 # Simulation
 var grav = 9.80665;
 var density = getprop("/environment/density-slugft3");
@@ -138,6 +142,19 @@ var predictIntercept = func() {
         myAircraftVel[1] * FT2M,
         myAircraftVel[2] * FT2M);
 
+    var gunOffset = gunsim.calcOffset(gunOffsetx,
+                                      gunOffsety,
+                                      gunOffsetz,
+                                      myAircraftOrientation[0] * D2R,
+                                      myAircraftOrientation[1] * D2R,
+                                      myAircraftOrientation[2] * D2R,
+                                      myAircraftPos.lat() * D2R,
+                                      myAircraftPos.lon() * D2R);
+
+    var gunx1 = myAircraftPos.x() + gunOffset[0];
+    var gunx2 = myAircraftPos.y() + gunOffset[1];
+    var gunx3 = myAircraftPos.z() + gunOffset[2];
+
     # Find where the bullet will intercept the plane
     var distToAircraft = math.max(myAircraftPos.direct_distance_to(targetAircraftPos), 0.1);
     var dx = targetAircraftPos.x() - myAircraftPos.x();
@@ -158,7 +175,7 @@ var predictIntercept = func() {
     var timeToIntercept = distToAircraft / closingSpeedBullet;
 
     var intercept = findTargetFuture(targetAircraftPos.x(), targetAircraftPos.y(), targetAircraftPos.z(), timeToIntercept);
-    var distToIntercept = calcDist(intercept[0], intercept[1], intercept[2], myAircraftPos.x(), myAircraftPos.y(), myAircraftPos.z())[0];
+    var distToIntercept = calcDist(intercept[0], intercept[1], intercept[2], gunx1, gunx2, gunx3)[0];
 
     var aimpoint = intercept;
 
@@ -176,9 +193,9 @@ var predictIntercept = func() {
     var bulletDist = 0;
     var bulletTime = 0;
 
-    var bulletx1 = myAircraftPos.x();
-    var bulletx2 = myAircraftPos.y();
-    var bulletx3 = myAircraftPos.z();
+    var bulletx1 = gunx1;
+    var bulletx2 = gunx2;
+    var bulletx3 = gunx3;
 
     var bulletv1 = initVelx1;
     var bulletv2 = initVelx2;
@@ -206,7 +223,7 @@ var predictIntercept = func() {
         bulletx2 += bulletv2 * timeStep;
         bulletx3 += bulletv3 * timeStep;
 
-        bulletDist = calcDist(bulletx1, bulletx2, bulletx3, myAircraftPos.x(), myAircraftPos.y(), myAircraftPos.z())[0];
+        bulletDist = calcDist(bulletx1, bulletx2, bulletx3, gunx1, gunx2, gunx3)[0];
         bulletTime += timeStep;
     }
 
@@ -293,5 +310,5 @@ var start = func {
     }
 }
 
-setlistener("controls/armament/master-arm", start);
+setlistener("/controls/armament/master-arm", start);
 setlistener("/controls/armament/stick-selector", start);

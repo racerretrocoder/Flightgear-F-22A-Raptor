@@ -4,17 +4,21 @@
   <M61A2>
     <name>M61A2</name>
 
+    
     <!-- Aero -->
     <velocity>1050</velocity>                                       <!-- In Meters/sec -->
     <weight>0.1</weight>                                            <!-- In Kg -->
     <area>0.000314159265359</area>                                  <!-- Area in M^2 -->
     <cd>0.295</cd>                                                  <!-- Coefficient of drag -->
-
+    
     <!-- Tracers -->                                
     <tracerfreq>5</tracerfreq>                                      <!-- Show a tracer model every # of bullets. (0 for no tracers) -->
-
+    
     <!-- Positioning -->                                
     <gunpitch>2</gunpitch>                                          <!-- The pitch of the gun in degrees -->
+    <offsetx>-0.602568</offsetx>                                    <!-- Offset from aircraft origin in m of the gun -->
+    <offsety>1.50131</offsety>                                      <!-- Offset from aircraft origin in m of the gun -->
+    <offsetz>-0.512631</offsetz>                                    <!-- Offset from aircraft origin in m of the gun -->
 
     <!-- Misc -->                               
     <delay>0.01</delay>                                             <!-- The delay in seconds between firing bullets -->

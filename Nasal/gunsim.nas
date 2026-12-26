@@ -23,8 +23,29 @@ var mToFt = func (m){
     return m * M2FT;
 };
 
-var calcOffset = func (offsetx, offsety, offsetz, heading, pitch, roll) {
+var calcOffset = func (offsetx, offsety, offsetz, latRad, lonRad, heading, pitch, roll) {
+    # Precompute for faster math:
+    var slat = math.sin(latRad);
+    var slon = math.sin(lonRad);
+    var clat = math.cos(latRad);
+    var clon = math.cos(lonRad);
 
+    var spit = math.sin(pitch);
+    var shed = math.sin(heading);
+    var srol = math.sin(roll);
+    var cpit = math.cos(pitch);
+    var ched = math.cos(heading);
+    var crol = math.cos(roll);
+
+    var xn = -offsetx * (cpit * ched) + offsety * (srol * spit * ched - crol * shed) - offsetz * (crol * spit * ched + srol * shed);
+    var xe = -offsetx * (cpit * shed) + offsety * (srol * spit * shed + crol * ched) - offsetz * (crol * spit * shed - srol * ched);
+    var xu = -offsetx * (spit) - offsety * (srol * cpit) + offsetz * (crol * cpit);
+
+    var offsetx1 = xu * clat * clon - xn * slat * clon - xe * slon;
+    var offsetx2 = xu * clat * slon - xn * slat * slon + xe * clon;
+    var offsetx3 = xu * slat + xn * clat;
+
+    return [offsetx1, offsetx2, offsetx3];
 };
 
 var findVelComponents = func (pitch, heading, roll, gunPitch, speed, latRad, lonRad, planevn, planeve, planevu){
@@ -388,6 +409,18 @@ var bullet = {
         bullet.bulletPos = geo.Coord.new();
         bullet.bulletPos.set(geo.aircraft_position());
 
+        # Apply offsets
+        var offsets = calcOffset(node.getValue("offsetx"),
+                                node.getValue("offsety"),
+                                node.getValue("offsetz"),
+                                bullet.bulletPos.lat() * D2R,
+                                bullet.bulletPos.lon() * D2R,
+                                planeOrientation[0] * D2R,
+                                planeOrientation[1] * D2R,
+                                planeOrientation[2] * D2R);
+
+        bullet.bulletPos.set_xyz(bullet.bulletPos.x() + offsets[0], bullet.bulletPos.y() + offsets[1], bullet.bulletPos.z() + offsets[2]);
+
         # Init bullet aero
         var bulletSpeed = node.getValue("velocity");
         bullet.bulletMass = node.getValue("weight");
@@ -426,9 +459,9 @@ var bullet = {
         var tracerFrequency = node.getValue("tracerfreq");
 
         if (math.mod(bullet.bulletNum, tracerFrequency) == 0) {
-            bullet.model = bullet3D(planePos[0],
-                                    planePos[1],
-                                    planePos[2],
+            bullet.model = bullet3D(bullet.bulletPos.lat(),
+                                    bullet.bulletPos.lon(),
+                                    mToFt(bullet.bulletPos.alt()),
                                     planeOrientation[0],
                                     planeOrientation[1],
                                     planeOrientation[2],
