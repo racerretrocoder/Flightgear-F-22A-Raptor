@@ -1369,8 +1369,15 @@ var repairYasim = func {
     }
 
     resetHitpointsGunsim();
-  f22.lMaxWingG = f22.normMaxWingG;
-  f22.rMaxWingG = f22.normMaxWingG;
+
+  # User has created their own repair function to repair custom damage.
+  # Requires the same namespace as the custom damage function
+  if (gunsim_custom_damage_path != nil or gunsim_custom_damage_path != "") {
+    # Required damage function name: gunsimRepairControl()
+    # Required arguments: none
+    var namespace = globals[gunsim_custom_damage_path];
+    call(namespace["gunsimRepairControl"], nil, namespace);
+  }
 }
 
 var setupYasimEngines = func {
@@ -1664,8 +1671,15 @@ var re_init = func (node) {
   }
 
   resetHitpointsGunsim();
-  f22.lMaxWingG = f22.normMaxWingG;
-  f22.rMaxWingG = f22.normMaxWingG;
+
+  # User has created their own repair function to repair custom damage.
+  # Requires the same namespace as the custom damage function
+  if (gunsim_custom_damage_path != nil or gunsim_custom_damage_path != "") {
+    # Required damage function name: gunsimRepairControl()
+    # Required arguments: none
+    var namespace = globals[gunsim_custom_damage_path];
+    call(namespace["gunsimRepairControl"], nil, namespace);
+  }
 }
 
 #==================================================================

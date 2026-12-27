@@ -1618,8 +1618,6 @@ var repair = func{
 
 }
 
-
-
 #eject
 
 #    
@@ -2897,15 +2895,21 @@ var gunsimDamageControl = func(stdHitpointsGunsim) {
       if (system == "lWing" and sys.hitpoints < sys.trigger) {
         print("damaging left wing!");
         print(f22.lMaxWingG);
-        f22.lMaxWingG = math.max(1, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["lWing"].hitpoints / stdHitpointsGunsim["lWing"].trigger) + 1);
+        f22.lMaxWingG = math.max(-3, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["lWing"].hitpoints / stdHitpointsGunsim["lWing"].trigger) + 1);
       }
       if (system == "rWing" and sys.hitpoints < sys.trigger) {
         print("damaging right wing!");
         print(f22.rMaxWingG);
-        f22.rMaxWingG = math.max(1, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["rWing"].hitpoints / stdHitpointsGunsim["rWing"].trigger) + 1);
+        f22.rMaxWingG = math.max(-3, (f22.normMaxWingG - 1) * (stdHitpointsGunsim["rWing"].hitpoints / stdHitpointsGunsim["rWing"].trigger) + 1);
       }
     }
   }
+}
+
+var gunsimRepairControl = func{
+  f22.repair();
+  f22.lMaxWingG = f22.normMaxWingG;
+  f22.rMaxWingG = f22.normMaxWingG;
 }
 
 var dpause = func() { # damage pause
