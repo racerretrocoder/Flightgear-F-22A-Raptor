@@ -2409,23 +2409,27 @@ var cursor = func {
       setprop("controls/radar/cursorz", getprop("controls/radar/cursorz") + 0.0008);
     }
   } else {
+    # Degrees
     if (getprop("controls/radar/cursor-x") == 1) {
-      setprop("controls/PRF/cursorx", getprop("controls/PRF/cursorx") + 0.0003);
+      setprop("controls/PRF/cursorx", getprop("controls/PRF/cursorx") + getprop("controls/PRF/cursorspeedx"));
     }
     if (getprop("controls/radar/cursor-x") == -1) {
-      setprop("controls/PRF/cursorx", getprop("controls/PRF/cursorx") - 0.0003);
-      if (getprop("controls/PRF/cursorx") > 0.2) {
-        setprop("controls/PRF/cursorx", 0);
-      }
-      if (getprop("controls/PRF/cursorx") < -0.2) {
-        setprop("controls/PRF/cursorx", 0);
-      }
+      setprop("controls/PRF/cursorx", getprop("controls/PRF/cursorx") - getprop("controls/PRF/cursorspeedx"));
+      #if (getprop("controls/PRF/cursorx") > 359.9) {
+      #  setprop("controls/PRF/cursorx", 0);
+      #}
+      #if (getprop("controls/PRF/cursorx") < -359.9) {
+      #  setprop("controls/PRF/cursorx", 0);
+      #}
     }
     if (getprop("controls/radar/cursor-z") == 1) {
-      setprop("controls/PRF/cursorz", getprop("controls/PRF/cursorz") - 0.0008);
+      setprop("controls/PRF/cursorz", getprop("controls/PRF/cursorz") - getprop("controls/PRF/cursorspeedz"));
+      if (getprop("controls/PRF/cursorz") < 0) {
+        setprop("controls/PRF/cursorz", 0); # Dont allow for negitive range
+      }
     }
     if (getprop("controls/radar/cursor-z") == -1) {
-      setprop("controls/PRF/cursorz", getprop("controls/PRF/cursorz") + 0.0008);
+      setprop("controls/PRF/cursorz", getprop("controls/PRF/cursorz") + getprop("controls/PRF/cursorspeedz"));
     }
   }
 }
