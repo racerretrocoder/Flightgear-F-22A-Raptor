@@ -777,7 +777,7 @@ setprop("instrumentation/datalink/lastcallsign", "No Data");
 var dlnk_timer = maketimer(3.5, dlink_loop);
 var dlnk_timercontact = maketimer(0.1, dlink_loopcontacts);
 var dlnk_timerfriends = maketimer(0.1, dlink_loopfriends);
-var circle_timer = maketimer(0.1, samthreats_loop);
+var circle_timer = maketimer(0, samthreats_loop);
 dlnk_timer.start();
 dlnk_timercontact.start();
 dlnk_timerfriends.start();
