@@ -1,7 +1,14 @@
-Sample DTC File
+This is a Sample DTC File for FlightGears F-22A Raptor
+A DTC File allows you to load custom settings into your F-22A. Including some custom settings inwhich you cannot change yourself in the cockpit. Such as the chaff/flare programs
+
 For Windows 7, Place DTC Files in C:\Users\<Your User Folder>\AppData\Roaming\flightgear.org\Export  
+
 so that flightgear can read them and you can load a DTC from that folder
+
 This is the Example DTC File for the F-22A Raptor, Filename: README_ABOUT_DTC'S.RAPTORDTC
+
+HOW TO MAKE YOUR OWN .RAPTORDTC FILES:
+
 DTC Syntax: Every command must have a ": " colon and a space at the end. this tells DTC.nas that the command has been recivied clearly. without a new line
 You can also have comments placed a few spaces after the command if you so desire
 For example:
@@ -21,22 +28,20 @@ The F-22A is ignoring all these lines unless it finds RAPTORDTC: at the start of
 
 
 RAPTORDTC:                 Start DTC Code
-DTCDESC:                   Give a DTC Description (To mostlikely display on the MFDs)
-Sample DTC File: <--btw That space next to the colon is important! (the description)
-SCREENLOG:                 Get ready to send a message
+DTCDESC:                   Enter Description mode (To display DTC information on the DTC page on MFDs)
+Sample DTC File: <--btw That space next to the colon is important!  This line sets the discription to Sample DTC File. it will show on the DTC page on an MFD
+SCREENLOG:                 Get ready to send a message to the user
 Hello from the DTC Cart!:  Send a message
-
 
 DLINK:                     Enter Datalink Config
 CODE:                      Enter Code change mode
-1234:                      Datalink changes to 1234
-
+1234:                      Datalink changes to 1234 (And auto exit datalink config)
 
 BINGO:                     Enter Bingo fuel mode (exit Datalink config too)
-2500:                      Change Bingo FUEL
+2500:                      Change Bingo FUEL (And auto exit bingofuel mode)
 
 
-CMDS:                      Custom Chaff flare settings
+CMDS:                      Custom Chaff flare settings   Ill explain these more in depth later
 PRGM1:                     First program
 Test DTC Program:          Program name
 1:                         Chaff/flare prgm data (see cms.nas for data variables)
@@ -49,7 +54,10 @@ Test DTC Program:          Program name
 8:                         Chaff/flare prgm data (see cms.nas for data variables)
 9:                         Chaff/flare prgm data (see cms.nas for data variables)
 10:                        Chaff/flare prgm data (see cms.nas for data variables)
+
 OTHERDATA:     (this is an unknown command) Also: Random invalid commands (or comments like these) Will not interfere with the DTC. So comment on your cart's all you want!
+
+
 PRGM2:                     Start listening for PRGM2
 Second Test DTC Program:   PRGM2 name
 1: 
@@ -62,7 +70,7 @@ Second Test DTC Program:   PRGM2 name
 8: 
 9: 
 10: 
-PRGM5:             Editing program 7
+PRGM5:             Editing program 5
 NONONONONO!:      Name
 1: 
 1: 
@@ -74,10 +82,9 @@ NONONONONO!:      Name
 1:
 1: 
 1:
-You can have 4 CMS programs on 1 dtc!
- PRGM3 and PRGM4
+ You can have all 5 CMS programs on 1 dtc!
 
- Set the KY-58
+ This Sets the KY-58 Secure MPChat settings
 
 KY58: 
 C:      Mode  (P,C,LD,RV) LD and RV have encryption and require the cipher key
@@ -87,11 +94,33 @@ ON:     State (OFF,ON,TD)
 
 
 
-SCREENLOG:
-This is a sample Datacartridge. Take a look at the comments in this file to learn how to make one of your own!: 
+SCREENLOG: Lets send the user one more message
+This is a sample Datacartridge. Take a look in this file, and at the comments in this file to learn how to make one of your own!: 
+
+
+SIT Information can have steerpoints, Threat circles (radar ranges/danger areas/ restricted airspace what ever) and can be what ever color you want
+THREAT: Threat circles
+2:           Ammount of circles, we have 2 circles defined here. Each circle requires also the following Information:
+TESTCIRCLE1:  A Name 
+32.361390:   A latitude
+-64.663269:  A longitude
+0:           Altitude in meters from sealevel (Optional, just set it to 0 if you dont care) 
+255,0,0:     Circle color (to show on screen) must be in RRR,GGG,BBB formate from 0-255 (255,255,255) would be white, 
+5:           Circle Radius    The next lines are for the second circle
+TESTCIRCLE2:
+32.361390: 
+-64.663269:
+0:         
+255,0,0:   
+10:         The second circle is twice as big as the first one. the first 1 fits inside the second 1. radius of 5nm fits in a radius of 10nm
+END:        DTC.nas expects an "END" at the end of the threat definitions just to actually confirm that it has ended.         
+
 RAPTORDTC:           Allways have this at the end to stop reading the DTC further.
 
-And that it! simple really. 
-More features coming soon! i just need an idea
+And that it for my custom DTC Programming Language! simple really.
+If you need help. please ask me! (Phoenix) as i would gladly explain how to make one, and how it works, or how you can create your own DTC system for your own aircraft aswell! 
 
-I have included a small python script that can help you automatically create a DTC. Its even compiled into an EXE for easy accessability (Python 3.10 Windows 10 and up)
+More features are hear! Just wait till the code is ready!
+
+I have included a small python script that can help you automatically create a DTC.
+Though it is outdated and doesnt give you the ability to use much of the features here, its better if you edit file yourself by hand
