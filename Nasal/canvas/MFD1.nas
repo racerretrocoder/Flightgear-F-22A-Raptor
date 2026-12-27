@@ -105,6 +105,7 @@ jdam.setVisible(0);
 var lables = tlg.createChild("group", "ae");
   # FCR
 var FCR = tlg.createChild("group", "ae");
+var FCRMAIN = mfd.createGroup(); # 1024x1024 group 
   # SMS
 var SMS = tlg.createChild("group", "ae");
   # RWR
@@ -865,6 +866,7 @@ var update = func() {
   }
   if ((getprop(mfdval)) == 6) { # FUEL
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        ENG.setVisible(0);
 ENGPT.setVisible(0);
        RWR.setVisible(0);
@@ -911,7 +913,8 @@ wepnameinfoc.setText("");
 SIT.setVisible(0);
     ENG.setVisible(0);
 ENGPT.setVisible(0);
-    FCR.setVisible(1); # engage the fcr 
+    FCR.setVisible(1);
+FCRMAIN.setVisible(1); # engage the fcr 
     adi.setCenter(375,585);
     # ok heres the deal on rotation, math.pi is 360 deg, So pi and -pi will result in the same thing, a 360 turn clockwise and counter-clockwise.
     var rolldeg = getprop("orientation/roll-deg");
@@ -1041,6 +1044,7 @@ ENGPT.setVisible(0);
        RWR.setVisible(0);
 SIT.setVisible(0);
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        SMS.setVisible(0);
        FLT.setVisible(0);
        r1.setText("DTC");
@@ -1057,6 +1061,7 @@ SIT.setVisible(0);
   } elsif (getprop(mfdval) == 1) {
        # SMS
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        ENG.setVisible(0);
 ENGPT.setVisible(0);
        RWR.setVisible(0);
@@ -1134,6 +1139,7 @@ SIT.setVisible(0);
        RWR.setVisible(0);
        SIT.setVisible(1);
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        WEAPONS.setVisible(0);
        SMS.setVisible(0);
        FLT.setVisible(0);
@@ -1274,6 +1280,7 @@ SIT.setVisible(0);
   } elsif (getprop(mfdval) == 9) {
        # SMS --> CMS
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        SMS.setVisible(1);
        wepname.setText("");
 wepnameinfoa.setText("");
@@ -1330,6 +1337,7 @@ wepnameinfoc.setText("");
 
   } elsif (getprop(mfdval) == 5) { 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     SMS.setVisible(0);
     WEAPONS.setVisible(0);
     ENG.setVisible(0);
@@ -1348,6 +1356,7 @@ ENGPT.setVisible(0);
     l5.setText("");   
   } elsif (getprop(mfdval) == 4) { # FLT 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     SMS.setVisible(0);
     WEAPONS.setVisible(0);
     ENG.setVisible(0);
@@ -1371,6 +1380,7 @@ SIT.setVisible(0);
     flp.setText("FLAPS: " ~ sprintf("%d",getprop("fdm/jsbsim/fcs/flap-pos-deg")) ~ "");
   } elsif (getprop(mfdval) == 7) { # ENG 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     SMS.setVisible(0);
     WEAPONS.setVisible(0);
     RWR.setVisible(0);
@@ -1404,6 +1414,7 @@ SIT.setVisible(0);
   } else {
     #print("No FCR Screen");
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
 
   }
   #print("End of update loop");
@@ -1415,7 +1426,7 @@ var init = setlistener("/sim/signals/fdm-initialized", func() {
   removelistener(init); # only call once
   if (getprop("sim/signals/fdm-initialized") == 1) {
      var therwr = rwrs.RWRCanvas.new("RWRCanvas", RWR, [375,585/2],768);
-     timer = maketimer(0, func therwr.update());
+     timer = maketimer(0.5, func therwr.update());
      timer.start();
    }
   update();

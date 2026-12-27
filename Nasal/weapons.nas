@@ -101,7 +101,7 @@ var multishot = func() {
 }
 
 var multishotreset = func() {
-    screen.log.write("Multishot Reset and disabled");
+    screen.log.write("Multishot Reset!");
     setprop("controls/armament/multishot/callsign1","");
     setprop("controls/armament/multishot/callsign2","");
     setprop("controls/armament/multishot/callsign3","");
@@ -111,8 +111,8 @@ var multishotreset = func() {
     setprop("controls/armament/multishot/callsign7","");
     setprop("controls/armament/multishot/callsign8","");
     setprop("controls/armament/multishot/numcallsign",8);
-    setprop("controls/armament/multishotstate",0);
-    setprop("controls/armament/multishot/message","Multishot Disabled");
+    setprop("controls/armament/multishotstate",1);
+    setprop("controls/armament/multishot/message","Multishot Enabled");
 }
 var multishotprev = func() {
     var numcallsign = getprop("controls/armament/multishot/numcallsign");

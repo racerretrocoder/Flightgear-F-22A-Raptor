@@ -102,6 +102,7 @@ jdam.setVisible(0);
 var lables = tlg.createChild("group", "ae");
   # FCR
 var FCR = tlg.createChild("group", "ae");
+var FCRMAIN = mfd.createGroup(); # 1024x1024 group 
   # SMS
 var SMS = tlg.createChild("group", "ae");
   # RWR
@@ -422,28 +423,33 @@ var lockedplane = FCR.createChild("text", "radaeae")
        .setColor(0,1,0)             
        .setText("APG-77 v342");    
 # fcr blippies
-var blip1 = FCR.createChild("path");
-var blip2 = FCR.createChild("path");
-var blip3 = FCR.createChild("path");
-var blip4 = FCR.createChild("path");
-var blip5 = FCR.createChild("path");
-var blip6 = FCR.createChild("path");
-var blip7 = FCR.createChild("path");
-var blip8 = FCR.createChild("path");
-var blip9 = FCR.createChild("path");
-var blip10 = FCR.createChild("path");
-var blip11 = FCR.createChild("path");
-var blip12 = FCR.createChild("path");
-var blip13 = FCR.createChild("path");
-var blip14 = FCR.createChild("path");
-var blip15 = FCR.createChild("path");
-var blip16 = FCR.createChild("path");
-var blip17 = FCR.createChild("path");
-var blip18 = FCR.createChild("path");
-var blip19 = FCR.createChild("path");
-var blip20 = FCR.createChild("path");
+
+
+
+var blip1 = FCR.createChild("path");var spblip1 = FCRMAIN.createChild("path");
+var blip2 = FCR.createChild("path");var spblip2 = FCRMAIN.createChild("path");
+var blip3 = FCR.createChild("path");var spblip3 = FCRMAIN.createChild("path");
+var blip4 = FCR.createChild("path");var spblip4 = FCRMAIN.createChild("path");
+var blip5 = FCR.createChild("path");var spblip5 = FCRMAIN.createChild("path");
+var blip6 = FCR.createChild("path");var spblip6 = FCRMAIN.createChild("path");
+var blip7 = FCR.createChild("path");var spblip7 = FCRMAIN.createChild("path");
+var blip8 = FCR.createChild("path");var spblip8 = FCRMAIN.createChild("path");
+var blip9 = FCR.createChild("path");var spblip9 = FCRMAIN.createChild("path");
+var blip10 = FCR.createChild("path");var spblip10 = FCRMAIN.createChild("path");
+var blip11 = FCR.createChild("path");var spblip11 = FCRMAIN.createChild("path");
+var blip12 = FCR.createChild("path");var spblip12 = FCRMAIN.createChild("path");
+var blip13 = FCR.createChild("path");var spblip13 = FCRMAIN.createChild("path");
+var blip14 = FCR.createChild("path");var spblip14 = FCRMAIN.createChild("path");
+var blip15 = FCR.createChild("path");var spblip15 = FCRMAIN.createChild("path");
+var blip16 = FCR.createChild("path");var spblip16 = FCRMAIN.createChild("path");
+var blip17 = FCR.createChild("path");var spblip17 = FCRMAIN.createChild("path");
+var blip18 = FCR.createChild("path");var spblip18 = FCRMAIN.createChild("path");
+var blip19 = FCR.createChild("path");var spblip19 = FCRMAIN.createChild("path");
+var blip20 = FCR.createChild("path");var spblip20 = FCRMAIN.createChild("path");
 
 var bliparray = [blip1,blip2,blip3,blip4,blip5,blip6,blip7,blip8,blip9,blip10,blip11,blip12,blip13,blip14,blip15,blip16,blip17,blip18,blip19,blip20]; # really bad, but untill i learn a better way, this works xdd
+var spbliparray = [spblip1,spblip2,spblip3,spblip4,spblip5,spblip6,spblip7,spblip8,spblip9,spblip10,spblip11,spblip12,spblip13,spblip14,spblip15,spblip16,spblip17,spblip18,spblip19,spblip20]; # really bad, but untill i learn a better way, this works xdd
+
 # render the blips early
 for(var ae = 0; ae < 20; ae += 1) {
        bliparray[ae].moveTo(375, 580) #
@@ -453,7 +459,17 @@ for(var ae = 0; ae < 20; ae += 1) {
        # now hide it
        bliparray[ae].setVisible(0);
 }
+for(var ae = 0; ae < 20; ae += 1) {
+       spbliparray[ae].moveTo(512, 512) #
+              .lineTo(512, 532) # draw vertical line
+              .set("stroke", "rgba(255,255,0,1)") 
+              .set("stroke-width", 3)
+              .moveTo(512 - 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 + 10, 512)
+              .arcSmallCWTo(10, 10, 0, 512 - 10, 512);
+       spbliparray[ae].setVisible(0);
 
+}
 # SIT
 var SIT = mfd.createGroup(); # 1024x1024 group 
 SIT.setScale(1,1);
@@ -870,6 +886,7 @@ var update = func() {
   }
 if ((getprop(mfdval)) == 6) { # FUEL
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        ENG.setVisible(0);
 ENGPT.setVisible(0);ENGPT.setVisible(0);
        RWR.setVisible(0);
@@ -915,7 +932,8 @@ wepnameinfoc.setText("");
 SIT.setVisible(0);
     ENG.setVisible(0);
 ENGPT.setVisible(0);
-    FCR.setVisible(1); # engage the fcr 
+    FCR.setVisible(1);
+FCRMAIN.setVisible(1); # engage the fcr 
     adi.setCenter(375,585);
     
     # ok heres the deal on rotation, math.pi is 360 deg, So pi and -pi will result in the same thing, a 360 turn clockwise and counter-clockwise.
@@ -1006,6 +1024,24 @@ ENGPT.setVisible(0);
                      bliparray[i].setVisible(1);
                      var locx = getprop("instrumentation/radar2/marker/mark["~i~"]/location-x"); # this is -10 to 10 btw
                      var locz = getprop("instrumentation/radar2/marker/mark["~i~"]/range"); # the range is 0 - 10
+                     # New code:
+                     var radcs = getprop("instrumentation/radar2/marker/mark["~i~"]/callsign");
+                     if (getprop("/instrumentation/radar/lock2") != 0 and f22.checklockedcallsigns(radcs)) {
+                            var mpid = getprop("instrumentation/radar2/marker/mark["~i~"]/mpid");
+                            var fori = getprop("/ai/models/multiplayer[" ~ i ~ "]/orientation/true-heading-deg");
+                            # This boi is being locked. 
+                            # lets show a more detailed blip on him xd
+                            spbliparray[i].setVisible(1);
+                            scaledX = misc.scalenum(locx, -10, 10, -315, 315) * 1.3333333; #  yae
+                            scaledZ = misc.scalenum(-locz, 0, -10, -355, 355) * 1.3333333; #   ae
+                            scaledZ = (355 - scaledZ) - (355 / 2) - (355 / 4) - (355 / 8); #   ae, ae, ae??   yae! thingy thingy thingy ae thingy ae thingy nae.   nae.    ...  nae. turns out you have to subtract half of the screen instead of adding it
+                            spbliparray[i].setCenter(512,512);
+                            spbliparray[i].setTranslation(scaledX,scaledZ); # ae
+                            spbliparray[i].setRotation((fori - getprop("/orientation/heading-deg") + 180)*D2R); # i think?
+                            
+                     } else {
+                            spbliparray[i].setVisible(0);
+                     }
                      if (locx == nil) {
                             locx = 0;
                      }
@@ -1034,6 +1070,7 @@ ENGPT.setVisible(0);
                      bliparray[i].setTranslation(scaledX,scaledZ); # ae
               } else {
                      # disappeared
+                     spbliparray[i].setVisible(0);
                      bliparray[i].setVisible(0);
                      bliparray[i].setTranslation(0,0);
               }
@@ -1046,6 +1083,7 @@ ENGPT.setVisible(0);
        RWR.setVisible(0);
 SIT.setVisible(0);
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        WEAPONS.setVisible(0);
        SMS.setVisible(0);
        FLT.setVisible(0);
@@ -1068,6 +1106,7 @@ SIT.setVisible(0);
        RWR.setVisible(0);
        SIT.setVisible(1);
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        WEAPONS.setVisible(0);
        SMS.setVisible(0);
        FLT.setVisible(0);
@@ -1208,6 +1247,7 @@ SIT.setVisible(0);
   } elsif (getprop(mfdval) == 1) {
        # SMS
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        ENG.setVisible(0);
        ENGPT.setVisible(0);
        RWR.setVisible(0);
@@ -1281,6 +1321,7 @@ SIT.setVisible(0);
   } elsif (getprop(mfdval) == 9) {
        # SMS --> CMS
        FCR.setVisible(0);
+FCRMAIN.setVisible(0);
        SMS.setVisible(1);
        wepname.setText("");
 wepnameinfoa.setText("");
@@ -1337,6 +1378,7 @@ wepnameinfoc.setText("");
 
   } elsif (getprop(mfdval) == 5) { 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     SMS.setVisible(0);
     WEAPONS.setVisible(0);
     ENG.setVisible(0);
@@ -1355,6 +1397,7 @@ ENGPT.setVisible(0);
     l5.setText("");   
   } elsif (getprop(mfdval) == 4) { 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     WEAPONS.setVisible(0);
     SMS.setVisible(0);
     ENG.setVisible(0);
@@ -1378,6 +1421,7 @@ SIT.setVisible(0);
     flp.setText("FLAPS: " ~ sprintf("%d",getprop("fdm/jsbsim/fcs/flap-pos-deg")) ~ "");
   } elsif (getprop(mfdval) == 7) { # ENG 
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
     SMS.setVisible(0);
     WEAPONS.setVisible(0);
     RWR.setVisible(0);
@@ -1411,6 +1455,7 @@ SIT.setVisible(0);
   } else {
     #print("No FCR Screen");
     FCR.setVisible(0);
+FCRMAIN.setVisible(0);
   }
   #print("End of update loop");
   settimer(func update(), 0);
@@ -1421,7 +1466,7 @@ var init = setlistener("/sim/signals/fdm-initialized", func() {
   removelistener(init); # only call once
   if (getprop("sim/signals/fdm-initialized") == 1) {
      var therwr = rwrs.RWRCanvas.new("RWRCanvas", RWR, [375,585/2],768);
-     timer = maketimer(0, func therwr.update());
+     timer = maketimer(0.5, func therwr.update());
      timer.start();
    }
   update();

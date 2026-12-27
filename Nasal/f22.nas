@@ -1893,6 +1893,21 @@ var cursorclick = func() {
       screen.log.write(lockablecallsigns);
     } else {
       lockuntill(lockablecallsigns);
+      # Multishot int
+      if (getprop("controls/armament/multishot/message") == "Multishot Enabled") {
+        for(var i = 0; i < 9; i += 1) {
+          var multi = i + 1;
+          if (getprop("controls/armament/multishot/callsign" ~ multi ~ "") == lockablecallsigns) {
+            # Dont add an already existing CS
+            break;
+          }
+          if (getprop("controls/armament/multishot/callsign" ~ multi ~ "") == "") { 
+            setprop("controls/armament/multishot/callsign" ~ multi ~ "", lockablecallsigns);
+            # Add one, not all of them
+            break;
+          }
+        }
+      }
     }
   } elsif (getprop("controls/cursorscreen") == 1) {
     # PRF
@@ -1975,6 +1990,7 @@ var updatemkr = func() {
       #var inrange = getprop("/instrumentation/radar2/targets/multiplayer[" ~ mpid ~ "]/display");
       if (getprop("/instrumentation/radar2/targets/multiplayer[" ~ mpid ~ "]/display") == 1){
       setprop("instrumentation/radar2/marker/mark[" ~ mpid ~ "]/display",getprop("/instrumentation/radar2/targets/multiplayer[" ~ mpid ~ "]/display"));
+      setprop("instrumentation/radar2/marker/mark[" ~ mpid ~ "]/mpid",mpid); # For refernse later
       #
       # Range
       # 
@@ -2931,9 +2947,9 @@ wingtimer = maketimer(0.1, wingloop);
 wingtimer.start();
 gwingloop = maketimer(0.3, gwing);
 gwingloop.start();
-
-multilocktimer = maketimer(0.3, automultilock);
-multilocktimer.start();
+# Not used anymore. FCR cursor is used instead lol
+#multilocktimer = maketimer(0.3, automultilock);
+#multilocktimer.start();
 updatehudtimer = maketimer(0.1,hudupdate);
 updatehudtimer.start();
 engsmoke = maketimer(0.1,engint);
@@ -3175,6 +3191,31 @@ var missilehit = func() {
     }
   }
 }
+
+
+var checklockedcallsigns = func(callsign) {
+  # Checks 1 (one) callsign. if its locked up on multishot or FCR lol
+  # step 1: simple, primary radar lock check
+  if (1 == 1) {
+    if (callsign == getprop("controls/radar/lockedcallsign")) {
+      return 1; # Done!
+    }
+  }
+  # step 2: check multishot list
+  # bit more work we have to do lol
+  # Check MS
+  for(var i = 0; i < 8; i += 1) {
+    var multi = i + 1;
+    if (getprop("controls/armament/multishot/callsign" ~ multi ~ "") != nil) {
+      var msc = getprop("controls/armament/multishot/callsign" ~ multi ~ "");
+      if (msc == callsign) {
+        return 1; # Target is locked up!
+      }
+    }
+  }
+  return 0; # Failed.
+}
+  
 
 
 
