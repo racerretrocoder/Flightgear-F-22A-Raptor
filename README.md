@@ -1,8 +1,13 @@
-# Lockheed Martin F-22A Raptor
+# Lockheed Martin F-22A Raptor (For Flightgear)
+# The worlds most realistic open source F-22A Simulator. 
+Complete with a custom fully functional Fly-by-wire flight controller (Main with rates and offset/deg). Functional thrust vectoring
+To top it off with aerodynamic moments from the American Institute of Aeronautics and Astronautics and a series of Wind tunnel tests (NASA's wind tunnel data is modeled here.)
+# Aero Reference: AIAA-99-4015, (Authored by William J. Gillard).
+https://arc.aiaa.org/doi/abs/10.2514/6.1999-4015 (Not a direct download. This is a preview)
 
 ![image](/Screenshots/pic.png)
-This is the F-22 add-on for FlightGear!
-If you need help: You can join our Discord server temporarily if you want: https://discord.gg/B9WWFcwY2V
+For the FlightGear Open Source Flight Simulator! (OSFS)
+If you need help: You can join our Discord server temporarily if you want: https://discord.gg/B9WWFcwY2V OR Create an Issue in this repository
 
 ## Installation:
 
@@ -16,9 +21,8 @@ Then, launch FlightGear, go to the Add-ons tab and add the aircraft folder to th
 Say you stored your airplane in `home/Documents/(CustomAircraftFolder)/F-22`.
 Now add the `CustomAircraftFolder` to `Additional aircraft folders` in FlightGear.
 
-Bam! You just achieved air superiority.
+Bam! Now you just achieved air superiority.
 
-If you still have problems installing, you can join our Discord server.
 
 ## How to fly
 
@@ -127,6 +131,7 @@ The FCR on the MFDs is the radar screen
 ![image](/Screenshots/pic8.png)
 ![image](/Screenshots/pic10.png)
 
-### Known Bugs:
-
-- the landing gear acts funny. mainly in the wind
+# Disclaimer
+(THIS MODEL IS NOT TO BE USED FOR REAL WORLD RESEARCH. THIS IS FOR A VIDEO GAME. ENTERTAINMENT PURPOSES ONLY)
+### WAR IS NEVER THE SOLUTION TO ANYTHING.
+No Artifical Intelligence was used to make this aircraft.
