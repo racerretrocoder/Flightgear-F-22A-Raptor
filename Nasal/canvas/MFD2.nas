@@ -1421,7 +1421,7 @@ var init = setlistener("/sim/signals/fdm-initialized", func() {
   removelistener(init); # only call once
   if (getprop("sim/signals/fdm-initialized") == 1) {
      var therwr = rwrs.RWRCanvas.new("RWRCanvas", RWR, [375,585/2],768);
-     timer = maketimer(0.5, func therwr.update());
+     timer = maketimer(0, func therwr.update());
      timer.start();
    }
   update();
