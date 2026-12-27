@@ -5,6 +5,8 @@
 
 # xd
 
+setprop("controls/PRF/cursorspeedz",0.008);
+setprop("controls/PRF/cursorspeedx",1);
 print("Loading Front Controls...");
 setprop("controls/PRF/range",5);
 setprop("controls/radar/currentslot", 1);
@@ -12,7 +14,8 @@ setprop("controls/radar/slots/lat", 1);
 setprop("controls/radar/slots/lon", 1);
 setprop("controls/radar/slots/alt", 1);
 
-
+setprop("controls/PRF/cursorspeedz",0.005);
+setprop("controls/PRF/cursorspeedx",1);
 
 # Front controls numpad system
 # Made by Phoenix
@@ -620,14 +623,13 @@ var dlink_loopcontacts = func {
 
 
 var dlink_loopfriends = func {
-  #print("testing contacts...");
   frndct = 0;
   if (getprop("instrumentation/datalink/data") != 0) return;
   total = misc.searchsize();
   for(var i = 0; i < total; i += 1) {
     var mpid = i;
     var chkcallsign = getprop("ai/models/multiplayer[" ~ mpid ~ "]/callsign");
-    #print("Checking if someone is locking "~chkcallsign);
+    #print("Checking if friendly: "~chkcallsign);
     var data = datalink.get_data(chkcallsign);
     if (data != nil){
         var result = data.on_link();
@@ -673,12 +675,95 @@ var dlink_loopfriends = func {
 # init
 setprop("controls/PRF/circles/ammount",0);
 # test circle
-setprop("controls/PRF/circles/circle[0]/name","test");
+
+# Properties that can be changed
+setprop("controls/PRF/circles/circle[0]/name","unused circle debug only");
+setprop("controls/PRF/circles/circle[0]/alt-meters",0);
 setprop("controls/PRF/circles/circle[0]/lat",0.1);
 setprop("controls/PRF/circles/circle[0]/lon",0.1);
-setprop("controls/PRF/circles/circle[0]/range",0.1);
-# Potentional to crash F-22 Avionics if the color property is invalidly set. So we will not make sending sam circle threats possible.
-setprop("controls/PRF/circles/circle[0]/color","255,0,0");
+setprop("controls/PRF/circles/circle[0]/color","255,0,0"); # Potentional to crash F-22 Avionics if the color property is invalidly set. So we will not make sending sam circle threats possible.
+setprop("controls/PRF/circles/circle[0]/radius-nm",0.1); # Radius of the threat circle (In nautical miles)
+# Properties that cant be changed / are computed
+setprop("controls/PRF/circles/circle[0]/compute/range-ep",0.1); # Range from epicenter of circle (In nautical miles)
+setprop("controls/PRF/circles/circle[0]/compute/ep-heading-true",0.1); # Heading (true) towards epicenter of circle
+setprop("controls/PRF/circles/circle[0]/compute/edge-range",0.1); # Range from closest point on circle to us
+setprop("controls/PRF/circles/circle[0]/compute/edge-heading-true",0.1); # Heading (true) towards closest point on circle to us
+setprop("controls/PRF/circles/circle[0]/compute/edge-lat",0.1); # latitude of closest point on circle to us
+setprop("controls/PRF/circles/circle[0]/compute/edge-lon",0.1); # longitude of closest point on circle to us
+
+var test_circle = func() {
+  setprop("controls/PRF/circles/circle[1]/name","TXKF01");
+  setprop("controls/PRF/circles/circle[1]/alt-meters",0);
+  setprop("controls/PRF/circles/circle[1]/lat",32.361390);
+  setprop("controls/PRF/circles/circle[1]/lon",-64.663269);
+  setprop("controls/PRF/circles/circle[1]/color","255,0,0"); # Potentional to crash F-22 Avionics if the colo
+  setprop("controls/PRF/circles/circle[1]/radius-nm",0.5); # Radius of the threat circle (In nautical miles)
+}
+var test_circlephto = func() {
+  setprop("controls/PRF/circles/circle[1]/name","TXKF01");
+  setprop("controls/PRF/circles/circle[1]/alt-meters",0);
+  setprop("controls/PRF/circles/circle[1]/lat",19.71113);
+  setprop("controls/PRF/circles/circle[1]/lon",-155.013657);
+  setprop("controls/PRF/circles/circle[1]/color","255,0,0"); # Potentional to crash F-22 Avionics if the colo
+  setprop("controls/PRF/circles/circle[1]/radius-nm",5); # Radius of the threat circle (In nautical miles)
+}
+
+
+
+var samthreats_loop = func() {
+  var list = props.globals.getNode("/controls/PRF/circles/").getChildren("circle");
+  var total = size(list);
+  var mpid = 0;
+  var circles = getprop("/controls/PRF/circles/ammount");
+  if (circles != 0) {
+    for(var i = 1; i < (circles + 1); i += 1) {
+      # Position of raptor
+      var ourlat = getprop("position/latitude-deg");
+      var ourlon = getprop("position/longitude-deg");
+      var ouralt = getprop("position/altitude-ft");
+      # Independant Variable side
+      var name = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/name");
+      var lat = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/lat");
+      var lon = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/lon");
+      var alt = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/alt-meters"); if (alt == nil){var alt = 0;} # Note: can be 0
+      var color = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/color");
+      var radius = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/radius-nm");
+      # Computational side
+      # Dont use coordsetup(); to be customizeable on DTC end / other computational end (if missile.nas or radar2.nas was targeting it)
+      var oc = geo.Coord.new();
+      var tc = geo.Coord.new(); 
+      var tcedit = geo.Coord.new();
+      oc.set_latlon(ourlat, ourlon, ouralt);
+      tc.set_latlon(lat, lon, alt);
+      var epicenterdistm = oc.distance_to(tc);
+      var epicenterdist = oc.distance_to(tc) * M2NM;
+      var epicenterhead = oc.course_to(tc);
+      var leftrightnorm = epicenterhead - getprop("/orientation/heading-deg"); 
+      # Update ep distance
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/range-ep",epicenterdist);
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/lrnorm",leftrightnorm);
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/ep-heading-true",epicenterhead);
+      # Get distance from the edge of the circle
+      # Since it is a circle, from the epicenter, if we apply the opposite heading from us, and apply a distance of the radius
+      # we can determine the cloesest "edge" of the circle, and if we are inside the circle xd
+      tcedit.set_latlon(lat, lon, alt);
+      var headingaway = f22.oppfunc(epicenterhead); # This the heading to US from the circle epicenter
+      # Move the second coord to the edge of the circle
+      tcedit.apply_course_distance(headingaway, radius * NM2M);
+      # Now get information
+      var edgehead = oc.course_to(tcedit);
+      var edgedistm = oc.distance_to(tcedit);
+      var edgedist = oc.distance_to(tcedit) * M2NM;
+      var edgelat = tcedit.lat();
+      var edgelon = tcedit.lon();
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/edge-range",edgedist);
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/edge-heading-true",edgehead);
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/edge-lat",edgelat);
+      setprop("controls/PRF/circles/circle[" ~ i ~ "]/compute/edge-lon",edgelon);
+    }
+  }    
+}
+
 
 # Steerpoints (STPT)
 setprop("controls/PRF/stpt/ammount",0);
@@ -692,7 +777,9 @@ setprop("instrumentation/datalink/lastcallsign", "No Data");
 var dlnk_timer = maketimer(3.5, dlink_loop);
 var dlnk_timercontact = maketimer(0.1, dlink_loopcontacts);
 var dlnk_timerfriends = maketimer(0.1, dlink_loopfriends);
+var circle_timer = maketimer(0.1, samthreats_loop);
 dlnk_timer.start();
 dlnk_timercontact.start();
 dlnk_timerfriends.start();
+circle_timer.start();
 setprop("instrumentation/datalink/data",0); # Enable Recording   

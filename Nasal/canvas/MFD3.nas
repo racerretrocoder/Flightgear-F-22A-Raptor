@@ -18,7 +18,13 @@ var dc = func(group, cx, cy, r, col) {
         .close();
     return circle;
 }
-
+var dc_nogroup = func(circle, cx, cy, r, col) {
+    circle.set("stroke", col)
+        .moveTo(cx - r, cy)
+        .arcSmallCWTo(r, r, 0, cx + r, cy)
+        .arcSmallCWTo(r, r, 0, cx - r, cy);
+    return circle;
+}
 var ae = canvas.new({
   "name": "Right-MFD",   # The name is optional but allow for easier identification
   "size": [1024, 1024],   # Size of the underlying texture (should be a power of 2, required) [Resolution]
@@ -506,6 +512,7 @@ var en20 = SIT.createChild("path");
 # Up to 20 friends on datalink
 var dlarray = [dl1,dl2,dl3,dl4,dl5,dl6,dl7,dl8,dl9,dl10,dl11,dl12,dl13,dl14,dl15,dl16,dl17,dl18,dl19,dl20];
 var bdarray = [en1,en2,en3,en4,en5,en6,en7,en8,en9,en10,en11,en12,en13,en14,en15,en16,en17,en18,en19,en20];
+var samarray = []; # To be appened to!
 # render the dls early
 for(var ae = 0; ae < 20; ae += 1) {
        dlarray[ae].moveTo(512, 512) #
@@ -532,8 +539,27 @@ for(var ae = 0; ae < 20; ae += 1) {
       bdarray[ae].setVisible(0);
 }
 
-    
-# render the cursor
+var sitcursor = SIT.createChild("path");
+# render SIT Cursor +
+sitcursor.moveTo(512, 507)
+       .lineTo(512, 497) # top line
+       .set("stroke", "#FFFFFF") 
+       .set("stroke-width", 3);
+sitcursor.moveTo(512, 517)
+       .lineTo(512, 527) # bottom line
+       .set("stroke", "#FFFFFF") 
+       .set("stroke-width", 3);
+sitcursor.moveTo(507, 512)
+       .lineTo(497, 512) # left line
+       .set("stroke", "#FFFFFF") 
+       .set("stroke-width", 3);
+sitcursor.moveTo(517, 512)
+       .lineTo(527, 512) # right line
+       .set("stroke", "#FFFFFF") 
+       .set("stroke-width", 3);
+
+
+# render the radar cursor ||
 cursor.moveTo(365, 605)
        .lineTo(365, 645) # left cursor barrier
        .set("stroke", "#00FF00") 
@@ -542,7 +568,6 @@ cursor.moveTo(385, 605)
        .lineTo(385, 645) # right cursor barrier
        .set("stroke", "#00FF00") 
        .set("stroke-width", 3);
-
 
 
 
@@ -703,7 +728,7 @@ var m3 = lables.createChild("text", "m3")
                 .setFont("B612/B612-Bold.ttf") 
                 .setFontSize(22, 1.2)         
                 .setColor(0,1,0)              
-                .setText("PRF");
+                .setText("SIT");
 
 var m4 = lables.createChild("text", "m4")
                 .setTranslation(510, 100)     
@@ -820,6 +845,18 @@ var update = func() {
        cradz = 0;
   }
   cursor.setTranslation(cradx,cradz); 
+  var sch = getprop("controls/PRF/cursorx"); # Degrees of cursor
+  var scz = getprop("controls/PRF/cursorz"); # Cursor range (0-1)
+  var scr = misc.scalenum(scz, 0, 1, 0, -412);
+  if (sch == nil) {
+       sch = 0;
+  }
+  if (scr == nil) {
+       scr = 0;
+  }
+  var scxscaled = -scr * math.sin(sch * D2R);
+  var scyscaled = scr * math.cos(sch * D2R);
+  sitcursor.setTranslation(scxscaled,scyscaled); 
   if ((getprop(mfdval)) != 0) {
        MAIN.setVisible(0);
   }
@@ -1157,7 +1194,8 @@ wepnameinfoc.setText("");
                      scaledrange = misc.scalenum(frng, 0, 1, 0, -412);
                      # First rotation
                      dlarray[i].setCenter(512,512);
-                     dlarray[i].setRotation(-(fhdg - getprop("/orientation/heading-deg"))*D2R); # i think?
+                     var fori = getprop(""~mpstr~"/orientation");
+                     dlarray[i].setRotation((fori - getprop("/orientation/heading-deg") + 180)*D2R); # i think?
                      var xscaled = -scaledrange * math.sin(fhdg * D2R);
                      var yscaled = scaledrange * math.cos(fhdg * D2R);
                      dlarray[i].setTranslation(xscaled,yscaled); # ae
@@ -1189,7 +1227,8 @@ wepnameinfoc.setText("");
                      scaledrange = misc.scalenum(frng, 0, 1, 0, -412);
                      # First rotation
                      bdarray[i].setCenter(512,512);
-                     bdarray[i].setRotation(-(fhdg - getprop("/orientation/heading-deg"))*D2R); # i think?
+                     var fori = getprop(""~mpstr~"/orientation");
+                     bdarray[i].setRotation((fori - getprop("/orientation/heading-deg") + 180)*D2R); # i think?
                      var xscaled = -scaledrange * math.sin(fhdg * D2R);
                      var yscaled = scaledrange * math.cos(fhdg * D2R);
                      bdarray[i].setTranslation(xscaled,yscaled); # ae
@@ -1197,6 +1236,63 @@ wepnameinfoc.setText("");
                      # disappeared
                      bdarray[i].setVisible(0);
                      bdarray[i].setTranslation(0,0); # Return to center
+              }
+       }
+       # Sam cirlces
+       # var en20 = SIT.createChild("path");
+       var radarrang = getprop("controls/PRF/range");
+       if (getprop("controls/PRF/oldrange") != radarrang) {
+              # The range has changed. we must rescale it
+              setprop("controls/PRF/oldrange", radarrang);
+              # Delete all of circles
+              for(var i = 0; i < size(samarray); i += 1) {
+                     if (samarray[i] != nil) {
+                            samarray[i].del();
+                     }
+              }
+              samarray = []; # Remove all threat circles, force a regen.
+       }
+       var list = props.globals.getNode("/controls/PRF/circles/").getChildren("circle");
+       var total = size(list);
+       var mpid = 0;
+       # MFD Wont do any coord computing because its more optimized to do it with just RAD.nas (otherwise all 3 MFD's are doing it)
+       # Plus it only gets computed when the SIT page is active. it wont be portable outside of MFD system.
+       var circles = getprop("/controls/PRF/circles/ammount");
+       if (circles != 0) {
+              for(var i = 1; i < (circles + 1); i += 1) {
+                     # Varibles of the circle
+                     var vectorindex = i-1;
+                     var circlename = getprop("/controls/PRF/circles/circle["~i~"]/name");
+                     var radius = getprop("/controls/PRF/circles/circle["~i~"]/radius-nm");
+                     var color = getprop("/controls/PRF/circles/circle["~i~"]/color");
+                     var distance = getprop("/controls/PRF/circles/circle["~i~"]/compute/range-ep"); # epicenter-nautical-miles
+                     var fhdg = getprop("/controls/PRF/circles/circle["~i~"]/compute/lrnorm");
+                     # Worlds biggest nil detector
+                     if (circlename != nil and radius != nil and color != nil and distance != nil and fhdg != nil) {
+                            var radscaled = misc.scalenum(radius, 0, radarrang, 0, -412);
+                            var epscaled =  misc.scalenum(distance, 0, radarrang, 0, -412);
+                            if (size(samarray) != circles) {
+                                   # There are more circles in prop than on screen
+                                   # Create a new circle
+                                   # Background color 0.00784, 0.00784, 0.0823
+                                   #var newcircle = SIT.createChild("path");
+                                   var newcircle = SIT.createChild("path")
+                                          .set("stroke", "rgba("~color~",1)")
+                                          .moveTo(512 - radscaled, 512)
+                                          .arcSmallCWTo(radscaled, radscaled, 0, 512 + radscaled, 512)
+                                          .arcSmallCWTo(radscaled, radscaled, 0, 512 - radscaled, 512);
+                                   append(samarray, newcircle);
+                            }
+                            var thecircle = samarray[vectorindex]; # Apply .setTranslation(x,y); to this boi lol xddd aeaeae
+
+                            var xscaled = -epscaled * math.sin(fhdg * D2R);
+                            var yscaled =  epscaled * math.cos(fhdg * D2R);
+                            thecircle.setTranslation(xscaled,yscaled);
+                     } else {
+                            print("WARN: Some variables are nil!");
+                            break;
+                     }
+
               }
        }
   } elsif (getprop(mfdval) == 8) { 
