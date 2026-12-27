@@ -106,13 +106,13 @@ TESTCIRCLE1:  A Name
 -64.663269:  A longitude
 0:           Altitude in meters from sealevel (Optional, just set it to 0 if you dont care) 
 255,0,0:     Circle color (to show on screen) must be in RRR,GGG,BBB formate from 0-255 (255,255,255) would be white, 
-5:           Circle Radius    The next lines are for the second circle
+5:           Circle Radius (Nautical Miles)    The next lines are for the second circle
 TESTCIRCLE2:
 32.361390: 
 -64.663269:
 0:         
 255,0,0:   
-10:         The second circle is twice as big as the first one. the first 1 fits inside the second 1. radius of 5nm fits in a radius of 10nm
+10:         (Radius in Nautical Miles) The second circle is twice as big as the first one. the first 1 fits inside the second 1. radius of 5nm fits in a radius of 10nm
 END:        DTC.nas expects an "END" at the end of the threat definitions just to actually confirm that it has ended.         
 
 RAPTORDTC:           Allways have this at the end to stop reading the DTC further.
