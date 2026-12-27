@@ -1,6 +1,7 @@
 # Data Cartridge for the F-22A Raptor
 # All code written by Phoenix
 # This can be used to share CMDS prgms, set datalink, COMM Radios, Other settings
+# Including Sam Cirlces, STPTs, and other SIT Information
 setprop("f22/dtcdesc","");
 var canexec = 0;
 
