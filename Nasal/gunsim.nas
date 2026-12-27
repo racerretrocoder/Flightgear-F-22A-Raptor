@@ -326,13 +326,23 @@ var findClosestMp = func(posList, pointx1, pointx2, pointx3) {
 # Computation for all bullets, once per frame
 var bulletList = {};
 var posList = {};
+var posListPast = {};
 var windVel = [0, 0, 0];
 var hitModels = [];
 
 var updateBullets = func {
+    # Get the previous MP positions from the last frame
+    if (size(posListPast) == 0) {
+        posListPast = getMpPos();
+    }
+    else {
+        posListPast = posList;
+    }
+
+    # Find multiplayer pilots online
+    posList = getMpPos();
+
     if (size(bulletList) > 0) {
-        # Find multiplayer pilots online
-        posList = getMpPos();
 
         # Get plane position
         var planePos = [getprop("/position/latitude-deg"), getprop("/position/longitude-deg")];
@@ -542,10 +552,24 @@ var bullet = {
                     gunsimCompatible = 1;
                 }
 
-                # Pad the hitbox bubble check size to deal with frame rate
-                var padSize = me.bulletTimeDiff * math.sqrt(math.pow(me.v1, 2) + math.pow(me.v2, 2) + math.pow(me.v3, 2));
+                # Pad the hitbox bubble check size to deal with frame rate. Multiply by 2.5 to account for the target's movement.
+                # Without getting MP velocity, this is the easiest way to implement this.
+                var padSize = me.bulletTimeDiff * math.sqrt(math.pow(me.v1, 2) + math.pow(me.v2, 2) + math.pow(me.v3, 2)) * 2.5;
 
-                if (gunsimCompatible and closestMP[2] <= padSize + gundb.gunsimDatabase[modelName].hitBubbleSize) {
+                if (gunsimCompatible and
+                    contains(posListPast, closestMP[1]) and
+                    contains(posList, closestMP[1]) and
+                    closestMP[2] <= padSize + gundb.gunsimDatabase[modelName].hitBubbleSize) {
+                    # Get previous position
+                    var targetPitchPast = posListPast[closestMP[1]][3];         # The pitch of the plane closest to the bullet
+                    var targetHeadingPast = posListPast[closestMP[1]][4];       # The heading of the plane closest to the bullet
+                    var targetRollPast = posListPast[closestMP[1]][5];          # The roll of the plane closest to the bullet
+
+                    var targetLatPast = posListPast[closestMP[1]][6];           # The lat of the plane closest to the bullet
+                    var targetLonPast = posListPast[closestMP[1]][7];           # The lon of the plane closest to the bullet
+                    var targetAltPast = ftToM(posListPast[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
+                    
+                    # Get current position
                     var targetPitch = posList[closestMP[1]][3];         # The pitch of the plane closest to the bullet
                     var targetHeading = posList[closestMP[1]][4];       # The heading of the plane closest to the bullet
                     var targetRoll = posList[closestMP[1]][5];          # The roll of the plane closest to the bullet
@@ -555,12 +579,12 @@ var bullet = {
                     var targetAlt = ftToM(posList[closestMP[1]][8]);    # The alt in meters of the plane closest to the bullet
 
                     # Move to target coords
-                    var pointsLocalPrev = findTargetLocal(targetPitch,
-                                                            targetHeading,
-                                                            targetRoll,
-                                                            targetLat,
-                                                            targetLon,
-                                                            targetAlt,
+                    var pointsLocalPrev = findTargetLocal(targetPitchPast,
+                                                            targetHeadingPast,
+                                                            targetRollPast,
+                                                            targetLatPast,
+                                                            targetLonPast,
+                                                            targetAltPast,
                                                             pointx1prev,
                                                             pointx2prev,
                                                             pointx3prev);
@@ -576,7 +600,6 @@ var bullet = {
                                                             pointx3new);
 
                     # Find line
-
                     var vecx = pointsLocalNew[0] - pointsLocalPrev[0];
                     var vecy = pointsLocalNew[1] - pointsLocalPrev[1];
                     var vecz = pointsLocalNew[2] - pointsLocalPrev[2];
