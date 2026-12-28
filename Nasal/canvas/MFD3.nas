@@ -112,6 +112,84 @@ RWR.setScale(0.9,(math.pi -2) / 0.9);
 RWR.setTranslation(37.5,160);
 var FLT = tlg.createChild("group", "ae");
 var FUEL = tlg.createChild("group", "ae");
+var FUELTEXT = mfd.createGroup();
+var FUELREM = FUELTEXT.createChild("text", "f2")
+       .setTranslation(700, 210)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("TOTAL: 99999lbs");
+var FUELBG = FUELTEXT.createChild("text", "f2")
+       .setTranslation(700, 240)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("BINGO: 99999lbs");
+var F2 = FUELTEXT.createChild("text", "f2")
+       .setTranslation(435, 380)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("F-2 9999lbs");
+var F1B = FUELTEXT.createChild("text", "f2")
+       .setTranslation(435, 270)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("F-1B 9999lbs");
+var F1A = FUELTEXT.createChild("text", "f2")
+       .setTranslation(435, 160)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("F-1A 9999lbs");
+var A1L = FUELTEXT.createChild("text", "f2")
+       .setTranslation(425, 480)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999");
+var A1R = FUELTEXT.createChild("text", "f2")
+       .setTranslation(520, 480)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999");
+var A3R = FUELTEXT.createChild("text", "f2")
+       .setTranslation(580, 820)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999lbs");
+var A3L = FUELTEXT.createChild("text", "f2")
+       .setTranslation(370, 820)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999lbs");
+var A2L = FUELTEXT.createChild("text", "f2")
+       .setTranslation(270, 610)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999lbs");
+var A2R = FUELTEXT.createChild("text", "f2")
+       .setTranslation(660, 610)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("9999lbs");
 FUEL.setScale(1,(math.pi -2.0) / 0.6);
 FUEL.setTranslation(-75,120);
 var fuelpath = "Aircraft/F-22/Models/Interior/Instruments/MFD/Fuel_page.png";
@@ -875,6 +953,7 @@ SIT.setVisible(0);
        SMS.setVisible(0);
 WEAPONS.setVisible(0);
        FUEL.setVisible(1);
+       FUELTEXT.setVisible(1);
        FLT.setVisible(0);
        flare.setText("");
        chaff.setText("");
@@ -903,8 +982,32 @@ wepnameinfoc.setText("");
        l4.setText("");
        l5.setText("");
        rng.setText("");
+       #FUELREM
+       #FUELBG
+       FUELREM.setText("TOTAL: " ~ sprintf("%.1f", getprop("consumables/fuel/total-fuel-lbs") ~ "") ~ " lbs");
+       FUELBG.setText("BINGO: " ~ sprintf("%.1f", getprop("f22/bingo") ~ "") ~ " lbs");
+       # F1A
+       F1A.setText("F-1A " ~ sprintf("%.0f", getprop("consumables/fuel/tank[0]/level-lbs") ~ "") ~ "lbs");
+       # F1B
+       F1B.setText("F-1B " ~ sprintf("%.0f", getprop("consumables/fuel/tank[1]/level-lbs") ~ "") ~ "lbs");
+       # F2
+       F2.setText("F-2 " ~ sprintf("%.0f", getprop("consumables/fuel/tank[2]/level-lbs") ~ "") ~ "lbs");
+       # Following just have number:
+       # A1R/L
+       A1R.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[3]/level-lbs") ~ ""));
+       A1L.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[4]/level-lbs") ~ ""));
+       # Following just have lbs trailer
+       # A3R/L
+       A3R.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[7]/level-lbs") ~ "") ~ "lbs");
+       A3L.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[8]/level-lbs") ~ "") ~ "lbs");
+       # A2R/L
+       A2R.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[5]/level-lbs") ~ "") ~ "lbs");
+       A2L.setText("" ~ sprintf("%.0f", getprop("consumables/fuel/tank[6]/level-lbs") ~ "") ~ "lbs");
+       
+       
   } else {
        FUEL.setVisible(0);
+       FUELTEXT.setVisible(0);
   }
   if (getprop(mfdval) == 2) { # FCR Scripting
     SMS.setVisible(0);
