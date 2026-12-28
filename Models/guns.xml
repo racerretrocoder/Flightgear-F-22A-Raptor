@@ -2,8 +2,7 @@
 
 <PropertyList>
   <M61A2>
-    <name>M61A2</name>
-
+    <name>M61A1 shell</name>                                        <!-- They type of ordinance to match with damage.nas -->
     
     <!-- Aero -->
     <velocity>1050</velocity>                                       <!-- In Meters/sec -->

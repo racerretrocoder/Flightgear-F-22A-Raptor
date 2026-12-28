@@ -431,6 +431,9 @@ var bullet = {
 
         bullet.bulletPos.set_xyz(bullet.bulletPos.x() + offsets[0], bullet.bulletPos.y() + offsets[1], bullet.bulletPos.z() + offsets[2]);
 
+        # Get the type of ordinance
+        bullet.typeOrd = node.getValue("name");
+
         # Init bullet aero
         var bulletSpeed = node.getValue("velocity");
         bullet.bulletMass = node.getValue("weight");
@@ -663,12 +666,12 @@ var bullet = {
             # Show the hit model
             append(hitModels, [bullet3D(me.bulletPos.lat(), me.bulletPos.lon(), mToFt(me.bulletPos.alt()), 0, 0, 0, me.hitModelPath), currentTime]);
 
-            # setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit", me.hit[0]);
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitbox", me.hit[1]);
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_hitboxnum", me.hit[2]);
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_callsign", closestMP[3]); # The callsign of the hit player
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_time", currentTime); # When the hitbox was hit
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/hit_modelpath", closestMP[0]);
+            setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]/typeord", me.typeOrd); # The type of shell
 
             # Put the bullets that hit things into properties
             setprop("/payload/armament/guns/impact/bullet[" ~ me.bulletNum ~ "]", me.hit[2]);
@@ -696,18 +699,24 @@ var bullet = {
     }
 };
 
-# Bullet setup
-var bulletDelay = 0;
+# Bullet/gun setup
 var bulletNum = 0;
-var gunNode = nil;
+var firingGuns = {};
 
-var createBullet = func {
+var createBullet = func(gunNode) {
     bulletNum += 1;
     bulletList[bulletNum] = bullet.new(bulletNum, gunNode);
 }
 
-var firing = maketimer(bulletDelay, createBullet);
-firing.simulatedTime = 1;
+var fireBullets = func(delay, gunNode) {
+    # Fire first shot
+    createBullet(gunNode);
+
+    # Start machine gunning
+    firingGuns[gunNode.getPath()] = maketimer(delay, func { createBullet(gunNode) });
+    firingGuns[gunNode.getPath()].simulatedTime = 1;
+    firingGuns[gunNode.getPath()].start();
+}
 
 var guns = props.globals.getNode("payload/armament/guns").getChildren();
 
@@ -715,16 +724,22 @@ var getTrigger = func(trigger) {
     if (trigger.getValue() == 1) {
         print("FIRING FIRING FIRING!!!!!");
         foreach (var gun; guns) {
-            if (gun.getValue("trigger") == trigger.getPath()) {
-                gunNode = gun;
-                bulletDelay = gun.getValue("delay");
-                firing.restart(bulletDelay);
+            # Check that the gun is the right gun and that it is not firing
+            if (gun.getValue("trigger") == trigger.getPath() and !contains(firingGuns, gun.getPath())) {
+                var bulletDelay = num(gun.getValue("delay"));
+
+                fireBullets(bulletDelay, gun);
             }
         }
     }
     else {
-        firing.stop();
-        gunNode = nil;
+        foreach (var gun; guns) {
+            # Check that the gun is the right gun and that it is already firing
+            if (gun.getValue("trigger") == trigger.getPath() and contains(firingGuns, gun.getPath())) {
+                firingGuns[gun.getPath()].stop();
+                delete(firingGuns, gun.getPath());
+            }
+        }
     }
 }
 

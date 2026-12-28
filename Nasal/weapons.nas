@@ -373,9 +373,9 @@ var gunsim_hit_info = func {
     var impact = props.globals.getNode("/payload/armament/guns/impact/");
 
     foreach (var bullet; impact.getChildren("bullet")) {
-        print("Sending a hit");
         var curr_call = bullet.getValue("hit_callsign");
         var curr_hitboxnum = bullet.getValue("hit_hitboxnum");
+        var type_ord = bullet.getValue("typeord");
 
         # Only hits remain, since old ones are deleted
         if (hit_info[curr_call] == nil) {
@@ -383,10 +383,10 @@ var gunsim_hit_info = func {
         }
 
         if (hit_info[curr_call][curr_hitboxnum] != nil) {
-            hit_info[curr_call][curr_hitboxnum] += 1;
+            hit_info[curr_call][curr_hitboxnum][0] += 1;
         }
         else {
-            hit_info[curr_call][curr_hitboxnum] = 1;
+            hit_info[curr_call][curr_hitboxnum] = [1, type_ord];
         }
 
         # Remove the bullet that was just read so it can never be read in the future
@@ -414,10 +414,11 @@ var gunsim_impact_listener = func {
         var hitPlayer = findMpPathCallsign(callsign);
         if (hitPlayer != nil and contains(gundb.gunsimDatabase, damage.getModel(hitPlayer))) {
             foreach (var hitbox; keys(hit_info[callsign])) {
-                if (hit_info[callsign][hitbox] > 0) {
+                if (hit_info[callsign][hitbox][0] > 0) {
                     # Change the typeOrd when you implement it in gunsim
-                    gunsim_hitmessage("M61A1 shell", callsign, num(hitbox), hit_info[callsign][hitbox]);
-                    screen.log.write("Now hitting: " ~ callsign ~ " with: " ~ hit_info[callsign][hitbox] ~ " M61A1 shells on the #" ~ num(hitbox) ~ " hitbox.");
+                    gunsim_hitmessage(hit_info[callsign][hitbox][1], callsign, num(hitbox), hit_info[callsign][hitbox][0]);
+                    print("Shell type: " ~ hit_info[callsign][hitbox][1]);
+                    screen.log.write("Now hitting: " ~ callsign ~ " with: " ~ hit_info[callsign][hitbox][0] ~ " " ~ hit_info[callsign][hitbox][1] ~ " on the #" ~ num(hitbox) ~ " hitbox.");
                 }
             }
         }
