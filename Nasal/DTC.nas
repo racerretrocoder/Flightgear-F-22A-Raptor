@@ -360,6 +360,42 @@ var readslot = func(datacart,pointer) {
         }
     }
 
+    var readsamthreat = func(datacart,pointer) {
+        var line1 = split(":",datacart[pointer + 1]);
+        var index = 2;
+        print("Ammount of circles:");
+        print(line1[0]);
+        var amnt = num(line1[0]);   
+        # The For loop:
+        for(var i = 0; i < amnt; i += 1) {
+            var name = split(":",datacart[pointer + index]);
+            index += 1;
+            var lat = split(":",datacart[pointer + index]);
+            index += 1;
+            var lon = split(":",datacart[pointer + index]);
+            index += 1;
+            var alt = split(":",datacart[pointer + index]);
+            index += 1;
+            var color = split(":",datacart[pointer + index]);
+            index += 1 ;
+            var radius = split(":",datacart[pointer + index]);
+            index += 1 ; # Increment it once to read an "END"
+            # name, lat, lon, color, radius
+            var circleindex = i + 1;
+            # Update the new information
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/name",name);
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/lat",lat);
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/lon",lon);
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/alt-meters",alt);
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/color",color);
+            setprop("controls/PRF/circles/circle[" ~ circleindex ~ "]/radius-nm",radius);
+        }
+        var final = split(":",datacart[pointer + index]);
+        if (final == "END") {
+            setprop("controls/PRF/circles/ammount",amnt);
+        }
+        print("THREAT command completed");
+    }
 
     # Fileops
     var exportdir = getprop("/sim/fg-home")~"/Export";
@@ -394,6 +430,10 @@ var readslot = func(datacart,pointer) {
                 if (newvector[0] == "BINGO"){
                     readbingo(datasplit,i);
                     print("Executed: BINGO");
+                }
+                if (newvector[0] == "THREAT"){
+                    readsamthreat(datasplit,i);
+                    print("Executed: THREAT");
                 }
                 if (newvector[0] == "CMDS"){
                     readcmdsdata(datasplit,i);
