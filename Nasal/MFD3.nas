@@ -33,7 +33,7 @@ elsif (pg == 8){
     print(pg);   
     jammer.toggle();
 } elsif (pg == 3){
-    screen.log.write("Switched Bombs back to radar slave mode");
+    fc.radarmode();
     setprop("controls/radar/weaponcoords", 0);
     print(pg);   
 } elsif (pg == 4){
@@ -71,16 +71,7 @@ elsif (pg == 2) {
     print(pg);   
 } elsif (pg == 3){
     print(pg);
-   screen.log.write("Set Coords to the Current Weapon(s)!");   
-   var slottype = getprop("controls/radar/currentslot");
-   var lat = getprop("controls/radar/slot[" ~ slottype ~ "]/lat");
-   var lon = getprop("controls/radar/slot[" ~ slottype ~ "]/lon"); 
-   var alt = getprop("controls/radar/slot[" ~ slottype ~ "]/alt"); 
-   setprop("controls/radar/weaponcoords", 1);
-   setprop("controls/radar/gpslock/lat", lat); 
-   setprop("controls/radar/gpslock/lon", lon); 
-   setprop("controls/radar/gpslock/alt", alt); 
-    radar.RangeSelected.setValue(0);
+    fc.gpsmode();
 } elsif (pg == 4){
     print(pg);   
 } elsif (pg == 5){
@@ -467,38 +458,15 @@ if (pg == 0) {
 }
 elsif (pg == 2) {
     print(pg);
-} elsif (pg == 1){
+} elsif (pg == 1){ 
     print(pg);   
-    jammer.toggleautodeploy();
+    var lat = getprop("controls/wep/maincoord/actual/lat");
+    var lon = getprop("controls/wep/maincoord/actual/lon");
+    var alt = getprop("controls/wep/maincoord/actual/alt");
+    var thecoord = fc.coordsetup(lat,lon,alt);
+    fc.create_stpt(thecoord, "STP", "255,255,255");
 } elsif (pg == 3){
-    print(pg);   
-    print("Attempting to save coords to a slot");
-    if (getprop("instrumentation/frontcontrols/digit1") == 0) {
-        print("Not ready!");
-        screen.log.write("Enter a number on the keypad to select a slot to save coord data too then press this button to write to that slot");
-        return;
-    }
-    print("read it");
-    var slottype = getprop("instrumentation/frontcontrols/digit1");
-    var lat = getprop("controls/radar/datarec/lat");
-    var lon = getprop("controls/radar/datarec/lon"); 
-    var alt = getprop("controls/radar/datarec/alt"); 
-    setprop("controls/radar/slot[" ~ slottype ~ "]/lat", lat); 
-    setprop("controls/radar/slot[" ~ slottype ~ "]/lon", lon); 
-    setprop("controls/radar/slot[" ~ slottype ~ "]/alt", alt); 
-    screen.log.write("Successfully saved data to slot "~ slottype);
-    stpt.createnew(lat,lon,alt);
-setprop("controls/radar/currentslot", getprop("instrumentation/frontcontrols/digit1"));
-var slottype = getprop("controls/radar/currentslot");
-
-    var lat = getprop("controls/radar/slot[" ~ slottype ~ "]/lat");
-    var lon = getprop("controls/radar/slot[" ~ slottype ~ "]/lon"); 
-    var alt = getprop("controls/radar/slot[" ~ slottype ~ "]/alt"); 
-    setprop("controls/radar/slots/lat", lat); 
-    setprop("controls/radar/slots/lon", lon); 
-    setprop("controls/radar/slots/alt", alt); 
-    screen.log.write("Switched to slot "~ slottype);
-    fc.clearnum();
+    print(pg);
 
 } elsif (pg == 4){
     print(pg);   
@@ -526,9 +494,9 @@ if (pg == 2) {
     print(pg);   
     print(pg);
     # send datalink of locked threat   
-    var lat = getprop("controls/radar/slots/lat");
-    var lon = getprop("controls/radar/slots/lon");
-    var alt = getprop("controls/radar/slots/alt");
+    var lat = getprop("controls/wep/maincoord/actual/lat");
+    var lon = getprop("controls/wep/maincoord/actual/lon");
+    var alt = getprop("controls/wep/maincoord/actual/alt");
         fc.send(fc.coordsetup(lat,lon,alt));
 } elsif (pg == 4){
     print(pg);   
@@ -566,24 +534,7 @@ if (pg == 2) {
     print(pg);   
 } elsif (pg == 3){
     print(pg);   
-   print("pressed");
-    if (getprop("instrumentation/frontcontrols/digit1") == 0) {
-        print("Not ready!");
-        screen.log.write("Enter a number on the keypad for your slot then press this button to read it and set it to the weapon");
-        return;
-    }
-    print("read it");
-setprop("controls/radar/currentslot", getprop("instrumentation/frontcontrols/digit1"));
-var slottype = getprop("controls/radar/currentslot");
-
-    var lat = getprop("controls/radar/slot[" ~ slottype ~ "]/lat");
-    var lon = getprop("controls/radar/slot[" ~ slottype ~ "]/lon"); 
-    var alt = getprop("controls/radar/slot[" ~ slottype ~ "]/alt"); 
-    setprop("controls/radar/slots/lat", lat); 
-    setprop("controls/radar/slots/lon", lon); 
-    setprop("controls/radar/slots/alt", alt); 
-    screen.log.write("Successfully read data from slot "~ slottype);
-    fc.clearnum();
+    fc.fromsit();
 } elsif (pg == 4){
     print(pg);   
 } elsif (pg == 5){
@@ -605,15 +556,7 @@ if (pg == 2) {
 } elsif (pg == 1){
     print(pg);   
 } elsif (pg == 3){
-    print(pg);   
-   var callsign = radar.tgts_list[radar.Target_Index].Callsign.getValue();
-    var mpid = misc.smallsearch(callsign);
-    var lat = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/latitude-deg");
-    var lon = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/longitude-deg");
-    var alt = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft");
-    setprop("controls/radar/datarec/lat", lat);
-    setprop("controls/radar/datarec/lon", lon);
-    setprop("controls/radar/datarec/alt", alt);
+    fc.fromfcr();
 } elsif (pg == 4){
     print(pg);   
 } elsif (pg == 5){
