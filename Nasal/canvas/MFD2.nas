@@ -191,6 +191,63 @@ var A2R = FUELTEXT.createChild("text", "f2")
        .setText("9999lbs");
 FUEL.setScale(1,(math.pi -2.0) / 0.6);
 FUEL.setTranslation(-75,120);
+var WEP = mfd.createGroup();
+var gp = WEP.createChild("text", "gps")
+       .setTranslation(150, 200)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("WEAPON AND GPS TARGET CONFIGURATION");
+var gpa = WEP.createChild("text", "gps")
+       .setTranslation(150, 250)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("MAIN COORD:");
+var gplat = WEP.createChild("text", "gps")
+       .setTranslation(150, 300)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("lat: 99.999999");
+var gplon = WEP.createChild("text", "gps")
+       .setTranslation(150, 350)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("lon: 99.999999");
+var gpalt = WEP.createChild("text", "gps")
+       .setTranslation(150, 400)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("alt: 99.999999");
+var gpinfoa = WEP.createChild("text", "gps")
+       .setTranslation(150, 500)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("INFO A");
+var gpinfob = WEP.createChild("text", "gps")
+       .setTranslation(150, 550)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("INFO B");
+var gpinfoc = WEP.createChild("text", "gps")
+       .setTranslation(150, 600)    
+       .setAlignment("left-center") 
+       .setFont("B612/B612-Bold.ttf") 
+       .setFontSize(28, 1.2)        
+       .setColor(0,1,1)             
+       .setText("INFO C");
 var fuelpath = "Aircraft/F-22/Models/Interior/Instruments/MFD/Fuel_page.png";
 var fuellogo = FUEL.createChild("image")
        .setFile(fuelpath)
@@ -1029,6 +1086,38 @@ wepnameinfoc.setText("");
   } else {
        FUEL.setVisible(0);
        FUELTEXT.setVisible(0);
+  }
+  if (getprop(mfdval) == 3) { # WEP page
+       # main page
+       ENG.setVisible(0);
+       ENGPT.setVisible(0);
+       RWR.setVisible(0);
+       SIT.setVisible(0);
+       FCR.setVisible(0);
+       FCRMAIN.setVisible(0);
+       WEAPONS.setVisible(0);
+       SMS.setVisible(0);
+       FLT.setVisible(0);
+       WEP.setVisible(1);
+       r1.setText("FCR");
+       r2.setText("SIT");
+       r3.setText("TX");
+       r4.setText("+ST");
+       r5.setText("");
+       l1.setText("");
+       l2.setText("");
+       l3.setText("");
+       l4.setText("GPS");
+       l5.setText("FCR");
+       rng.setText("");
+       gplat.setText(getprop("controls/wep/maincoord/lat"));
+       gplon.setText(getprop("controls/wep/maincoord/lon"));
+       gpalt.setText(getprop("controls/wep/maincoord/alt"));
+       gpinfoa.setText(getprop("controls/wep/infoa"));
+       gpinfob.setText(getprop("controls/wep/infob"));
+       gpinfoc.setText(getprop("controls/wep/infoc"));
+  } else {
+       WEP.setVisible(0);
   }
   if (getprop(mfdval) == 2) { # FCR Scripting
     WEAPONS.setVisible(0);
