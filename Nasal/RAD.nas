@@ -19,6 +19,105 @@ setprop("controls/radar/slots/alt", 1);
 setprop("controls/PRF/cursorspeedz",0.005);
 setprop("controls/PRF/cursorspeedx",1);
 
+setprop("controls/wep/maincoord/lat","0.0");
+setprop("controls/wep/maincoord/lon","0.0");
+setprop("controls/wep/maincoord/alt","0.0");
+setprop("controls/wep/infoa","");
+setprop("controls/wep/infob","");
+setprop("controls/wep/infoc","");
+getprop("controls/wep/maincoord/actual/lat",0.1);
+getprop("controls/wep/maincoord/actual/lon",0.1);
+getprop("controls/wep/maincoord/actual/alt",0.1);
+   #
+   #
+   #
+   #
+   #radar.RangeSelected.setValue(0);
+var radarmode = func() {
+  gps.stop();
+  screen.log.write("GPS Disabled");
+  setprop("controls/radar/weaponcoords", 0);
+  radar.RangeSelected.setValue(40); # re-enable the radar
+}
+
+setprop("controls/wep/maincoord/actual/lat",0);
+setprop("controls/wep/maincoord/actual/lon",0);
+setprop("controls/wep/maincoord/actual/alt",0);
+
+var gpsloop = func() {
+  print("gps loop!");
+  setprop("controls/radar/weaponcoords", 1);
+  setprop("controls/radar/gpslock/lat", getprop("controls/wep/maincoord/actual/lat")); 
+  setprop("controls/radar/gpslock/lon", getprop("controls/wep/maincoord/actual/lon")); 
+  setprop("controls/radar/gpslock/alt", getprop("controls/wep/maincoord/actual/alt")); 
+}
+
+var ae = func() {
+  var lat = getprop("controls/wep/maincoord/actual/lat");
+  var lon = getprop("controls/wep/maincoord/actual/lon");
+  var alt = getprop("controls/wep/maincoord/actual/alt");
+  setprop("controls/wep/maincoord/lat",str(lat));
+  setprop("controls/wep/maincoord/lon",str(lon));
+  setprop("controls/wep/maincoord/alt",str(alt));
+
+}
+
+gps = maketimer(0.1,gpsloop);
+main = maketimer(0.1,ae);
+main.start();
+var gpsmode = func() {
+  screen.log.write("GPS Enabled");
+  gps.start();
+}
+
+var fromfcr = func() {
+  var callsign = radar.tgts_list[radar.Target_Index].Callsign.getValue();
+  if (callsign != nil) {
+    screen.log.write("Got GPS coordnites from "~callsign~"",0,1,0);
+    var mpid = misc.smallsearch(callsign);
+    var lat = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/latitude-deg");
+    var lon = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/longitude-deg");
+    var alt = getprop("ai/models/multiplayer[" ~ mpid ~ "]/position/altitude-ft");
+    setprop("controls/radar/datarec/lat", lat);
+    setprop("controls/radar/datarec/lon", lon);
+    setprop("controls/radar/datarec/alt", alt);
+    setprop("controls/wep/maincoord/actual/lat", lat);
+    setprop("controls/wep/maincoord/actual/lon", lon);
+    setprop("controls/wep/maincoord/actual/alt", alt);
+  }
+}
+
+var fromsit = func() {
+  if (getprop("controls/PRF/selection/SAM") != -1) {
+    var sel = getprop("controls/PRF/selection/SAM");
+    var lat = getprop("controls/PRF/circles/circle[" ~ sel ~ "]/lat");
+    var lon = getprop("controls/PRF/circles/circle[" ~ sel ~ "]/lon");
+    var alt = 0;
+    var coord = coordsetup(lat,lon,alt);
+    var alt = coord.alt()*M2FT;
+    setprop("controls/wep/maincoord/actual/lat", lat);
+    setprop("controls/wep/maincoord/actual/lon", lon);
+    setprop("controls/wep/maincoord/actual/alt", alt);
+  } elsif (getprop("controls/PRF/selection/STPT") != -1) {
+    var sel = getprop("controls/PRF/selection/STPT");
+    var lat = getprop("controls/PRF/stpt/stpt[" ~ sel ~ "]/lat");
+    var lon = getprop("controls/PRF/stpt/stpt[" ~ sel ~ "]/lon");
+    var alt = getprop("controls/PRF/stpt/stpt[" ~ sel ~ "]/alt-ft");
+    var coord = coordsetup(lat,lon,alt);
+    var alt = coord.alt()*M2FT;
+    setprop("controls/wep/maincoord/actual/lat", lat);
+    setprop("controls/wep/maincoord/actual/lon", lon);
+    setprop("controls/wep/maincoord/actual/alt", alt);
+  }
+}
+
+var stptmaincoord = func() {
+  var lat = getprop("controls/wep/maincoord/actual/lat");
+  var lon = getprop("controls/wep/maincoord/actual/lon");
+  var alt = getprop("controls/wep/maincoord/actual/alt"); # alt-ft
+  create_stpt(coorsetup(lat,lon,alt), "SP");
+}
+
 # Create steerpoint
 var create_stpt = func(coord, name="DL", color="255,255,0") {
   var stpts = getprop("/controls/PRF/stpt/ammount");
@@ -405,8 +504,8 @@ var aamode = func{
 
 var agmode = func{
   setprop("systems/MFD/modemfdc", 2); # Radar
-  setprop("systems/MFD/modemfdl", 1); # SMS
-  setprop("systems/MFD/modemfdr", 9); # SIT
+  setprop("systems/MFD/modemfdl", 3); # GPS/WEP
+  setprop("systems/MFD/modemfdr", 10); # SIT
   setprop("systems/MFD/modemfdll", 1); # MSL
 }
 
@@ -445,6 +544,7 @@ setprop("instrumentation/datalink/data",1);
 var clearsend = func {
     print("dlink stopped");
     print("Datalink Sent complete!");
+    setprop("controls/wep/infoc","DATALINK TRANSMISSION COMPLETE");
     sending = nil;
     timer_send.stop();
     clear_timer.stop();
@@ -506,10 +606,27 @@ var send = func(coord){ # Unless given, coord is nil
 	if (coord != nil and sending == nil) {
         sending = coord;
         print("Datalink Sending!");
+        setprop("controls/wep/infoc","SENDING MAINCOORD OVER DATALINK");
         timer_send.start();
         clear_timer.start();
     }
 }   
+
+var checkcallsign = func(callsign) {
+  # Check if a callsign is our friend
+  var data = datalink.get_data(callsign);
+  if (data != nil){
+      var result = data.on_link();
+  } else {
+    result = 0;
+  }
+  if (result == nil){result = 0;}
+  if (result != 0) {
+    return 1;
+  } else {
+    return 0;
+  }
+}
 
 var data = nil;
 var sending = nil;
@@ -786,6 +903,14 @@ var steerpoints_loop = func() {
       setprop("controls/PRF/stpt/stpt[" ~ i ~ "]/compute/heading-true",stpthead);
     }
   }    
+}
+
+setprop("controls/PRF/samhunt/victims",0);
+
+var samhunt = func() {
+  # Automatic sam finder / populator
+  # Uses the rwr to try and hunt out some SAM's. 
+  # Eventually it will pin point its exact location
 }
 
 
