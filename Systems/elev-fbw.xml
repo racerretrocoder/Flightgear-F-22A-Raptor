@@ -52,11 +52,25 @@
       </function>
     </fcs_function>
     <!--note: we cant use regular functions in channels, they have to be fcs_functions-->
-    <lag_filter name="elev-delay">
-      <input>fcs/elevator-cmd-norm</input>
-      <c1>10</c1>
-      <output>fcs/elevator-cmd-norm-delay</output>
-    </lag_filter>
+
+      <kinematic name="elevdelay">
+        <input>fcs/elevator-cmd-norm</input>
+        <traverse>
+          <setting>
+            <position>-1</position>
+            <time>0.22</time>
+          </setting>
+          <setting>
+            <position>0</position>
+            <time>0.22</time>
+          </setting>
+          <setting>
+            <position>1</position>
+            <time>0.22</time>
+          </setting>
+        </traverse>
+        <output>fcs/elevator-cmd-norm-delay</output>
+      </kinematic>
     <summer name="Pitch command inputs">
         <!--this little summer combines all the raw elevator commands from the joystick, pitch trim, and fcs (not implemented yet)-->
         <input>fcs/elevator-cmd-norm</input> <!-- Raw inputs -->
