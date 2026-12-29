@@ -5,6 +5,8 @@
 
 # xd
 
+# version 21
+
 setprop("controls/PRF/cursorspeedz",0.008);
 setprop("controls/PRF/cursorspeedx",1);
 print("Loading Front Controls...");
@@ -16,6 +18,25 @@ setprop("controls/radar/slots/alt", 1);
 
 setprop("controls/PRF/cursorspeedz",0.005);
 setprop("controls/PRF/cursorspeedx",1);
+
+# Create steerpoint
+var create_stpt = func(coord, name="DL", color="255,255,0") {
+  var stpts = getprop("/controls/PRF/stpt/ammount");
+  var newstpt = stpts + 1;
+  var lat = coord.lat();
+  var lon = coord.lon(); 
+  var alt = coord.alt()*M2FT;
+  var newname = "" ~ name ~ "" ~ str(newstpt) ~ "";
+  setprop("controls/PRF/stpt/stpt[" ~ newstpt ~ "]/name",newname);
+  setprop("controls/PRF/stpt/stpt[" ~ newstpt ~ "]/lat",lat);
+  setprop("controls/PRF/stpt/stpt[" ~ newstpt ~ "]/lon",lon);
+  setprop("controls/PRF/stpt/stpt[" ~ newstpt ~ "]/alt-ft",alt);
+  setprop("controls/PRF/stpt/stpt[" ~ newstpt ~ "]/color",color);
+  # Start updating
+  setprop("controls/PRF/stpt/ammount",newstpt);
+  screen.log.write("Created new STPT: " ~ newname ~ "",0,1,0);
+}
+
 
 # Front controls numpad system
 # Made by Phoenix
@@ -243,15 +264,12 @@ digit6 = nil;
 # Add to datalink
 
 var addtodlink = func{
-
-
 #digit1 = 1;
 #digit2 = 2;
 #digit3 = 3;
 #digit4 = 6;
 #digit5 = 5;
 #digit6 = 4;
-
 # nil Detection
 if (digit1 == nil) {
 digit1 = 0;
@@ -262,47 +280,33 @@ digit3 = 0;
 } elsif (digit4 == nil) {
 digit4 = 0;
 }
-
 var num1 = digit1 * 1000;
 var num2 = digit2 * 100;
 var num3 = digit3 * 10;
 var num4 = digit4 * 1;
-
 var numfinal = num1 + num2 + num3 + num4;
 print(numfinal);
-
 setprop("instrumentation/datalink/channel", numfinal);
 setprop("instrumentation/frontcontrols/digit1", 0);
 setprop("instrumentation/frontcontrols/digit2", 0);
 setprop("instrumentation/frontcontrols/digit3", 0);
 setprop("instrumentation/frontcontrols/digit4", 0);
-
-
 # Reset the system
-
 digit1 = nil;
 digit2 = nil;
 digit3 = nil;
 digit4 = nil;
 digit5 = nil;
 digit6 = nil;
-
 }
 
-
-
-
-
 var setbingo = func{
-
-
 #digit1 = 1;
 #digit2 = 2;
 #digit3 = 3;
 #digit4 = 6;
 #digit5 = 5;
 #digit6 = 4;
-
 # nil Detection
 if (digit1 == nil) {
 digit1 = 0;
@@ -342,7 +346,6 @@ setprop("f22/bingo",ans);
 }
 else {
   # all numbers not nil
-
 # SUPER SMART!
 var num1 = digit1 * 100000;
 var num2 = digit2 * 10000;
@@ -350,64 +353,47 @@ var num3 = digit3 * 1000;
 var num4 = digit4 * 100;
 var num5 = digit5 * 10;
 var num6 = digit6 * 1;
-
 var numfinal = num1 + num2 + num3 + num4 + num5 + num6;
 print(numfinal);
-
 setprop("f22/bingo", numfinal); # who would ever need a bingo that high? lol
 }
-
-
 setprop("instrumentation/frontcontrols/digit1", 0);
 setprop("instrumentation/frontcontrols/digit2", 0);
 setprop("instrumentation/frontcontrols/digit3", 0);
 setprop("instrumentation/frontcontrols/digit4", 0);
 setprop("instrumentation/frontcontrols/digit5", 0);
 setprop("instrumentation/frontcontrols/digit6", 0);
-
 # Reset the system
-
 digit1 = nil;
 digit2 = nil;
 digit3 = nil;
 digit4 = nil;
 digit5 = nil;
 digit6 = nil;
-
 }
 
 
 
 # Swap functions
-
-
 var swapc1 = func{
-
 setprop("instrumentation/frontcontrols/c1a", getprop("instrumentation/comm[0]/frequencies/selected-mhz"));
 setprop("instrumentation/frontcontrols/c1b", getprop("instrumentation/comm[0]/frequencies/standby-mhz"));
-
 var stdby = getprop("instrumentation/frontcontrols/c1b");
 var active = getprop("instrumentation/frontcontrols/c1a");
-
 setprop("instrumentation/comm[0]/frequencies/selected-mhz", stdby);
 setprop("instrumentation/comm[0]/frequencies/standby-mhz", active);
-
 }
 
 var swapc2 = func{
-
 setprop("instrumentation/frontcontrols/c2a", getprop("instrumentation/comm[1]/frequencies/selected-mhz"));
 setprop("instrumentation/frontcontrols/c2b", getprop("instrumentation/comm[1]/frequencies/standby-mhz"));
-
 var stdby = getprop("instrumentation/frontcontrols/c2b");
 var active = getprop("instrumentation/frontcontrols/c2a");
-
 setprop("instrumentation/comm[1]/frequencies/selected-mhz", stdby);
 setprop("instrumentation/comm[1]/frequencies/standby-mhz", active);
-
 }
 
-# system modes
+# MFD Modes system modes
 
 
 var aamode = func{
@@ -420,8 +406,8 @@ var aamode = func{
 var agmode = func{
   setprop("systems/MFD/modemfdc", 2); # Radar
   setprop("systems/MFD/modemfdl", 1); # SMS
-  setprop("systems/MFD/modemfdr", 3); # GPS
-  setprop("systems/MFD/modemfdll", 2); # PRF
+  setprop("systems/MFD/modemfdr", 9); # SIT
+  setprop("systems/MFD/modemfdll", 1); # MSL
 }
 
 
@@ -440,13 +426,10 @@ var changefcs = func{
       setprop("f22/fcsmode",0);
     } else {
       setprop("f22/fcsmode",fcsmode+1);
-      
     }
-    #screen.log.write("Switched FCS Mode",0,1,0);
 }
 
 # Cool datalink stuff
-
 var datapoint = {
 	lon: 0,
 	lat: 0,
@@ -456,24 +439,20 @@ var datapoint = {
 		return n;
 	},
 };
-
-
 var sending = nil;
 var data = nil;
-
-
-          setprop("instrumentation/datalink/data",1); 
-
+setprop("instrumentation/datalink/data",1); 
 var clearsend = func {
-    print("stoped");
+    print("dlink stopped");
+    print("Datalink Sent complete!");
     sending = nil;
-        timer_send.stop();
-        clear_timer.stop();
+    timer_send.stop();
+    clear_timer.stop();
 }
 
-
 var clearsendlong = func {
-    print("stoped");
+    print("dlink stopped");
+    print("Datalink Sent! (long)");
     sending = nil;
     data = nil;
     timer_send.stop();
@@ -481,11 +460,8 @@ var clearsendlong = func {
     clear_timer_long.stop();
 }
 
-
 var linksendpoint = func {
-
 	datalink.send_data({"point": sending});
-
 }
 
 
@@ -495,32 +471,31 @@ clear_timer_long = maketimer(10, clearsendlong);
 # Datalink functions
 # some inspired by f-16
 
-
-
 var coordclick = func() {
     var lat = getprop("sim/input/click/latitude-deg");
     var lon = getprop("sim/input/click/longitude-deg");
     var h = geo.elevation(getprop("sim/input/click/latitude-deg"),getprop("sim/input/click/longitude-deg"));
     send(coordsetup(lat,lon,h));
+    create_stpt(coordsetup(lat,lon,h));
 }
 
 var coordsetup = func(lat,lon,alt) {
     var coord = geo.Coord.new();
     var gndelev = alt*FT2M;
-    print("coord: lat:" ~ lat);
-    print("coord: lon:" ~ lon);
-    print("coord: alt:" ~ alt);
+    #print("coord: lat:" ~ lat);
+    #print("coord: lon:" ~ lon);
+    #print("coord: alt:" ~ alt);
     if (gndelev <= 0) {
         gndelev = geo.elevation(lat, lon);
        if (gndelev != nil){
             print("gndelev: " ~ gndelev);
         }
        if (gndelev == nil){
-            # oh no
+            # oh no. Terrain is not visible here.
             gndelev = 0;
         }
     }
-    print(gndelev);
+    #print(gndelev);
     coord.set_latlon(lat, lon, gndelev);
     return coord;
 }
@@ -530,17 +505,16 @@ var coordsetup = func(lat,lon,alt) {
 var send = func(coord){ # Unless given, coord is nil
 	if (coord != nil and sending == nil) {
         sending = coord;
-        print("Sending");
+        print("Datalink Sending!");
         timer_send.start();
         clear_timer.start();
-        print("Sent");
     }
 }   
 
-
-
 var data = nil;
 var sending = nil;
+
+# Datalink RECIVE
 var dlink_loop = func {
   if (getprop("instrumentation/datalink/data") != 0) return;
   total = misc.searchsize();
@@ -549,19 +523,23 @@ var dlink_loop = func {
 # if these guys on dl...
     if (1 == 1) {
       data = datalink.get_data(reccall); # get our data
-      if (data != nil  and data.on_link()) {
+      if (data != nil and data.on_link()) {
+        screen.log.write("Processing Datalink Information...");
         var p = data.point();
         if (p != nil) {
           sending = nil;
           var lat = p.lat();
           var lon = p.lon();
           var alt = p.alt()*M2FT;
+          # Record the new datalink
           setprop("controls/radar/datarec/lat", lat);   
           setprop("controls/radar/datarec/lon", lon);
           setprop("controls/radar/datarec/alt", alt);
-          print("Datalink is being sent over to us from " ~ reccall);
-          screen.log.write("Datalink Coordnites were sent over from " ~ reccall ~ "!",1,1,0);
-          stpt.createnew(lat,lon,alt);
+          print("A datalink coordnite is being sent over to us from " ~ reccall);
+          screen.log.write("Datalink Steerpoint: " ~ reccall ~ "!",1,1,0);
+          #stpt.createnew(lat,lon,alt); Old method
+          var stptcoord = coordsetup(lat, lon, alt);
+          create_stpt(stptcoord);
           setprop("instrumentation/datalink/lastcallsign", reccall);
           setprop("instrumentation/datalink/data",1);          
           clear_timer_long.start();
@@ -697,7 +675,8 @@ var test_circle = func() {
   setprop("controls/PRF/circles/circle[1]/lat",32.361390);
   setprop("controls/PRF/circles/circle[1]/lon",-64.663269);
   setprop("controls/PRF/circles/circle[1]/color","255,0,0"); # Potentional to crash F-22 Avionics if the colo
-  setprop("controls/PRF/circles/circle[1]/radius-nm",0.5); # Radius of the threat circle (In nautical miles)
+  setprop("controls/PRF/circles/circle[1]/radius-nm",1); # Radius of the threat circle (In nautical miles)
+  setprop("controls/PRF/circles/ammount",1); # Radius of the threat circle (In nautical miles)
 }
 var test_circlephto = func() {
   setprop("controls/PRF/circles/circle[1]/name","TXKF01");
@@ -730,8 +709,8 @@ var samthreats_loop = func() {
       var radius = getprop("/controls/PRF/circles/circle[" ~ i ~ "]/radius-nm");
       # Computational side
       # Dont use coordsetup(); to be customizeable on DTC end / other computational end (if missile.nas or radar2.nas was targeting it)
-      var oc = geo.Coord.new();
-      var tc = geo.Coord.new(); 
+      var oc = coordsetup(ourlat, ourlon, ouralt);
+      var tc = coordsetup(lat, lon, alt * M2FT); 
       var tcedit = geo.Coord.new();
       oc.set_latlon(ourlat, ourlon, ouralt);
       tc.set_latlon(lat, lon, alt);
@@ -766,10 +745,49 @@ var samthreats_loop = func() {
 
 
 # Steerpoints (STPT)
+# Demonstration
 setprop("controls/PRF/stpt/ammount",0);
 setprop("controls/PRF/stpt/stpt[0]/name","test");
 setprop("controls/PRF/stpt/stpt[0]/lat",0.1);
 setprop("controls/PRF/stpt/stpt[0]/lon",0.1);
+setprop("controls/PRF/stpt/stpt[0]/alt-ft",0);
+setprop("controls/PRF/stpt/stpt[0]/color","255,255,255");
+
+
+
+var steerpoints_loop = func() {
+  var list = props.globals.getNode("/controls/PRF/stpt/").getChildren("stpt");
+  var total = size(list);
+  var mpid = 0;
+  var stpts = getprop("/controls/PRF/stpt/ammount");
+  if (stpts != 0) {
+    for(var i = 1; i < (stpts + 1); i += 1) {
+      # Position of our raptor
+      var ourlat = getprop("position/latitude-deg");
+      var ourlon = getprop("position/longitude-deg");
+      var ouralt = getprop("position/altitude-ft");
+      # Independant Variable side
+      var name =   getprop("/controls/PRF/stpt/stpt[" ~ i ~ "]/name");
+      var lat =    getprop("/controls/PRF/stpt/stpt[" ~ i ~ "]/lat");
+      var lon =    getprop("/controls/PRF/stpt/stpt[" ~ i ~ "]/lon");
+      var alt =    getprop("/controls/PRF/stpt/stpt[" ~ i ~ "]/alt-ft"); if (alt == nil){var alt = 0;} # Note: can be 0
+      var color =  getprop("/controls/PRF/stpt/stpt[" ~ i ~ "]/color");
+      # Computational side
+      var oc = coordsetup(ourlat, ourlon, ouralt);
+      var stpt = coordsetup(lat, lon, alt);
+      # tc.set_latlon(lat, lon, alt);
+      var stptdistm = oc.distance_to(stpt);
+      var stptdist = oc.distance_to(stpt) * M2NM;
+      var stpthead = oc.course_to(stpt);
+      var leftrightnorm = stpthead - getprop("/orientation/heading-deg"); 
+      # Update computational information xd
+      setprop("controls/PRF/stpt/stpt[" ~ i ~ "]/compute/range",stptdist);
+      setprop("controls/PRF/stpt/stpt[" ~ i ~ "]/compute/lrnorm",leftrightnorm);
+      setprop("controls/PRF/stpt/stpt[" ~ i ~ "]/compute/heading-true",stpthead);
+    }
+  }    
+}
+
 
 
 setprop("instrumentation/datalink/lastcallsign", "No Data");
@@ -777,9 +795,11 @@ setprop("instrumentation/datalink/lastcallsign", "No Data");
 var dlnk_timer = maketimer(3.5, dlink_loop);
 var dlnk_timercontact = maketimer(0.1, dlink_loopcontacts);
 var dlnk_timerfriends = maketimer(0.1, dlink_loopfriends);
-var circle_timer = maketimer(0, samthreats_loop);
+var circle_timer = maketimer(0.1, samthreats_loop);
+var stpt_timer = maketimer(0.1, steerpoints_loop);
 dlnk_timer.start();
 dlnk_timercontact.start();
 dlnk_timerfriends.start();
 circle_timer.start();
+stpt_timer.start();
 setprop("instrumentation/datalink/data",0); # Enable Recording   
