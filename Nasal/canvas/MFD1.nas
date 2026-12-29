@@ -595,6 +595,9 @@ var en20 = SIT.createChild("path");
 var dlarray = [dl1,dl2,dl3,dl4,dl5,dl6,dl7,dl8,dl9,dl10,dl11,dl12,dl13,dl14,dl15,dl16,dl17,dl18,dl19,dl20];
 var bdarray = [en1,en2,en3,en4,en5,en6,en7,en8,en9,en10,en11,en12,en13,en14,en15,en16,en17,en18,en19,en20];
 var samarray = []; # To be appened to!
+var samarrayname = []; # To be appened to!
+var stptarray = []; # To be appened to!
+var stptarrayname = []; # To be appened to!
 # render the dls early
 for(var ae = 0; ae < 20; ae += 1) {
        dlarray[ae].moveTo(512, 512) #
@@ -1322,8 +1325,7 @@ FCRMAIN.setVisible(0);
                      bdarray[i].setTranslation(0,0); # Return to center
               }
        }
-       # Sam cirlces
-       # var en20 = SIT.createChild("path");
+             # Steerpoints-n-Sam_cirlces
        var radarrang = getprop("controls/PRF/range");
        if (getprop("controls/PRF/oldrange") != radarrang) {
               # The range has changed. we must rescale it
@@ -1335,6 +1337,25 @@ FCRMAIN.setVisible(0);
                      }
               }
               samarray = []; # Remove all threat circles, force a regen.
+              for(var i = 0; i < size(samarrayname); i += 1) {
+                     if (samarrayname[i] != nil) {
+                            samarrayname[i].del();
+                     }
+              }
+              samarrayname = []; # Remove all threat circles, force a regen.
+              # STPT's
+              for(var i = 0; i < size(stptarrayname); i += 1) {
+                     if (stptarrayname[i] != nil) {
+                            stptarrayname[i].del();
+                     }
+              }
+              stptarrayname = []; # Remove all threat circles, force a regen.
+              for(var i = 0; i < size(stptarray); i += 1) {
+                     if (stptarray[i] != nil) {
+                            stptarray[i].del();
+                     }
+              }
+              stptarray = []; # Remove all threat circles, force a regen.
        }
        var list = props.globals.getNode("/controls/PRF/circles/").getChildren("circle");
        var total = size(list);
@@ -1365,20 +1386,86 @@ FCRMAIN.setVisible(0);
                                           .moveTo(512 - radscaled, 512)
                                           .arcSmallCWTo(radscaled, radscaled, 0, 512 + radscaled, 512)
                                           .arcSmallCWTo(radscaled, radscaled, 0, 512 - radscaled, 512);
+                                   # Stroke to setColor(r,g,b); converter
+                                   var colortext = split(",",color);
+                                   var red = num(colortext[0]) / 255;
+                                   var green = num(colortext[1]) / 255;
+                                   var blue = num(colortext[2]) / 255;
+                                   var newname = SIT.createChild("text", "newname")
+                                          .setTranslation(512, 512)    
+                                          .setAlignment("center-center") 
+                                          .setFont("B612/B612-Bold.ttf") 
+                                          .setFontSize(18, 1.2)        
+                                          .setColor(red,green,blue)             
+                                          .setText(""~circlename); # For testing
                                    append(samarray, newcircle);
+                                   append(samarrayname, newname);
                             }
                             var thecircle = samarray[vectorindex]; # Apply .setTranslation(x,y); to this boi lol xddd aeaeae
-
+                            var thename = samarrayname[vectorindex];
                             var xscaled = -epscaled * math.sin(fhdg * D2R);
                             var yscaled =  epscaled * math.cos(fhdg * D2R);
                             thecircle.setTranslation(xscaled,yscaled);
+                            thename.setTranslation(xscaled+512,yscaled+512);
+                            thename.setText(""~circlename);
                      } else {
-                            print("WARN: Some variables are nil!");
+                            # print("WARN: Some variables are nil!");
                             break;
                      }
 
               }
        }
+       # STPT's
+       #compute/range
+       #compute/lrnorm
+       #compute/heading-true
+       var STPTS = getprop("/controls/PRF/stpt/ammount");
+       if (STPTS != 0) {
+              for(var i = 1; i < (STPTS + 1); i += 1) {
+                     var vectorindex = i-1; # Nasal array index
+                     var stptname = getprop("/controls/PRF/stpt/stpt["~i~"]/name");
+                     var color = getprop("/controls/PRF/stpt/stpt["~i~"]/color");
+                     var distance = getprop("/controls/PRF/stpt/stpt["~i~"]/compute/range"); # epicenter-nautical-miles
+                     var fhdg = getprop("/controls/PRF/stpt/stpt["~i~"]/compute/lrnorm");
+                     var rhdg = getprop("/controls/PRF/stpt/stpt["~i~"]/compute/heading-true");
+                     # Worlds biggest nil detector
+                     if (stptname != nil and color != nil and distance != nil and fhdg != nil and rhdg != nil) {
+                            if (size(stptarray) != STPTS) {
+                                   # Create a new STPT Array
+                                   var newcircle = SIT.createChild("path")
+                                          .set("stroke", "rgba(" ~ color ~ ",1)") 
+                                          .set("stroke-width", 3)
+                                          .moveTo(512 - 5, 512)
+                                          .arcSmallCWTo(5, 5, 0, 512 + 5, 512)
+                                          .arcSmallCWTo(5, 5, 0, 512 - 5, 512);
+                                   # Stroke to setColor(r,g,b); converter
+                                   var colortext = split(",",color);
+                                   var red = num(colortext[0]) / 255;
+                                   var green = num(colortext[1]) / 255;
+                                   var blue = num(colortext[2]) / 255;
+                                   var newname = SIT.createChild("text", "newname")
+                                          .setTranslation(512, 492) # Down 20 units   
+                                          .setAlignment("center-center") 
+                                          .setFont("B612/B612-Bold.ttf") 
+                                          .setFontSize(18, 1.2)        
+                                          .setColor(red,green,blue)             
+                                          .setText(""~stptname); # For testing
+                                   append(stptarray, newcircle);
+                                   append(stptarrayname, newname);
+                            }
+                            var thecircle = stptarray[vectorindex]; # Apply .setTranslation(x,y); to this boi lol xddd aeaeae
+                            var thename = stptarrayname[vectorindex];
+                            var ds =  misc.scalenum(distance, 0, radarrang, 0, -412);
+                            var xscaled = -ds * math.sin(fhdg * D2R);
+                            var yscaled =  ds * math.cos(fhdg * D2R);
+                            thecircle.setTranslation(xscaled,yscaled);
+                            thename.setTranslation(xscaled+512,yscaled+502);
+                            thename.setText(""~stptname);
+                     }
+              }
+       }
+
+
   } elsif (getprop(mfdval) == 9) {
        # SMS --> CMS
        FCR.setVisible(0);

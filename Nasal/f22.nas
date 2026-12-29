@@ -120,6 +120,30 @@ setprop("controls/hud/radalthu",0); # Radar Alt tape 100's
 setprop("controls/hud/altitude",5000); # Altitude AGL in which rad alt transitions over from MSL
 setprop("controls/radar/ag",0); # Altitude AGL in which rad alt transitions over from MSL
 
+# headingify
+var headingify = func(heading) {
+  var newdata = heading;
+  while (heading < 0 or heading > 360) {
+    if (heading > 360) {
+      newdata = newdata - 360;
+    }
+    if (heading < 0) {
+      newdata = newdata + 360;
+    }
+  }
+  return newdata;
+}
+var headingifynoloop = func(heading) {
+  var newdata = heading;
+  if (heading > 360) {
+    newdata = newdata - 360;
+  }
+  if (heading < 0) {
+    newdata = newdata + 360;
+  }
+  return newdata;
+}
+
 # Controls HUD altitude tape
 var hudalt = func() {
   var msl = 0;
@@ -639,7 +663,7 @@ var oppfunc = func(heading) {
     if (opposite < 0) {
       opposite = opposite + 360;
     }
-    print("oppfunc: ",opposite);
+    #print("oppfunc: ",opposite);
     return opposite;
   } else {
     print("oppfunc(heading) - heading cant be nil!");
@@ -1908,59 +1932,66 @@ var cursorclick = func() {
       }
     }
   } elsif (getprop("controls/cursorscreen") == 1) {
-    # PRF
-      print("Cursor click on PRF");
-  var lockablecallsigns = "";
-  var xpos = getprop("controls/PRF/cursorx");
-  var zpos = getprop("controls/PRF/cursorz");
-  var radx = getprop("fdm/jsbsim/fcs/radxprf");
-  var radz = getprop("fdm/jsbsim/fcs/radzprf");
-  # do stpt first
-  var list = props.globals.getNode("/f22/stpt").getChildren("point");
-  var total = size(list);
-  var mpid = 0;
-  for(var i = 0; i < total; i += 1) {
-      # were searching for someone...
-      #var callsign = getprop("instrumentation/radar2/marker/mark[" ~ i ~ "]/callsign");
-      var display = getprop("f22/stpt/point[" ~ i ~ "]/inuse");
-      var hdg = getprop("f22/stpt/point[" ~ i ~ "]/hdgprf");
-      var range = getprop("f22/stpt/point[" ~ i ~ "]/rangeprf");
-      if (hdg != nil and range != nil and display != nil) {
-      if (display == 1) {
-        print("radxprf: ",radx);
-        print("radzprf: ",radz);
-        var hdground = math.round(hdg,0.01);
-        if (hdground < 0 and hdground > -90) {
-          hdground = hdground * -1;
-          print("was negative");
+
+    #################
+    ### PRF #########
+    #################
+
+    print("Cursor click on PRF");
+    var lockablecallsigns = "";
+    var prfrange = getprop("controls/PRF/range");
+    var cursorz = getprop("controls/PRF/cursorz");
+    var headingtol = getprop("controls/PRF/headingtol");
+    var rangetol = getprop("controls/PRF/rangetol");
+    # First lets take care of the range
+    # If zpos is 1: then thats the max of the range
+    var zpos = misc.scalenum(cursorz, 0, 1, 0, prfrange);
+    var xpos = headingifynoloop(getprop("controls/PRF/cursorx")); # Heading (0-360) TODO: Make cursorx be actually 0-360
+    # First: scan sam circles
+    # var list = props.globals.getNode("/instrumentation/radar2/marker").getChildren("mark");
+    var total = getprop("controls/PRF/circles/ammount");
+    var stpt = getprop("controls/PRF/circles/ammount");
+    for(var i = 0; i < total; i += 1) {
+      var circleid = i + 1;
+      var name = getprop("controls/PRF/circles/circle["~ circleid ~"]/name");
+      var lrnorm = headingifynoloop(getprop("controls/PRF/circles/circle["~ circleid ~"]/compute/lrnorm"));
+      var range = headingifynoloop(getprop("controls/PRF/circles/circle["~ circleid ~"]/compute/range-ep"));
+      var up = lrnorm + 4;
+      var dn = lrnorm - 4;
+      if (up > xpos and dn < xpos) {
+        # Heading matches
+        print("PRF CURSOR: heading matches");
+        # check range:
+        var up = zpos + 0.15;
+        var dn = zpos - 0.15;
+        if (up > range and dn < range) {
+          print("Range matches!");
+          lockablecallsigns = "CIRC:"~circleid~"";
+          screen.log.write("Cursor selected: SAM: "~name~"",1,1,0);
+          setprop("controls/PRF/selection/SAM",circleid);
+          setprop("controls/PRF/selection/STPT",-1);
         }
-        if (hdground < 0 and hdground < -90) {
-          hdground = hdground + 360; # revert
-          print("past 90");
-        }
-        
-        var rnground = math.round(range,0.01);
-        print("hdground: ",hdground);
-        print("rnground: ",rnground);
-        var variation = getprop("controls/radar/cursorvariaton");
-        # check the x
-        var radxpls = radx + variation;
-        var radxmin = radx - variation;
-        var radzpls = radz + 0.05;
-        var radzmin = radz - 0.05;
-        var xcheck = 0;
-        var zcheck = 0;
-        if (radxpls+2 > hdground and radxmin-2 < hdground) {
-          print("RadX Checks out for: ",i);
-          var xcheck = 1;
-        }
-        if (radzpls > rnground and radzmin < rnground) {
-          print("RadZ Checks out for: ",i);
-          var zcheck = 1;
-        }
-          if (xcheck == 1 and zcheck == 1) {
-                lockablecallsigns = i;
-          }
+      }
+    }
+    for(var i = 0; i < stpt; i += 1) {
+      var circleid = i + 1;
+      var name = getprop("controls/PRF/stpt/stpt["~ circleid ~"]/name");
+      var lrnorm = headingifynoloop(getprop("controls/PRF/stpt/stpt["~ circleid ~"]/compute/lrnorm"));
+      var range = headingifynoloop(getprop("controls/PRF/stpt/stpt["~ circleid ~"]/compute/range"));
+      var up = lrnorm + 4;
+      var dn = lrnorm - 4;
+      if (up > xpos and dn < xpos) {
+        # Heading matches
+        print("PRF CURSOR: heading matches");
+        # check range:
+        var up = zpos + 0.15;
+        var dn = zpos - 0.15;
+        if (up > range and dn < range) {
+          print("Range matches!");
+          lockablecallsigns = "CIRC:"~circleid~"";
+          screen.log.write("Cursor selected: STPT: "~name~"",1,1,0);
+          setprop("controls/PRF/selection/SAM",-1);
+          setprop("controls/PRF/selection/STPT",circleid);
         }
       }
     }
@@ -1968,15 +1999,28 @@ var cursorclick = func() {
     print("lockablecallsigns: ",lockablecallsigns);
     setprop("f22/stpt/selected",lockablecallsigns);
     if (lockablecallsigns != "") {
-      setprop("f22/stpt/message","Selected STPT: " ~ lockablecallsigns ~ "");
+      setprop("f22/stpt/message","SELECTED: " ~ lockablecallsigns ~ "");
     } else {
-      setprop("f22/stpt/message","Deselected previous steerpoint");
+      setprop("f22/stpt/message","");
       setprop("f22/stpt/selected",-1);
+      setprop("controls/PRF/selection/SAM",-1);
+      setprop("controls/PRF/selection/STPT",-1);
     }
   }
 }
+
+setprop("controls/PRF/selection/SAM",-1);
+setprop("controls/PRF/selection/STPT",-1);
+# PRF Cursor tolerance
+setprop("controls/PRF/headingtol",0.8);
+setprop("controls/PRF/rangetol",0.1);
+
 setprop("f22/stpt/selected",-1);
 
+setprop("controls/PRF/stpt/selected",-1); # Nothing
+setprop("controls/PRF/stpt/activewaypoint/lat",0);
+setprop("controls/PRF/stpt/activewaypoint/lon",0);
+setprop("controls/PRF/stpt/activewaypoint/alt",0);
 var updatemkr = func() {
   var list = props.globals.getNode("/instrumentation/radar2/targets").getChildren("multiplayer");
   var total = size(list);
