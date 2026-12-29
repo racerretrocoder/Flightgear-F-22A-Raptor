@@ -524,7 +524,7 @@ var dlink_loop = func {
     if (1 == 1) {
       data = datalink.get_data(reccall); # get our data
       if (data != nil and data.on_link()) {
-        screen.log.write("Processing Datalink Information...");
+        #screen.log.write("Processing Datalink Information...");
         var p = data.point();
         if (p != nil) {
           sending = nil;
