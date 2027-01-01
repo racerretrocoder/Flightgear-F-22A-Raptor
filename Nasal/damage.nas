@@ -1372,7 +1372,7 @@ var repairYasim = func {
 
   # User has created their own repair function to repair custom damage.
   # Requires the same namespace as the custom damage function
-  if (gunsim_custom_damage_path != nil or gunsim_custom_damage_path != "") {
+  if (gunsim_custom_damage_path != nil and gunsim_custom_damage_path != "") {
     # Required damage function name: gunsimRepairControl()
     # Required arguments: none
     var namespace = globals[gunsim_custom_damage_path];
@@ -1674,7 +1674,7 @@ var re_init = func (node) {
 
   # User has created their own repair function to repair custom damage.
   # Requires the same namespace as the custom damage function
-  if (gunsim_custom_damage_path != nil or gunsim_custom_damage_path != "") {
+  if (gunsim_custom_damage_path != nil and gunsim_custom_damage_path != "") {
     # Required damage function name: gunsimRepairControl()
     # Required arguments: none
     var namespace = globals[gunsim_custom_damage_path];
