@@ -261,29 +261,29 @@ var resetHitpointsGunsim = func {
   # Standard hits needed to destroy hitbox based off of 20mm cannon rounds (M61A1)
   var stdDamageGunsim = id2shell[9][1] * gunsim_hitpoint_multiplier;
 
+  # hitpoints is how many hits it takes to destroy a specific hitbox, if the damage from the shell is 0.03 (20mm M61A1)
   stdHitpointsGunsim = {
-    # How many hits it takes to destroy a specific hitbox, if the damage from the shell is 0.03 (20mm M61A1)
-    "electric":       {"hitpoints": (10 * stdDamageGunsim), "damage": {"failmgr": ["systems/electrical"]}, "trigger": 0, "hitboxnum": 0}, # All of the electrical systems in the plane, including redundancies
-    "radar":          {"hitpoints": (3 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 1},
-    "engine1":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine"], "engnum": 0}, "trigger": 0, "hitboxnum": 2}, # If there is only 1 engine, only the engine1 is used.
-    "engine2":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[1]"], "engnum": 1}, "trigger": 0, "hitboxnum": 3},
-    "engine3":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[2]"], "engnum": 2}, "trigger": 0, "hitboxnum": 4},
-    "engine4":        {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[3]"], "engnum": 3}, "trigger": 0, "hitboxnum": 5},
-    "lWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 6},
-    "rWing":          {"hitpoints": (12 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 7},
-    "lTail":          {"hitpoints": (4 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 8}, # If a plane has only 1 tail, only the left tail is used (lTailHitbox in the hitbox file)
-    "rTail":          {"hitpoints": (4 * stdDamageGunsim), "damage": {}, "trigger": 0, "hitboxnum": 9},
-    "lAileron":       {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 10}, # Less than elev, since they are usually much smaller
-    "rAileron":       {"hitpoints": (4 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 11}, # Less than elev, since they are usually much smaller
-    "lRudder":        {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 12}, # If a plane has only 1 rudder, only the left rudder is used (lRudderHitbox in hitbox file)
-    "rRudder":        {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 13},
-    "lElev":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 14},
-    "rElev":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 15},
-    "lFlap":          {"hitpoints": (5 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 16},
-    "rFlap":          {"hitpoints": (5 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 17},
-    "nGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 18}, # Nose gear
-    "lGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 19}, # Left main gear
-    "rGear":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 20}, # Right main gear
+    "electric":       {"hitpoints": (5 * stdDamageGunsim), "damage": {"failmgr": ["systems/electrical", "systems/pitot", "systems/static", "systems/vacuum"], "chance": [0.75, 0.15, 0.15, 0.15]}, "trigger": 0, "hitboxnum": 0}, # All of the electrical systems in the plane, including redundancies
+    "radar":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["instrumentation/rwr"]}, "trigger": 0, "hitboxnum": 1},
+    "engine1":        {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine"], "engnum": 0}, "trigger": 0, "hitboxnum": 2}, # If there is only 1 engine, only the engine1 is used.
+    "engine2":        {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[1]"], "engnum": 1}, "trigger": 0, "hitboxnum": 3},
+    "engine3":        {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[2]"], "engnum": 2}, "trigger": 0, "hitboxnum": 4},
+    "engine4":        {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["engines/engine[3]"], "engnum": 3}, "trigger": 0, "hitboxnum": 5},
+    "lWing":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 6}, # Wings fail ailerons
+    "rWing":          {"hitpoints": (6 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 7}, # Wings fail ailerons
+    "lTail":          {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"], "chance": [0.18]}, "trigger": 0, "hitboxnum": 8}, # If a plane has only 1 tail, only the left tail is used (lTailHitbox in the hitbox file)
+    "rTail":          {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"], "chance": [0.18]}, "trigger": 0, "hitboxnum": 9},
+    "lAileron":       {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 10}, # Less than elev, since they are usually much smaller
+    "rAileron":       {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/aileron"]}, "trigger": 0, "hitboxnum": 11}, # Less than elev, since they are usually much smaller
+    "lRudder":        {"hitpoints": (1 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 12}, # If a plane has only 1 rudder, only the left rudder is used (lRudderHitbox in hitbox file)
+    "rRudder":        {"hitpoints": (1 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/rudder"]}, "trigger": 0, "hitboxnum": 13},
+    "lElev":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 14},
+    "rElev":          {"hitpoints": (3 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/elevator"]}, "trigger": 0, "hitboxnum": 15},
+    "lFlap":          {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 16},
+    "rFlap":          {"hitpoints": (2 * stdDamageGunsim), "damage": {"failmgr": ["controls/flight/flaps"]}, "trigger": 0, "hitboxnum": 17},
+    "nGear":          {"hitpoints": (1 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 18}, # Nose gear
+    "lGear":          {"hitpoints": (1 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 19}, # Left main gear
+    "rGear":          {"hitpoints": (1 * stdDamageGunsim), "damage": {"failmgr": ["controls/gear"]}, "trigger": 0, "hitboxnum": 20}, # Right main gear
     "pilot":          {"hitpoints": 0.001, "damage": {"failmgr": ["controls/flight/elevator", "controls/flight/aileron", "controls/flight/rudder", "controls/flight/flaps", "controls/gear"]}, "trigger": 0, "hitboxnum": 21} # Always one hit to kill the pilot, no matter the munition
   };
 }
@@ -1280,8 +1280,19 @@ var defaultGunsimDamageControl = func(stdHitpointsGunsim) {
     var sys = stdHitpointsGunsim[system];
 
     if (sys.hitpoints <= sys.trigger and contains(sys.damage, "failmgr")) {
+      var failNum = 0;
       foreach (var failure; sys.damage.failmgr) {
-        FailureMgr.set_failure_level(failure, 1);
+        # If there is a random, randomify
+        if (contains(sys.damage, "chance")) {
+          if (rand() < sys.damage.chance[failNum]) {
+            call(FailureMgr.set_failure_level, [failure, 1]);
+          }
+        }
+        else {
+          call(FailureMgr.set_failure_level, [failure, 1]);
+        }
+
+        failNum += 1;
       }
       if (contains(sys.damage, "engnum") and getprop("sim/flight-model") == "yasim" and sys.damage.engnum < gundb.gunsimDatabase[plane].numEngines) {
         failYAsimEng(sys.damage.engnum);
@@ -1319,7 +1330,6 @@ var fail_gunsimSystems = func(typ, hitboxnum, hitcount) {
   var mode_list = keys(failure_modes);
 
   var shellDamage = shells[typ][1];
-
 
   # Loop for every hit
   for (var i = 0; i < hitcount; i += 1) {

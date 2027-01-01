@@ -2930,11 +2930,20 @@ var gunsimDamageControl = func(stdHitpointsGunsim) {
   foreach (var system; keys(stdHitpointsGunsim)) {
     var sys = stdHitpointsGunsim[system];
 
-    if (sys.hitpoints <= sys.trigger) {
-      if (contains(sys.damage, "failmgr")) {
-        foreach (var failure; sys.damage.failmgr) {
-          FailureMgr.set_failure_level(failure, 1);
+    if (sys.hitpoints <= sys.trigger and contains(sys.damage, "failmgr")) {
+      var failNum = 0;
+      foreach (var failure; sys.damage.failmgr) {
+        # If there is a random, randomify
+        if (contains(sys.damage, "chance")) {
+          if (rand() < sys.damage.chance[failNum]) {
+            call(FailureMgr.set_failure_level, [failure, 1]);
+          }
         }
+        else {
+          call(FailureMgr.set_failure_level, [failure, 1]);
+        }
+
+        failNum += 1;
       }
       if (system == "lWing" and sys.hitpoints < sys.trigger) {
         print("damaging left wing!");
